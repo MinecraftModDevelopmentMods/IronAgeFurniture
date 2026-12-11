@@ -33,6 +33,6 @@ ${mod_description}
 [[dependencies.ironagefurniture]]
     modId="biomesoplenty"
     type="optional"
-    versionRange="[26.1.2.0.22,)"
+    versionRange="[26.1.2.0.21,)"
     ordering="AFTER"
     side="BOTH"

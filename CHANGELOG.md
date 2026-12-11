@@ -1,3 +1,7 @@
+# IronAgeFurniture 0.4.2.2601022
+
+- Allow Biomes O' Plenty 26.1.2.0.21, so the latest matching CurseForge download can be used alongside the furniture.
+
 # IronAgeFurniture 0.4.1.2601022
 
 - Remove the old tallow recipes so raw meat cooks normally again.
