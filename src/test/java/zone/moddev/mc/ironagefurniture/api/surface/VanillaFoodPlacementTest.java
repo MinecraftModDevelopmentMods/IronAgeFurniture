@@ -2,12 +2,15 @@ package zone.moddev.mc.ironagefurniture.api.surface;
 
 import static org.junit.Assert.*;
 
+import zone.moddev.mc.skysfurniturecore.api.surface.VanillaFoodPlacement;
+
+import org.junit.BeforeClass;
+import org.junit.Test;
+
 import net.minecraft.init.Bootstrap;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemFood;
 import net.minecraft.item.ItemStack;
-import org.junit.BeforeClass;
-import org.junit.Test;
 
 public class VanillaFoodPlacementTest {
 	@BeforeClass

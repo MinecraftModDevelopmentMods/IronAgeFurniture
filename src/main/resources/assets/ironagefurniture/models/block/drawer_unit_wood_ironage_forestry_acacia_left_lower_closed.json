@@ -1,0 +1,8 @@
+{
+  "parent": "ironagefurniture:block/template_drawer_unit_left_lower_closed",
+  "textures": {
+    "log": "forestry:blocks/wood/bark.acacia",
+    "planks": "forestry:blocks/wood/planks.acacia",
+    "particle": "forestry:blocks/wood/bark.acacia"
+  }
+}

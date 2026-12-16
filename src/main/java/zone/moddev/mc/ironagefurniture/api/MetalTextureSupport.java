@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.util.zip.ZipFile;
 
 final class MetalTextureSupport {
+
 	private MetalTextureSupport() {
 	}
 

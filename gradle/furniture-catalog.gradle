@@ -48,14 +48,15 @@ def catalogSnapshotText = { Map catalog ->
     }
     lines.add("fireproofWoods=${(catalog.fireproofWoods as List).join(',')}")
     lines.add("lighting=${(catalog.lighting as List).join(',')}")
-    Map phaseFour = catalog.phaseFour as Map
-    lines.add("phaseFour.woodPrefixes=${(phaseFour.woodPrefixes as List).join(',')}")
-    lines.add("phaseFour.lighting=${(phaseFour.lighting as List).join(',')}")
-    lines.add("phaseFour.locales=${(phaseFour.locales as List).join(',')}")
-    lines.add("phaseFour.cfmChairs=${(phaseFour.cfmChairs as List).join(',')}")
-    lines.add("phaseFive.woodPrefixes=${(catalog.phaseFive.woodPrefixes as List).join(',')}")
-    lines.add("phaseFive.hidden=${(catalog.phaseFive.hidden as List).join(',')}")
-    lines.add("phaseFive.decorations=${(catalog.phaseFive.decorations as List).join(',')}")
+    lines.add("bedsAndChairs.woodPrefixes=${(catalog.bedsAndChairs.woodPrefixes as List).join(',')}")
+    lines.add("sconcesAndCandles=${(catalog.sconcesAndCandles as List).join(',')}")
+    lines.add("locales=${(catalog.locales as List).join(',')}")
+    lines.add("cfmChairs=${(catalog.cfmChairs as List).join(',')}")
+    lines.add("woodFurniture.woodPrefixes=${(catalog.woodFurniture.woodPrefixes as List).join(',')}")
+    lines.add("woodFurniture.hidden=${(catalog.woodFurniture.hidden as List).join(',')}")
+    lines.add("woodFurniture.decorations=${(catalog.woodFurniture.decorations as List).join(',')}")
+    lines.add("storageExamples.visible=${(catalog.storageExamples.visible as List).join(',')}")
+    lines.add("storageExamples.hidden=${(catalog.storageExamples.hidden as List).join(',')}")
     lines.join('\n') + '\n'
 }
 
@@ -64,7 +65,7 @@ tasks.register('updatePaddedBenchColourAssets') {
     description = 'Updates padded bench block/item models, blockstates, and locales for colour subtypes.'
     outputs.upToDateWhen { false }
     doLast {
-        fileTree(paddedBlockModelRoot) { include '*padded*.json' }.files.sort().each { File model ->
+        fileTree(paddedBlockModelRoot) { include 'chair_wood_ironage_bench*_padded_*.json' }.files.sort().each { File model ->
             String text = model.getText('UTF-8').replace('\r\n', '\n')
             if (!text.contains('"upholstery": "minecraft:blocks/wool_colored_red"')) {
                 def woolSlotMatcher = text =~ /"([^"]+)"\s*:\s*"minecraft:blocks\/wool_colored_red"/
@@ -82,7 +83,7 @@ tasks.register('updatePaddedBenchColourAssets') {
             model.setText(text, 'UTF-8')
         }
 
-        fileTree(paddedBlockstateRoot) { include '*padded*.json' }.files.sort().each { File blockstate ->
+        fileTree(paddedBlockstateRoot) { include 'chair_wood_ironage_bench*_padded_*.json' }.files.sort().each { File blockstate ->
             String text = blockstate.getText('UTF-8').replace('\r\n', '\n')
             text = text.replaceAll(
                     /"model"\s*:\s*"ironagefurniture:(?!padded\/)([^"]*padded[^"]*)"/,
@@ -90,7 +91,7 @@ tasks.register('updatePaddedBenchColourAssets') {
             blockstate.setText(text, 'UTF-8')
         }
 
-        fileTree(paddedItemModelRoot) { include '*padded*.json' }.files.sort().each { File itemModel ->
+        fileTree(paddedItemModelRoot) { include 'chair_wood_ironage_bench*_padded_*.json' }.files.sort().each { File itemModel ->
             String text = itemModel.getText('UTF-8').replace('\r\n', '\n')
             text = text.replaceAll(
                     /"parent"\s*:\s*"ironagefurniture:padded\/([^\"]*padded[^\"]*)"/,
@@ -145,7 +146,7 @@ tasks.register('updatePaddedBenchColourAssets') {
 
 tasks.register('updateFurnitureCatalog') {
     group = 'generation'
-    description = 'Regenerates the deterministic Phase 3 and Phase 4 furniture catalog snapshot.'
+    description = 'Regenerates the deterministic furniture catalog snapshot.'
     inputs.file furnitureCatalogFile
     outputs.file furnitureCatalogSnapshot
     dependsOn tasks.named('updatePaddedBenchColourAssets')
@@ -172,7 +173,7 @@ tasks.register('verifyFurnitureCatalog') {
     }
     doLast {
         Map catalog = readFurnitureCatalog()
-        if (catalog.schema != 2 || catalog.minecraft != project.minecraft_version.toString()
+        if (catalog.schema != 3 || catalog.minecraft != project.minecraft_version.toString()
                 || catalog.loader != project.loader_name.toString()) {
             throw new GradleException('Furniture catalog targets the wrong schema, Minecraft version, or loader')
         }
@@ -256,8 +257,8 @@ tasks.register('verifyFurnitureCatalog') {
         if (registeredIds.isEmpty()) {
             throw new GradleException('No furniture registrations were discovered')
         }
-        Set<String> phaseFourLighting = (catalog.phaseFour.lighting as List) as TreeSet<String>
-        Set<String> phaseThreeIds = registeredIds.findAll { !phaseFourLighting.contains(it) } as TreeSet<String>
+        Set<String> sconceAndCandleIds = (catalog.sconcesAndCandles as List) as TreeSet<String>
+        Set<String> seatingAndLampIds = registeredIds.findAll { !sconceAndCandleIds.contains(it) } as TreeSet<String>
 
         List<String> catalogWoods = (catalog.woods as Map).values()
                 .collectMany { it as List<String> }
@@ -266,10 +267,10 @@ tasks.register('verifyFurnitureCatalog') {
             expectedPaddedIds.add("chair_wood_ironage_bench_padded_single_${wood}")
             expectedPaddedIds.add("chair_wood_ironage_bench_back_padded_single_${wood}")
         }
-        Set<String> registeredPaddedIds = phaseThreeIds.findAll {
+        Set<String> registeredPaddedIds = seatingAndLampIds.findAll {
             it ==~ /chair_wood_ironage_bench(?:_back)?_padded_single_.+/
         } as TreeSet<String>
-        if (phaseThreeIds.size() != 649 || registeredPaddedIds != expectedPaddedIds) {
+        if (seatingAndLampIds.size() != 649 || registeredPaddedIds != expectedPaddedIds) {
             throw new GradleException('Coloured padded benches must reuse the existing 649 block/item IDs '
                     + 'and both existing padded forms for every catalog wood')
         }
@@ -291,7 +292,7 @@ tasks.register('verifyFurnitureCatalog') {
 
         File blockstateRoot = file('src/main/resources/assets/ironagefurniture/blockstates')
         File itemModelRoot = file('src/main/resources/assets/ironagefurniture/models/item')
-        phaseThreeIds.each { String id ->
+        seatingAndLampIds.each { String id ->
             boolean hiddenRedstoneState = id ==~ /light_metal_ironage_(?:block|sconce)_(?:floor|wall)_red_(?:clear|iron)_.+/
             if (!new File(blockstateRoot, "${id}.json").isFile()
                     || (!hiddenRedstoneState && !new File(itemModelRoot, "${id}.json").isFile())) {
@@ -348,7 +349,7 @@ tasks.register('verifyFurnitureCatalog') {
                 || !recipeSource.contains('Items.LAVA_BUCKET')
                 || !recipeSource.contains('Blocks.OBSIDIAN')
                 || !recipeSource.contains('BlockObjectHolder.obsidian_chunk')) {
-            throw new GradleException('Phase 3 Java-side lighting recipes are incomplete')
+            throw new GradleException('Java-side lighting recipes are incomplete')
         }
         if (file('src/main/resources/assets/ironagefurniture/recipes').exists()
                 || file('src/main/resources/assets/ironagefurniture/advancements').exists()) {
@@ -369,10 +370,10 @@ tasks.register('verifyFurnitureCatalog') {
             }
             locales[locale.name] = entries
         }
-        Set<String> expectedLocaleFiles = (catalog.phaseFour.locales as List)
+        Set<String> expectedLocaleFiles = (catalog.locales as List)
                 .collect { "${it}.lang" } as TreeSet<String>
         if (locales.keySet() as TreeSet<String> != expectedLocaleFiles) {
-            throw new GradleException('Phase 4 must provide exactly the 17 supported locales')
+            throw new GradleException('Furniture must provide exactly the 17 supported locales')
         }
         Map<String, String> referenceLocale = locales['en_US.lang']
         locales.each { name, entries ->
@@ -382,7 +383,7 @@ tasks.register('verifyFurnitureCatalog') {
         }
         ['en_EN.lang', 'en_GB.lang'].each { name ->
             if (locales[name] != referenceLocale) {
-                throw new GradleException("English Phase 3 aliases differ: ${name}")
+                throw new GradleException("English furniture aliases differ: ${name}")
             }
         }
         registeredPaddedIds.each { String id ->
@@ -396,58 +397,22 @@ tasks.register('verifyFurnitureCatalog') {
             }
         }
 
-        String colourSource = file(
-                'src/main/java/zone/moddev/mc/ironagefurniture/api/Enumerations/PaddedBenchColour.java')
-                .getText('UTF-8')
+        // Core owns colour storage and model baking. Keep IAF's legacy identities and client bindings.
         String tileSource = file(
-                'src/main/java/zone/moddev/mc/ironagefurniture/api/tile/TileEntityPaddedBench.java')
-                .getText('UTF-8')
-        String itemSource = file(
-                'src/main/java/zone/moddev/mc/ironagefurniture/api/Items/ItemBlockPaddedBench.java')
-                .getText('UTF-8')
-        String colourHelperSource = file(
-                'src/main/java/zone/moddev/mc/ironagefurniture/api/PaddedBenchColourHelper.java')
-                .getText('UTF-8')
+                'src/main/java/zone/moddev/mc/ironagefurniture/api/tile/TileEntityPaddedBench.java').getText('UTF-8')
         String paddedBenchSource = file(
-                'src/main/java/zone/moddev/mc/ironagefurniture/api/Blocks/PaddedBench.java')
-                .getText('UTF-8')
+                'src/main/java/zone/moddev/mc/ironagefurniture/api/Blocks/PaddedBench.java').getText('UTF-8')
         String paddedBackBenchSource = file(
-                'src/main/java/zone/moddev/mc/ironagefurniture/api/Blocks/PaddedBackBench.java')
-                .getText('UTF-8')
-        String modelLoaderSource = file(
-                'src/main/java/zone/moddev/mc/ironagefurniture/client/model/PaddedBenchModelLoader.java')
-                .getText('UTF-8')
+                'src/main/java/zone/moddev/mc/ironagefurniture/api/Blocks/PaddedBackBench.java').getText('UTF-8')
+        if (!tileSource.contains('extends PaddedBenchTile')
+                || !paddedBenchSource.contains('extends PaddedBenchBlock')
+                || !paddedBackBenchSource.contains('extends PaddedBackBenchBlock')) {
+            throw new GradleException('IAF padded furniture must use the shared colour-preserving bases')
+        }
         String clientModelSource = file(
-                'src/main/java/zone/moddev/mc/ironagefurniture/init/ClientModelInitialiser.java')
-                .getText('UTF-8')
+                'src/main/java/zone/moddev/mc/ironagefurniture/init/ClientModelInitialiser.java').getText('UTF-8')
         String clientItemSource = file(
-                'src/main/java/zone/moddev/mc/ironagefurniture/init/ClientItemInitialiser.java')
-                .getText('UTF-8')
-        if (tileSource.contains('implements ITickable') || maintainedSource.contains('TileEntitySpecialRenderer')
-                || !colourHelperSource.contains('public static final String COLOUR_TAG = "Color";')
-                || !tileSource.contains('oldState.getBlock() != newState.getBlock()')) {
-            throw new GradleException('Padded colour storage must be non-ticking, stable, and survive state changes')
-        }
-        if (!itemSource.contains('this.setHasSubtypes(true);')
-                || !itemSource.contains('PaddedBenchColour.creativeOrder()')
-                || !itemSource.contains('PaddedBenchColourHelper.getColour(stack)')
-                || !itemSource.contains('PaddedBenchColourHelper.setColour(')
-                || !colourHelperSource.contains('tag.setString(COLOUR_TAG')
-                || !paddedBenchSource.contains('PaddedBenchColourHelper.getDrops')
-                || !paddedBenchSource.contains('PaddedBenchColourHelper.getPickBlock')
-                || !paddedBackBenchSource.contains('PaddedBenchColourHelper.getDrops')
-                || !paddedBackBenchSource.contains('PaddedBenchColourHelper.getPickBlock')) {
-            throw new GradleException('Padded item colour metadata and NBT must survive recipes, creative selection, placement, drops, and pick block')
-        }
-        if (!colourSource.contains('LIGHT_GRAY(8, 8, "light_gray", "silver")')
-                || !modelLoaderSource.contains('wool_colored_')
-                || !modelLoaderSource.contains('models/padded/')
-                || !modelLoaderSource.contains('models/item/padded/')
-                || !modelLoaderSource.contains('models/block/padded/')
-                || !modelLoaderSource.contains('"block/" + delegatePath')
-                || !modelLoaderSource.contains('@SideOnly(Side.CLIENT)')) {
-            throw new GradleException('Padded model loader must use client-only legacy wool textures')
-        }
+                'src/main/java/zone/moddev/mc/ironagefurniture/init/ClientItemInitialiser.java').getText('UTF-8')
         if (!clientModelSource.contains('ModelLoader.setCustomModelResourceLocation')
                 || !clientModelSource.contains('colour.getItemMetadata()')
                 || !clientModelSource.contains('colour.getSerializedName()')
@@ -466,7 +431,7 @@ tasks.register('verifyFurnitureCatalog') {
          'light_metal_ironage_block_floor_lava_clear', 'obsidian_chunk'].each { String id ->
             String key = "tile.ironagefurniture.${id}.name"
             if (!locales.values().every { it.containsKey(key) }) {
-                throw new GradleException("Phase 3 locale key is missing: ${key}")
+                throw new GradleException("Furniture locale key is missing: ${key}")
             }
         }
 
@@ -490,7 +455,7 @@ tasks.register('verifyFurnitureCatalog') {
                 || !seatingFactorySource.contains('new ShieldChairRecipe(chairIn, chairOut)')) {
             throw new GradleException('Bed, chair upgrade, shield, or CFM migration registration is incomplete')
         }
-        (catalog.phaseFour.cfmChairs as List).each { String id ->
+        (catalog.cfmChairs as List).each { String id ->
             if (!cfmSource.contains("cfm:${id}")) {
                 throw new GradleException("Missing CFM chair remap: ${id}")
             }
@@ -501,11 +466,11 @@ tasks.register('verifyFurnitureCatalog') {
             throw new GradleException('CFM block/item remaps must remain active independently of forced conversion')
         }
 
-        File generatedModelsFile = file(
-                'src/main/resources/assets/ironagefurniture/generated/simple_model_resources.json')
-        Map generatedModels = (new JsonSlurper().parse(generatedModelsFile) as Map).generatedModels as Map
-        generatedModels = generatedModels + ((new JsonSlurper().parse(file(
-                'src/main/resources/assets/ironagefurniture/generated/phase5_model_resources.json')) as Map).generatedModels as Map)
+        Set<String> modelPaths = fileTree('src/main/resources/assets/ironagefurniture/models') {
+            include '**/*.json'
+        }.files.collect { File model ->
+            'models/' + file('src/main/resources/assets/ironagefurniture/models').toPath().relativize(model.toPath()).toString().replace('\\', '/')
+        } as Set<String>
         Closure verifyFurnitureState = { String id ->
             File stateFile = new File(blockstateRoot, "${id}.json")
             if (!stateFile.isFile()) {
@@ -523,40 +488,48 @@ tasks.register('verifyFurnitureCatalog') {
                 }
                 String path = modelName.substring('ironagefurniture:'.length())
                 path = path.replaceFirst('^(upholstered|padded)/', '')
-                if (!generatedModels.containsKey("models/block/${path}.json".toString())
+                if (!modelPaths.contains("models/block/${path}.json".toString())
                         && !new File(blockModelRoot, "${path}.json").isFile()) {
                     throw new GradleException("Furniture model is missing: ${id} -> ${path}")
                 }
             }
         }
-        (catalog.phaseFour.woodPrefixes as List).each { String prefix ->
+        (catalog.bedsAndChairs.woodPrefixes as List).each { String prefix ->
             catalogWoods.each { String wood ->
                 verifyFurnitureState("${prefix}${wood}")
             }
         }
-        phaseFourLighting.each { String id -> verifyFurnitureState(id) }
-        (catalog.phaseFive.hidden as List).each { String id -> verifyFurnitureState(id) }
-        (catalog.phaseFive.decorations as List).each { String id -> verifyFurnitureState(id) }
-        List<String> phaseFiveFurniture = (catalog.phaseFive.woodPrefixes as List).collectMany { String prefix ->
+        sconceAndCandleIds.each { String id -> verifyFurnitureState(id) }
+        (catalog.woodFurniture.hidden as List).each { String id -> verifyFurnitureState(id) }
+        (catalog.woodFurniture.decorations as List).each { String id -> verifyFurnitureState(id) }
+        (catalog.storageExamples.hidden as List).each { String id -> verifyFurnitureState(id) }
+        (catalog.storageExamples.visible as List).each { String id ->
+            verifyFurnitureState(id)
+            if (!file("src/main/resources/assets/ironagefurniture/models/item/${id}.json").isFile())
+                throw new GradleException("Missing storage example item model: ${id}")
+            if (!locales.values().every { it.containsKey("tile.ironagefurniture.${id}.name".toString()) })
+                throw new GradleException("Missing storage example name: ${id}")
+        }
+        List<String> woodFurnitureIds = (catalog.woodFurniture.woodPrefixes as List).collectMany { String prefix ->
             catalogWoods.collect { String wood -> "${prefix}${wood}".toString() }
         }
-        phaseFiveFurniture.each { String id ->
+        woodFurnitureIds.each { String id ->
             verifyFurnitureState(id)
             if (!file("src/main/resources/assets/ironagefurniture/models/item/${id}.json").isFile()) {
-                throw new GradleException("Phase 5 furniture is missing its item model: ${id}")
+                throw new GradleException("Wood furniture is missing its item model: ${id}")
             }
         }
-        if (!generatedModels.containsKey('models/item/tallow.json')
-                || !generatedModels.containsKey('models/item/shield_chair_filled/chair_wood_ironage_shield_oak.json')
-                || generatedModels.keySet().any { String path ->
+        if (!modelPaths.contains('models/item/tallow.json')
+                || !modelPaths.contains('models/item/shield_chair_filled/chair_wood_ironage_shield_oak.json')
+                || modelPaths.any { String path ->
                     path.contains('chandelier') || path.contains('chain_top') || path.contains('foudre')
                 }) {
-            throw new GradleException('Phase 4 generated model manifest is missing selected assets or contains 1.0-only assets')
+            throw new GradleException('Furniture models is missing selected assets or contains 1.0-only assets')
         }
         (['bed_canopy_foot_lower_oak', 'bed_wood_foot_oak',
          'chair_wood_ironage_wingback_oak', 'chair_wood_ironage_throne_oak',
          'light_metal_ironage_candle_floor', 'light_metal_ironage_sconce_floor_empty_iron.gold']
-         + phaseFiveFurniture).each { id ->
+         + woodFurnitureIds).each { id ->
             String key = "tile.ironagefurniture.${id}.name"
             if (!locales.values().every { it.containsKey(key) }) {
                 throw new GradleException("Furniture locale key is missing: ${key}")

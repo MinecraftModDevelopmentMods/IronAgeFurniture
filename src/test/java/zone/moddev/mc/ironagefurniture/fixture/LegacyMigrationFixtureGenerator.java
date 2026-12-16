@@ -4,7 +4,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 
-import zone.moddev.mc.ironagefurniture.api.Enumerations.PaddedBenchColour;
+import zone.moddev.mc.skysfurniturecore.api.upholstery.PaddedBenchColour;
 
 import net.minecraft.nbt.CompressedStreamTools;
 import net.minecraft.nbt.NBTTagCompound;
@@ -15,6 +15,7 @@ import net.minecraft.nbt.NBTTagList;
  * These files are consumed by the 26.3 add-on's migration contract tests.
  */
 public final class LegacyMigrationFixtureGenerator {
+
 	private static final String[] BOP_WOODS = {
 			"cherry", "ebony", "ethereal", "eucalyptus", "fir", "hellbark",
 			"jacaranda", "magic", "mahogany", "mangrove", "palm", "pine",

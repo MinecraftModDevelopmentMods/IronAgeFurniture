@@ -1,13 +1,25 @@
 package zone.moddev.mc.ironagefurniture.fixture;
 
 import java.util.*;
+
 import zone.moddev.mc.ironagefurniture.Ironagefurniture;
-import zone.moddev.mc.ironagefurniture.api.StorageGuiHandler;
 import zone.moddev.mc.ironagefurniture.api.Blocks.*;
-import zone.moddev.mc.ironagefurniture.api.container.ContainerBarrel;
-import zone.moddev.mc.ironagefurniture.api.Enumerations.PaddedBenchColour;
-import zone.moddev.mc.ironagefurniture.api.network.StorageNetwork;
 import zone.moddev.mc.ironagefurniture.api.tile.*;
+import zone.moddev.mc.skysfurniturecore.api.block.BottleRackBlock;
+import zone.moddev.mc.skysfurniturecore.api.block.CabinetBlock;
+import zone.moddev.mc.skysfurniturecore.api.block.ProduceFurnitureBlock;
+import zone.moddev.mc.skysfurniturecore.api.block.HorizontalVesselBlock;
+import zone.moddev.mc.skysfurniturecore.api.container.ContainerBarrel;
+import zone.moddev.mc.skysfurniturecore.api.item.ItemBlockProduceFurniture;
+import zone.moddev.mc.skysfurniturecore.api.network.StorageNetwork;
+import zone.moddev.mc.skysfurniturecore.api.storage.BottleRackTile;
+import zone.moddev.mc.ironagefurniture.api.tile.TileEntityHalfCabinet;
+import zone.moddev.mc.skysfurniturecore.api.storage.StorageBarrelTile;
+import zone.moddev.mc.skysfurniturecore.api.storage.StorageGuiHandler;
+import zone.moddev.mc.skysfurniturecore.api.upholstery.PaddedBenchColour;
+
+import org.apache.logging.log4j.LogManager;
+
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.item.EntityItem;
@@ -32,7 +44,6 @@ import net.minecraftforge.common.util.*;
 import net.minecraftforge.fluids.*;
 import net.minecraftforge.items.CapabilityItemHandler;
 import net.minecraftforge.oredict.*;
-import org.apache.logging.log4j.LogManager;
 
 final class Phase5StorageProbe {
 	static void verify(WorldServer world, Set<String> mods) {
@@ -65,6 +76,7 @@ final class Phase5StorageProbe {
 			BulkBarrelProbe.verify(world, player, origin.south(58));
 			BarrelLabelProbe.verify(world, player, origin.south(74));
 			BedsideCabinetProbe.verify(world, player, origin.south(90));
+			StorageExampleProbe.verify(world, player, origin.south(250));
 			CrateProbe.verify(world, player, origin.south(106));
 			StorageHopperProbe.verify(world, origin.south(120));
 			DrawerUnitProbe.verify(world, player, origin.south(130).east(40));
@@ -78,7 +90,7 @@ final class Phase5StorageProbe {
 		}
 		LogManager.getLogger().info("IAF STORAGE PROBE PASSED: {} woods, all storage recipes, half cabinets, nine-slot racks and 16000 mB barrels", woods.size());
 	}
-	private static void recipes(WorldServer world, String wood) {
+	static void recipes(WorldServer world, String wood) {
 		Item chair = Item.getItemFromBlock(block("chair_wood_ironage_classic_" + wood));
 		ItemStack plank = null;
 		for (IRecipe recipe : CraftingManager.getInstance().getRecipeList()) {
@@ -94,16 +106,16 @@ final class Phase5StorageProbe {
 		for (int slot : new int[] { 0, 2 }) grid.setInventorySlotContents(slot, plank.copy());
 		for (int slot : new int[] { 3, 4, 5 }) grid.setInventorySlotContents(slot, slab.copy());
 		ItemStack tray = craft(world, grid);
-		output(tray, ProduceFurniture.TRAY_ID, 2);
-		require(zone.moddev.mc.ironagefurniture.api.Items.ItemBlockProduceFurniture.wood(tray).equals(wood),
+		output(tray, zone.moddev.mc.ironagefurniture.api.Blocks.ProduceTray.ID, 2);
+		require(ItemBlockProduceFurniture.wood(tray).equals(wood),
 			"Tray recipe lost its wood for " + wood);
 		grid.clear();
 		for (int slot = 0; slot < 9; slot++) {
 			grid.setInventorySlotContents(slot, slot % 3 == 1 ? plank.copy() : new ItemStack(Items.STICK));
 		}
 		ItemStack marketRack = craft(world, grid);
-		output(marketRack, ProduceFurniture.RACK_ID, 1);
-		require(zone.moddev.mc.ironagefurniture.api.Items.ItemBlockProduceFurniture.wood(marketRack).equals(wood),
+		output(marketRack, zone.moddev.mc.ironagefurniture.api.Blocks.ProduceRack.ID, 1);
+		require(ItemBlockProduceFurniture.wood(marketRack).equals(wood),
 			"Market rack recipe lost its wood for " + wood);
 		grid.clear();
 		grid.setInventorySlotContents(4, new ItemStack(block("cabinet_wood_ironage_" + wood)));
@@ -155,14 +167,18 @@ final class Phase5StorageProbe {
 
 		grid.setInventorySlotContents(3, null);
 		grid.setInventorySlotContents(5, null);
-		output(craft(world, grid), "half_drawer_unit_wood_ironage_" + wood, 1);
+		require(CraftingManager.getInstance().findMatchingRecipe(grid, world) == null,
+			"The old plank-and-stick half-drawer recipe is still registered");
+		grid.clear();
+		grid.setInventorySlotContents(4, new ItemStack(block("drawer_unit_wood_ironage_" + wood)));
+		output(craft(world, grid), "half_drawer_unit_wood_ironage_" + wood, 2);
 
 		grid.clear();
 		grid.setInventorySlotContents(3, new ItemStack(block("chair_wood_ironage_bench_single_" + wood)));
 		grid.setInventorySlotContents(4, new ItemStack(Blocks.CHEST));
 		ItemStack bench = craft(world, grid);
 		output(bench, "storage_bench_wood_ironage_" + wood, 1);
-		require(bench.getMetadata() == 0, "Bench and chest must craft the plain bench");
+		require(bench.getMetadata() == 0, "BenchBlock and chest must craft the plain bench");
 		bench.setStackDisplayName("Named bench");
 		grid.clear();
 		grid.setInventorySlotContents(3, bench);
@@ -192,12 +208,12 @@ final class Phase5StorageProbe {
 		require(data.equals(result.getTagCompound()), "Upright conversion lost exact NBT");
 		for (IRecipe recipe : CraftingManager.getInstance().getRecipeList()) if (recipe.matches(grid, world)) {
 			ItemStack[] remaining = recipe.getRemainingItems(grid);
-			require(remaining[1] != null && remaining[1].getItem() == Items.STICK && remaining[1].stackSize == 2, "Barrel conversion lost its supports"); break;
+			require(remaining[1] != null && remaining[1].getItem() == Items.STICK && remaining[1].stackSize == 2, "FurnitureBarrelBlock conversion lost its supports"); break;
 		}
 	}
 	private static void halfCabinet(WorldServer world, FakePlayer player, BlockPos pos, EnumFacing facing) {
 		Block cabinet = block("half_cabinet_wood_ironage_oak");
-		world.setBlockState(pos, cabinet.getDefaultState().withProperty(Cabinet.FACING, facing));
+		world.setBlockState(pos, cabinet.getDefaultState().withProperty(CabinetBlock.FACING, facing));
 		TileEntityHalfCabinet tile = (TileEntityHalfCabinet)world.getTileEntity(pos);
 		// Use Minecraft types for inherited calls so Renamer can map them in the standalone probe.
 		IInventory inventory = tile;
@@ -216,7 +232,7 @@ final class Phase5StorageProbe {
 		tileData.readFromNBT(nbt);
 		require(nbt.equals(tileData.writeToNBT(new NBTTagCompound())), "Half cabinet save changed contents");
 		BlockPos pair = pos.offset(facing.rotateY());
-		world.setBlockState(pair, cabinet.getDefaultState().withProperty(Cabinet.FACING,facing));
+		world.setBlockState(pair, cabinet.getDefaultState().withProperty(CabinetBlock.FACING,facing));
 		cabinet.onBlockPlacedBy(world,pair,world.getBlockState(pair),player,new ItemStack(cabinet));
 		player.setPosition(pos.getX()+.5,pos.getY(),pos.getZ()+.5);
 		click(world,player,pos,null,facing,.5F,.5F,.5F);
@@ -228,7 +244,7 @@ final class Phase5StorageProbe {
 	private static void rack(WorldServer world, FakePlayer player, BlockPos pos, EnumFacing facing, boolean standing, Set<String> mods) {
 		Block rack = block("bottle_rack_wood_ironage_oak");
 		world.setBlockState(standing?pos.down():pos.offset(facing.getOpposite()), Blocks.STONE.getDefaultState());
-		world.setBlockState(pos,rack.getDefaultState().withProperty(net.minecraft.block.BlockHorizontal.FACING,facing).withProperty(BottleRack.STANDING,standing));
+		world.setBlockState(pos,rack.getDefaultState().withProperty(net.minecraft.block.BlockHorizontal.FACING,facing).withProperty(BottleRackBlock.STANDING,standing));
 		ItemStack[] bottles = new ItemStack[9];
 		for(int slot=0;slot<9;slot++) {
 			bottles[slot]=new ItemStack(Items.POTIONITEM).setStackDisplayName("Rack bottle " + slot + " " + pos);
@@ -237,14 +253,14 @@ final class Phase5StorageProbe {
 			float z=.5F+(local-.5F)*facing.rotateY().getFrontOffsetZ();
 			click(world,player,pos,bottles[slot].copy(),facing,x,y,z);
 		}
-		TileEntityBottleRack tile=(TileEntityBottleRack)world.getTileEntity(pos);
+		BottleRackTile tile=(BottleRackTile)world.getTileEntity(pos);
 		for(int slot=0;slot<9;slot++) require(ItemStack.areItemStacksEqual(tile.getBottle(slot),bottles[slot]),"Rack grid stored the wrong bottle in a slot");
 		TileEntity tileData = tile;
 		NBTTagCompound data = tileData.writeToNBT(new NBTTagCompound());
 		tileData.readFromNBT(data);
 		require(data.equals(tileData.writeToNBT(new NBTTagCompound())), "Rack changed bottle NBT/orientations on load");
-		require(!BottleRack.isValidBottleItem(new ItemStack(Items.APPLE)),"Rack accepted arbitrary food");
-		if(mods.contains("ironagebrewing")) require(BottleRack.isValidBottleItem(new ItemStack(Item.getByNameOrId("ironagebrewing:fluid_bottle"))),"Rack did not accept addon bottle provider");
+		require(!BottleRackBlock.isValidBottleItem(new ItemStack(Items.APPLE)),"Rack accepted arbitrary food");
+		if(mods.contains("ironagebrewing")) require(BottleRackBlock.isValidBottleItem(new ItemStack(Item.getByNameOrId("ironagebrewing:fluid_bottle"))),"Rack did not accept addon bottle provider");
 		world.setBlockToAir(standing?pos.down():pos.offset(facing.getOpposite()));
 		require(world.isAirBlock(pos),"Unsupported rack survived");
 		for(ItemStack bottle:bottles) require(count(world,pos,bottle)==1,"Rack support loss duplicated/lost exact bottle");
@@ -252,21 +268,21 @@ final class Phase5StorageProbe {
 	}
 	private static void barrel(WorldServer world, FakePlayer player, BlockPos pos, EnumFacing facing, Set<String> mods) {
 		Block block=block("side_barrel_wood_ironage_oak");
-		world.setBlockState(pos,block.getDefaultState().withProperty(SideBarrel.FACING,facing));
-		TileEntityBarrel tile=(TileEntityBarrel)world.getTileEntity(pos);
+		world.setBlockState(pos,block.getDefaultState().withProperty(HorizontalVesselBlock.FACING,facing));
+		StorageBarrelTile tile=(StorageBarrelTile)world.getTileEntity(pos);
 		require(tile.getCapacity()==16000,"Ordinary barrel capacity changed");
 		FluidStack original=proofFluid(4321);
-		require(tile.getFluidHandler().fill(original,true)==4321,"Barrel rejected fluid");
+		require(tile.getFluidHandler().fill(original,true)==4321,"FurnitureBarrelBlock rejected fluid");
 		player.setPosition(pos.getX()+.5,pos.getY(),pos.getZ()+.5);
 		// Forge skips openGui for FakePlayer; the client probe checks real FML GUI packets.
 		player.openContainer = (Container)new StorageGuiHandler().getServerGuiElement(StorageGuiHandler.BARREL,
 			player, world, pos.getX(), pos.getY(), pos.getZ());
-		require(player.openContainer instanceof ContainerBarrel && StorageNetwork.apply(player,pos,true),"Barrel seal GUI failed");
+		require(player.openContainer instanceof ContainerBarrel && StorageNetwork.apply(player,pos,true),"FurnitureBarrelBlock seal GUI failed");
 		require(tile.getFluidHandler().drain(1000,true)==null && tile.getFluidHandler().fill(proofFluid(1000),true)==0,"Sealed barrel accepted a transfer");
 		player.setPosition(pos.getX()+20,pos.getY(),pos.getZ());
 		require(!StorageNetwork.apply(player,pos,false) && tile.isSealed(),"Remote seal request accepted");
 		player.setPosition(pos.getX()+.5,pos.getY(),pos.getZ()+.5);
-		require(StorageNetwork.apply(player,pos,false),"Barrel did not unseal"); player.closeScreen();
+		require(StorageNetwork.apply(player,pos,false),"FurnitureBarrelBlock did not unseal"); player.closeScreen();
 		if(mods.contains("ironagebrewing")) {
 			player.inventory.clear();
 			int serving = FluidUtil.getFluidHandler(new ItemStack(Item.getByNameOrId("ironagebrewing:fluid_bottle"))).getTankProperties()[0].getCapacity();
@@ -281,14 +297,14 @@ final class Phase5StorageProbe {
 		tile.setSealed(true); ItemStack expected=new ItemStack(block); tile.writeToItemStack(expected);
 		player.setHeldItem(EnumHand.MAIN_HAND,new ItemStack(Items.DIAMOND_AXE));
 		require(player.interactionManager.tryHarvestBlock(pos),"Native barrel mining failed");
-		require(count(world,pos,expected)==1,"Barrel mining lost fluid/seal NBT"); clearDrops(world,pos);
+		require(count(world,pos,expected)==1,"FurnitureBarrelBlock mining lost fluid/seal NBT"); clearDrops(world,pos);
 		require(Item.getItemFromBlock(block).getItemStackLimit(expected)==1,"Filled barrels must not stack");
 	}
 
 	private static void fluidOnlyBarrel(WorldServer world, BlockPos pos, boolean brewingLoaded) {
 		Block block = block("side_barrel_wood_ironage_oak");
 		world.setBlockState(pos, block.getDefaultState());
-		TileEntityBarrel tile = (TileEntityBarrel)world.getTileEntity(pos);
+		StorageBarrelTile tile = (StorageBarrelTile)world.getTileEntity(pos);
 		Fluid fluid = brewingLoaded ? FluidRegistry.getFluid("ironagefurniture_mead") : FluidRegistry.WATER;
 		require(fluid != null && tile.getFluidHandler().fill(new FluidStack(fluid, 4000), true) == 4000,
 			"Fluid barrel fixture fill");
@@ -342,14 +358,14 @@ final class Phase5StorageProbe {
 		inventory.setInventorySlotContents(17, new ItemStack(Items.EMERALD, 11).setStackDisplayName("Saved half cabinet"));
 		cabinet.getSurfaceSetting().setSingleItem(new ItemStack(Items.BREAD),EnumFacing.SOUTH);
 		pos=pos.east(4); world.setBlockState(pos,block("barrel_wood_ironage_oak").getDefaultState());
-		TileEntityBarrel barrel=(TileEntityBarrel)world.getTileEntity(pos); barrel.getFluidHandler().fill(proofFluid(12345),true); barrel.setSealed(true);
+		StorageBarrelTile barrel=(StorageBarrelTile)world.getTileEntity(pos); barrel.getFluidHandler().fill(proofFluid(12345),true); barrel.setSealed(true);
 		pos=pos.east(4); world.setBlockState(pos.down(),Blocks.STONE.getDefaultState());
-		world.setBlockState(pos,block("bottle_rack_wood_ironage_oak").getDefaultState().withProperty(BottleRack.STANDING,true).withProperty(BottleRack.DATA,true));
-		TileEntityBottleRack rack=(TileEntityBottleRack)world.getTileEntity(pos);
+		world.setBlockState(pos,block("bottle_rack_wood_ironage_oak").getDefaultState().withProperty(BottleRackBlock.STANDING,true).withProperty(BottleRackBlock.DATA,true));
+		BottleRackTile rack=(BottleRackTile)world.getTileEntity(pos);
 		for(int slot=0;slot<9;slot++) rack.insertBottle(slot,new ItemStack(Items.POTIONITEM).setStackDisplayName("Saved potion " + slot),EnumFacing.NORTH);
 		pos = pos.east(4);
 		world.setBlockState(pos, block("barrel_wood_ironage_oak").getDefaultState());
-		TileEntityBarrel bulk = (TileEntityBarrel)world.getTileEntity(pos);
+		StorageBarrelTile bulk = (StorageBarrelTile)world.getTileEntity(pos);
 		require(bulk.getBulkStorage().deposit(new ItemStack(Items.WHEAT_SEEDS, 37).setStackDisplayName("Saved grain"), false)
 			== 37, "Could not prepare saved solid barrel fixture");
 	}

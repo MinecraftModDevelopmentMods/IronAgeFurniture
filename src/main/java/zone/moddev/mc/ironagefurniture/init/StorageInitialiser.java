@@ -3,13 +3,13 @@ package zone.moddev.mc.ironagefurniture.init;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import zone.moddev.mc.ironagefurniture.IronAgeFurnitureConfiguration;
-import zone.moddev.mc.ironagefurniture.Ironagefurniture;
-import zone.moddev.mc.ironagefurniture.api.Enumerations.PaddedBenchColour;
 import zone.moddev.mc.ironagefurniture.api.StorageFactory;
-import zone.moddev.mc.ironagefurniture.api.recipes.SideBarrelRecipe;
-import zone.moddev.mc.ironagefurniture.api.recipes.StorageBenchPaddingRecipe;
-import zone.moddev.mc.ironagefurniture.api.recipes.UprightBarrelRecipe;
+import zone.moddev.mc.ironagefurniture.Ironagefurniture;
+import zone.moddev.mc.ironagefurniture.IronAgeFurnitureConfiguration;
+import zone.moddev.mc.skysfurniturecore.api.recipe.SideBarrelRecipe;
+import zone.moddev.mc.skysfurniturecore.api.recipe.StorageBenchPaddingRecipe;
+import zone.moddev.mc.skysfurniturecore.api.recipe.UprightBarrelRecipe;
+import zone.moddev.mc.skysfurniturecore.api.upholstery.PaddedBenchColour;
 
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
@@ -21,6 +21,7 @@ import net.minecraftforge.oredict.ShapedOreRecipe;
 import net.minecraftforge.oredict.ShapelessOreRecipe;
 
 final class StorageInitialiser {
+
 	private static final Map<String, Block> CABINETS = new LinkedHashMap<>();
 	private static final Map<String, Block> HALF_CABINETS = new LinkedHashMap<>();
 	private static final Map<String, Block> BEDSIDE_CABINETS = new LinkedHashMap<>();
@@ -156,8 +157,7 @@ final class StorageInitialiser {
 		if (drawers != null) {
 			GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(drawers), "ppp", "psp", "ppp",
 				'p', plank, 's', "stickWood"));
-			GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(HALF_DRAWER_UNITS.get(suffix)), "ppp", " s ", "ppp",
-				'p', plank, 's', "stickWood"));
+			GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(HALF_DRAWER_UNITS.get(suffix), 2), drawers));
 		}
 
 		Block toolRack = TOOL_RACKS.get(suffix);

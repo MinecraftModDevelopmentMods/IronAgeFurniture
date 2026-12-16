@@ -3,10 +3,15 @@ package zone.moddev.mc.ironagefurniture.fixture;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import zone.moddev.mc.ironagefurniture.api.Blocks.Cabinet;
-import zone.moddev.mc.ironagefurniture.api.Blocks.WallShelf;
+
+import zone.moddev.mc.skysfurniturecore.api.block.CabinetBlock;
+import zone.moddev.mc.skysfurniturecore.api.block.WallShelfBlock;
+import zone.moddev.mc.skysfurniturecore.api.storage.WallShelfTile;
 import zone.moddev.mc.skysfurniturecore.api.surface.SurfaceSetting;
 import zone.moddev.mc.skysfurniturecore.api.surface.SurfaceSettingHost;
+
+import org.apache.logging.log4j.LogManager;
+
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockHorizontal;
 import net.minecraft.block.state.IBlockState;
@@ -33,7 +38,6 @@ import net.minecraftforge.common.util.FakePlayerFactory;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidUtil;
-import org.apache.logging.log4j.LogManager;
 
 final class Phase5BottleProbe {
 	static final String[] HOSTS = {"table_dining_oak", "table_low_oak", "shelf_wall_oak",
@@ -80,8 +84,8 @@ final class Phase5BottleProbe {
 				Block block = Block.getBlockFromName("ironagefurniture:" + id);
 				world.setBlockState(pos.down(), Blocks.STONE.getDefaultState());
 				IBlockState state = block.getDefaultState();
-				if (block instanceof WallShelf || block instanceof Cabinet) state = state.withProperty(BlockHorizontal.FACING, facing);
-				if (block instanceof WallShelf) world.setBlockState(pos.offset(facing.getOpposite()), Blocks.STONE.getDefaultState());
+				if (block instanceof WallShelfBlock || block instanceof CabinetBlock) state = state.withProperty(BlockHorizontal.FACING, facing);
+				if (block instanceof WallShelfBlock) world.setBlockState(pos.offset(facing.getOpposite()), Blocks.STONE.getDefaultState());
 				world.setBlockState(pos, state);
 				player.setHeldItem(EnumHand.MAIN_HAND, bottle.copy());
 				SurfaceSettingHost existing = world.getTileEntity(pos) instanceof SurfaceSettingHost ? (SurfaceSettingHost)world.getTileEntity(pos) : null;
@@ -93,7 +97,7 @@ final class Phase5BottleProbe {
 				NBTTagCompound data=((TileEntity)host).writeToNBT(new NBTTagCompound());
 				TileEntity loaded=TileEntity.create(world,data);
 				require(loaded instanceof SurfaceSettingHost && ItemStack.areItemStacksEqual(bottle,stored((SurfaceSettingHost)loaded)), "Bottle save lost potion/fluid NBT");
-				if (block instanceof WallShelf) {
+				if (block instanceof WallShelfBlock) {
 					require(block.onBlockActivated(world,pos,world.getBlockState(pos),player,EnumHand.MAIN_HAND,null,EnumFacing.UP,x,1,z), "Shelf arrangement pickup failed");
 				} else {
 				AxisAlignedBB bounds=host.getSurfaceSetting().getCombinedBounds().offset(pos.getX()+host.getSurfaceOffsetX(),pos.getY()+host.getSurfaceHeight(),pos.getZ()+host.getSurfaceOffsetZ());
@@ -112,9 +116,9 @@ final class Phase5BottleProbe {
 		LogManager.getLogger().info("IAF SURFACE BOTTLE PROBE PASSED: {} host/facing/bottle cases, exact placement/save/pickup NBT",cases);
 	}
 	private static ItemStack stored(SurfaceSettingHost host) {
-		if (host instanceof zone.moddev.mc.ironagefurniture.api.tile.TileEntityWallShelf
-				&& ((zone.moddev.mc.ironagefurniture.api.tile.TileEntityWallShelf)host).hasEmbeddedContent())
-			return ((zone.moddev.mc.ironagefurniture.api.tile.TileEntityWallShelf)host).getFirstEmbeddedItem();
+		if (host instanceof WallShelfTile
+				&& ((WallShelfTile)host).hasEmbeddedContent())
+			return ((WallShelfTile)host).getFirstEmbeddedItem();
 		return host.getSurfaceSetting().getCompatibilityItem();
 	}
 	static void require(boolean pass,String message) { if(!pass) throw new IllegalStateException(message); }

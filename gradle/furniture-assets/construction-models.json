@@ -1,0 +1,3193 @@
+{
+  "profiles": {
+    "vase": {
+      "body": {
+        "from": [
+          5.75,
+          0.0,
+          5.75
+        ],
+        "to": [
+          10.25,
+          6.0,
+          10.25
+        ]
+      },
+      "parts": {
+        "front": {
+          "from": [
+            6.25,
+            0.0,
+            5.75
+          ],
+          "to": [
+            9.75,
+            6.0,
+            6.5
+          ]
+        },
+        "back": {
+          "from": [
+            6.25,
+            0.0,
+            9.5
+          ],
+          "to": [
+            9.75,
+            6.0,
+            10.25
+          ]
+        },
+        "base": {
+          "from": [
+            6.25,
+            0.0,
+            6.5
+          ],
+          "to": [
+            9.75,
+            0.75,
+            9.5
+          ]
+        },
+        "right": {
+          "from": [
+            9.5,
+            0.0,
+            5.75
+          ],
+          "to": [
+            10.25,
+            6.0,
+            10.25
+          ]
+        },
+        "left": {
+          "from": [
+            5.75,
+            0.0,
+            5.75
+          ],
+          "to": [
+            6.5,
+            6.0,
+            10.25
+          ]
+        }
+      }
+    },
+    "wingback_upper": {
+      "body": {
+        "from": [
+          1.0,
+          0.0,
+          8.0
+        ],
+        "to": [
+          15.0,
+          12.0,
+          16.0
+        ]
+      },
+      "parts": {
+        "left_wing": {
+          "from": [
+            0.0,
+            0.0,
+            8.0
+          ],
+          "to": [
+            2.0,
+            12.0,
+            16.0
+          ]
+        },
+        "right_wing": {
+          "from": [
+            14.0,
+            0.0,
+            8.0
+          ],
+          "to": [
+            16.0,
+            12.0,
+            16.0
+          ]
+        },
+        "back": {
+          "from": [
+            2.0,
+            0.0,
+            14.0
+          ],
+          "to": [
+            14.0,
+            12.0,
+            16.0
+          ]
+        }
+      }
+    },
+    "throne_middle": {
+      "body": {
+        "from": [
+          1.0,
+          0.0,
+          10.0
+        ],
+        "to": [
+          15.0,
+          16.0,
+          16.0
+        ]
+      },
+      "parts": {
+        "left_wing": {
+          "from": [
+            0.0,
+            0.0,
+            9.0
+          ],
+          "to": [
+            2.0,
+            16.0,
+            16.0
+          ]
+        },
+        "right_wing": {
+          "from": [
+            14.0,
+            0.0,
+            9.0
+          ],
+          "to": [
+            16.0,
+            16.0,
+            16.0
+          ]
+        },
+        "back": {
+          "from": [
+            2.0,
+            0.0,
+            14.0
+          ],
+          "to": [
+            14.0,
+            16.0,
+            16.0
+          ]
+        }
+      }
+    },
+    "throne_upper": {
+      "body": {
+        "from": [
+          1.0,
+          0.0,
+          8.0
+        ],
+        "to": [
+          15.0,
+          15.0,
+          16.0
+        ]
+      },
+      "parts": {
+        "left_wing": {
+          "from": [
+            0.0,
+            0.0,
+            8.0
+          ],
+          "to": [
+            2.0,
+            12.0,
+            16.0
+          ]
+        },
+        "right_wing": {
+          "from": [
+            14.0,
+            0.0,
+            8.0
+          ],
+          "to": [
+            16.0,
+            12.0,
+            16.0
+          ]
+        },
+        "back": {
+          "from": [
+            2.0,
+            0.0,
+            14.0
+          ],
+          "to": [
+            14.0,
+            12.0,
+            16.0
+          ]
+        },
+        "crown": {
+          "from": [
+            2.0,
+            13.0,
+            0.0
+          ],
+          "to": [
+            14.0,
+            15.0,
+            15.0
+          ]
+        }
+      }
+    },
+    "cabinet": {
+      "body": {
+        "from": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "to": [
+          16.0,
+          16.0,
+          16.0
+        ]
+      },
+      "parts": {}
+    },
+    "half_cabinet": {
+      "body": {
+        "from": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "to": [
+          16.0,
+          16.0,
+          8.0
+        ]
+      },
+      "parts": {}
+    },
+    "crate": {
+      "body": {
+        "from": [
+          1.0,
+          0.0,
+          1.0
+        ],
+        "to": [
+          15.0,
+          16.0,
+          15.0
+        ]
+      },
+      "parts": {}
+    },
+    "storage_bench": {
+      "body": {
+        "from": [
+          1.0,
+          0.0,
+          1.0
+        ],
+        "to": [
+          15.0,
+          8.0,
+          15.0
+        ]
+      },
+      "parts": {}
+    },
+    "barrel": {
+      "body": {
+        "from": [
+          1.0,
+          0.0,
+          1.0
+        ],
+        "to": [
+          15.0,
+          16.0,
+          15.0
+        ]
+      },
+      "parts": {}
+    },
+    "side_barrel": {
+      "body": {
+        "from": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "to": [
+          15.0,
+          16.0,
+          16.0
+        ]
+      },
+      "parts": {}
+    },
+    "obsidian": {
+      "body": {
+        "from": [
+          7.0,
+          0.0,
+          6.0
+        ],
+        "to": [
+          10.0,
+          3.0,
+          9.0
+        ]
+      },
+      "parts": {}
+    },
+    "classic": {
+      "body": {
+        "from": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "to": [
+          15.0,
+          28.0,
+          15.0
+        ]
+      },
+      "parts": {
+        "seat": {
+          "from": [
+            1.0,
+            7.0,
+            2.0
+          ],
+          "to": [
+            15.0,
+            8.0,
+            14.0
+          ]
+        },
+        "back": {
+          "from": [
+            1.0,
+            0.0,
+            13.0
+          ],
+          "to": [
+            15.0,
+            28.0,
+            15.0
+          ]
+        },
+        "left_arm": {
+          "from": [
+            1.0,
+            7.0,
+            0.0
+          ],
+          "to": [
+            3.0,
+            13.0,
+            13.0
+          ]
+        },
+        "right_arm": {
+          "from": [
+            13.0,
+            7.0,
+            0.0
+          ],
+          "to": [
+            15.0,
+            13.0,
+            13.0
+          ]
+        }
+      }
+    },
+    "dining": {
+      "body": {
+        "from": [
+          1.0,
+          0.0,
+          2.0
+        ],
+        "to": [
+          15.0,
+          25.0,
+          16.0
+        ]
+      },
+      "parts": {
+        "seat": {
+          "from": [
+            2.0,
+            7.0,
+            2.0
+          ],
+          "to": [
+            14.0,
+            8.0,
+            16.0
+          ]
+        },
+        "back": {
+          "from": [
+            1.0,
+            0.0,
+            14.0
+          ],
+          "to": [
+            15.0,
+            25.0,
+            16.0
+          ]
+        }
+      }
+    },
+    "stool_short": {
+      "body": {
+        "from": [
+          3.0,
+          0.0,
+          3.0
+        ],
+        "to": [
+          13.0,
+          7.0,
+          13.0
+        ]
+      },
+      "parts": {
+        "seat": {
+          "from": [
+            3.0,
+            6.0,
+            3.0
+          ],
+          "to": [
+            13.0,
+            7.0,
+            13.0
+          ]
+        }
+      }
+    },
+    "stool_tall": {
+      "body": {
+        "from": [
+          3.0,
+          0.0,
+          3.0
+        ],
+        "to": [
+          13.0,
+          13.0,
+          13.0
+        ]
+      },
+      "parts": {
+        "seat": {
+          "from": [
+            3.0,
+            12.0,
+            3.0
+          ],
+          "to": [
+            13.0,
+            13.0,
+            13.0
+          ]
+        }
+      }
+    },
+    "produce_tray": {
+      "body": {
+        "from": [
+          1.0,
+          0.0,
+          1.0
+        ],
+        "to": [
+          15.0,
+          8.0,
+          15.0
+        ]
+      },
+      "parts": {}
+    },
+    "produce_rack": {
+      "body": {
+        "from": [
+          0.125,
+          0.0,
+          0.25
+        ],
+        "to": [
+          15.875,
+          32.0,
+          15.75
+        ]
+      },
+      "parts": {},
+      "heights": [
+        2.5,
+        13.0,
+        23.5
+      ]
+    },
+    "bottle_wall": {
+      "body": {
+        "from": [
+          0.0,
+          0.0,
+          10.0
+        ],
+        "to": [
+          16.0,
+          16.0,
+          16.0
+        ]
+      },
+      "parts": {}
+    },
+    "bottle_standing": {
+      "body": {
+        "from": [
+          0.0,
+          0.0,
+          5.0
+        ],
+        "to": [
+          16.0,
+          16.0,
+          11.0
+        ]
+      },
+      "parts": {}
+    },
+    "shelf_straight": {
+      "body": {
+        "from": [
+          0.0,
+          10.0,
+          6.0
+        ],
+        "to": [
+          16.0,
+          13.0,
+          16.0
+        ]
+      },
+      "parts": {}
+    },
+    "shelf_inner": {
+      "body": {
+        "from": [
+          0.0,
+          10.0,
+          0.0
+        ],
+        "to": [
+          16.0,
+          13.0,
+          16.0
+        ]
+      },
+      "parts": {}
+    },
+    "shelf_outer": {
+      "body": {
+        "from": [
+          0.0,
+          10.0,
+          6.0
+        ],
+        "to": [
+          10.0,
+          13.0,
+          16.0
+        ]
+      },
+      "parts": {}
+    },
+    "table_dining_0": {
+      "body": {
+        "from": [
+          1.0,
+          13.0,
+          1.0
+        ],
+        "to": [
+          15.0,
+          16.0,
+          15.0
+        ]
+      },
+      "parts": {
+        "top": {
+          "from": [
+            1.0,
+            13.0,
+            1.0
+          ],
+          "to": [
+            15.0,
+            16.0,
+            15.0
+          ]
+        },
+        "support_0": {
+          "from": [
+            2.0,
+            0.0,
+            2.0
+          ],
+          "to": [
+            4.0,
+            13.0,
+            4.0
+          ]
+        },
+        "support_1": {
+          "from": [
+            12.0,
+            0.0,
+            2.0
+          ],
+          "to": [
+            14.0,
+            13.0,
+            4.0
+          ]
+        },
+        "support_2": {
+          "from": [
+            2.0,
+            0.0,
+            12.0
+          ],
+          "to": [
+            4.0,
+            13.0,
+            14.0
+          ]
+        },
+        "support_3": {
+          "from": [
+            12.0,
+            0.0,
+            12.0
+          ],
+          "to": [
+            14.0,
+            13.0,
+            14.0
+          ]
+        }
+      }
+    },
+    "table_low_0": {
+      "body": {
+        "from": [
+          1.0,
+          7.0,
+          1.0
+        ],
+        "to": [
+          15.0,
+          9.0,
+          15.0
+        ]
+      },
+      "parts": {
+        "top": {
+          "from": [
+            1.0,
+            7.0,
+            1.0
+          ],
+          "to": [
+            15.0,
+            9.0,
+            15.0
+          ]
+        },
+        "lower_shelf": {
+          "from": [
+            3.0,
+            3.0,
+            3.0
+          ],
+          "to": [
+            13.0,
+            4.0,
+            13.0
+          ]
+        },
+        "support_0": {
+          "from": [
+            2.0,
+            0.0,
+            2.0
+          ],
+          "to": [
+            4.0,
+            7.0,
+            4.0
+          ]
+        },
+        "support_1": {
+          "from": [
+            12.0,
+            0.0,
+            2.0
+          ],
+          "to": [
+            14.0,
+            7.0,
+            4.0
+          ]
+        },
+        "support_2": {
+          "from": [
+            2.0,
+            0.0,
+            12.0
+          ],
+          "to": [
+            4.0,
+            7.0,
+            14.0
+          ]
+        },
+        "support_3": {
+          "from": [
+            12.0,
+            0.0,
+            12.0
+          ],
+          "to": [
+            14.0,
+            7.0,
+            14.0
+          ]
+        }
+      }
+    },
+    "table_dining_1": {
+      "body": {
+        "from": [
+          1.0,
+          13.0,
+          0.0
+        ],
+        "to": [
+          15.0,
+          16.0,
+          15.0
+        ]
+      },
+      "parts": {
+        "top": {
+          "from": [
+            1.0,
+            13.0,
+            0.0
+          ],
+          "to": [
+            15.0,
+            16.0,
+            15.0
+          ]
+        },
+        "support_0": {
+          "from": [
+            2.0,
+            0.0,
+            12.0
+          ],
+          "to": [
+            4.0,
+            13.0,
+            14.0
+          ]
+        },
+        "support_1": {
+          "from": [
+            12.0,
+            0.0,
+            12.0
+          ],
+          "to": [
+            14.0,
+            13.0,
+            14.0
+          ]
+        }
+      }
+    },
+    "table_low_1": {
+      "body": {
+        "from": [
+          1.0,
+          7.0,
+          0.0
+        ],
+        "to": [
+          15.0,
+          9.0,
+          15.0
+        ]
+      },
+      "parts": {
+        "top": {
+          "from": [
+            1.0,
+            7.0,
+            0.0
+          ],
+          "to": [
+            15.0,
+            9.0,
+            15.0
+          ]
+        },
+        "lower_shelf": {
+          "from": [
+            3.0,
+            3.0,
+            0.0
+          ],
+          "to": [
+            13.0,
+            4.0,
+            13.0
+          ]
+        },
+        "support_0": {
+          "from": [
+            2.0,
+            0.0,
+            12.0
+          ],
+          "to": [
+            4.0,
+            7.0,
+            14.0
+          ]
+        },
+        "support_1": {
+          "from": [
+            12.0,
+            0.0,
+            12.0
+          ],
+          "to": [
+            14.0,
+            7.0,
+            14.0
+          ]
+        }
+      }
+    },
+    "table_dining_2": {
+      "body": {
+        "from": [
+          1.0,
+          13.0,
+          1.0
+        ],
+        "to": [
+          16.0,
+          16.0,
+          15.0
+        ]
+      },
+      "parts": {
+        "top": {
+          "from": [
+            1.0,
+            13.0,
+            1.0
+          ],
+          "to": [
+            16.0,
+            16.0,
+            15.0
+          ]
+        },
+        "support_0": {
+          "from": [
+            2.0,
+            0.0,
+            2.0
+          ],
+          "to": [
+            4.0,
+            13.0,
+            4.0
+          ]
+        },
+        "support_1": {
+          "from": [
+            2.0,
+            0.0,
+            12.0
+          ],
+          "to": [
+            4.0,
+            13.0,
+            14.0
+          ]
+        }
+      }
+    },
+    "table_low_2": {
+      "body": {
+        "from": [
+          1.0,
+          7.0,
+          1.0
+        ],
+        "to": [
+          16.0,
+          9.0,
+          15.0
+        ]
+      },
+      "parts": {
+        "top": {
+          "from": [
+            1.0,
+            7.0,
+            1.0
+          ],
+          "to": [
+            16.0,
+            9.0,
+            15.0
+          ]
+        },
+        "lower_shelf": {
+          "from": [
+            3.0,
+            3.0,
+            3.0
+          ],
+          "to": [
+            16.0,
+            4.0,
+            13.0
+          ]
+        },
+        "support_0": {
+          "from": [
+            2.0,
+            0.0,
+            2.0
+          ],
+          "to": [
+            4.0,
+            7.0,
+            4.0
+          ]
+        },
+        "support_1": {
+          "from": [
+            2.0,
+            0.0,
+            12.0
+          ],
+          "to": [
+            4.0,
+            7.0,
+            14.0
+          ]
+        }
+      }
+    },
+    "table_dining_3": {
+      "body": {
+        "from": [
+          1.0,
+          13.0,
+          0.0
+        ],
+        "to": [
+          16.0,
+          16.0,
+          15.0
+        ]
+      },
+      "parts": {
+        "top": {
+          "from": [
+            1.0,
+            13.0,
+            0.0
+          ],
+          "to": [
+            16.0,
+            16.0,
+            15.0
+          ]
+        },
+        "support_0": {
+          "from": [
+            2.0,
+            0.0,
+            12.0
+          ],
+          "to": [
+            4.0,
+            13.0,
+            14.0
+          ]
+        }
+      }
+    },
+    "table_low_3": {
+      "body": {
+        "from": [
+          1.0,
+          7.0,
+          0.0
+        ],
+        "to": [
+          16.0,
+          9.0,
+          15.0
+        ]
+      },
+      "parts": {
+        "top": {
+          "from": [
+            1.0,
+            7.0,
+            0.0
+          ],
+          "to": [
+            16.0,
+            9.0,
+            15.0
+          ]
+        },
+        "lower_shelf": {
+          "from": [
+            3.0,
+            3.0,
+            0.0
+          ],
+          "to": [
+            16.0,
+            4.0,
+            13.0
+          ]
+        },
+        "support_0": {
+          "from": [
+            2.0,
+            0.0,
+            12.0
+          ],
+          "to": [
+            4.0,
+            7.0,
+            14.0
+          ]
+        }
+      }
+    },
+    "table_dining_4": {
+      "body": {
+        "from": [
+          1.0,
+          13.0,
+          1.0
+        ],
+        "to": [
+          15.0,
+          16.0,
+          16.0
+        ]
+      },
+      "parts": {
+        "top": {
+          "from": [
+            1.0,
+            13.0,
+            1.0
+          ],
+          "to": [
+            15.0,
+            16.0,
+            16.0
+          ]
+        },
+        "support_0": {
+          "from": [
+            2.0,
+            0.0,
+            2.0
+          ],
+          "to": [
+            4.0,
+            13.0,
+            4.0
+          ]
+        },
+        "support_1": {
+          "from": [
+            12.0,
+            0.0,
+            2.0
+          ],
+          "to": [
+            14.0,
+            13.0,
+            4.0
+          ]
+        }
+      }
+    },
+    "table_low_4": {
+      "body": {
+        "from": [
+          1.0,
+          7.0,
+          1.0
+        ],
+        "to": [
+          15.0,
+          9.0,
+          16.0
+        ]
+      },
+      "parts": {
+        "top": {
+          "from": [
+            1.0,
+            7.0,
+            1.0
+          ],
+          "to": [
+            15.0,
+            9.0,
+            16.0
+          ]
+        },
+        "lower_shelf": {
+          "from": [
+            3.0,
+            3.0,
+            3.0
+          ],
+          "to": [
+            13.0,
+            4.0,
+            16.0
+          ]
+        },
+        "support_0": {
+          "from": [
+            2.0,
+            0.0,
+            2.0
+          ],
+          "to": [
+            4.0,
+            7.0,
+            4.0
+          ]
+        },
+        "support_1": {
+          "from": [
+            12.0,
+            0.0,
+            2.0
+          ],
+          "to": [
+            14.0,
+            7.0,
+            4.0
+          ]
+        }
+      }
+    },
+    "table_dining_5": {
+      "body": {
+        "from": [
+          1.0,
+          13.0,
+          0.0
+        ],
+        "to": [
+          15.0,
+          16.0,
+          16.0
+        ]
+      },
+      "parts": {
+        "top": {
+          "from": [
+            1.0,
+            13.0,
+            0.0
+          ],
+          "to": [
+            15.0,
+            16.0,
+            16.0
+          ]
+        }
+      }
+    },
+    "table_low_5": {
+      "body": {
+        "from": [
+          1.0,
+          7.0,
+          0.0
+        ],
+        "to": [
+          15.0,
+          9.0,
+          16.0
+        ]
+      },
+      "parts": {
+        "top": {
+          "from": [
+            1.0,
+            7.0,
+            0.0
+          ],
+          "to": [
+            15.0,
+            9.0,
+            16.0
+          ]
+        },
+        "lower_shelf": {
+          "from": [
+            3.0,
+            3.0,
+            0.0
+          ],
+          "to": [
+            13.0,
+            4.0,
+            16.0
+          ]
+        }
+      }
+    },
+    "table_dining_6": {
+      "body": {
+        "from": [
+          1.0,
+          13.0,
+          1.0
+        ],
+        "to": [
+          16.0,
+          16.0,
+          16.0
+        ]
+      },
+      "parts": {
+        "top": {
+          "from": [
+            1.0,
+            13.0,
+            1.0
+          ],
+          "to": [
+            16.0,
+            16.0,
+            16.0
+          ]
+        },
+        "support_0": {
+          "from": [
+            2.0,
+            0.0,
+            2.0
+          ],
+          "to": [
+            4.0,
+            13.0,
+            4.0
+          ]
+        }
+      }
+    },
+    "table_low_6": {
+      "body": {
+        "from": [
+          1.0,
+          7.0,
+          1.0
+        ],
+        "to": [
+          16.0,
+          9.0,
+          16.0
+        ]
+      },
+      "parts": {
+        "top": {
+          "from": [
+            1.0,
+            7.0,
+            1.0
+          ],
+          "to": [
+            16.0,
+            9.0,
+            16.0
+          ]
+        },
+        "lower_shelf": {
+          "from": [
+            3.0,
+            3.0,
+            3.0
+          ],
+          "to": [
+            16.0,
+            4.0,
+            16.0
+          ]
+        },
+        "support_0": {
+          "from": [
+            2.0,
+            0.0,
+            2.0
+          ],
+          "to": [
+            4.0,
+            7.0,
+            4.0
+          ]
+        }
+      }
+    },
+    "table_dining_7": {
+      "body": {
+        "from": [
+          1.0,
+          13.0,
+          0.0
+        ],
+        "to": [
+          16.0,
+          16.0,
+          16.0
+        ]
+      },
+      "parts": {
+        "top": {
+          "from": [
+            1.0,
+            13.0,
+            0.0
+          ],
+          "to": [
+            16.0,
+            16.0,
+            16.0
+          ]
+        }
+      }
+    },
+    "table_low_7": {
+      "body": {
+        "from": [
+          1.0,
+          7.0,
+          0.0
+        ],
+        "to": [
+          16.0,
+          9.0,
+          16.0
+        ]
+      },
+      "parts": {
+        "top": {
+          "from": [
+            1.0,
+            7.0,
+            0.0
+          ],
+          "to": [
+            16.0,
+            9.0,
+            16.0
+          ]
+        },
+        "lower_shelf": {
+          "from": [
+            3.0,
+            3.0,
+            0.0
+          ],
+          "to": [
+            16.0,
+            4.0,
+            16.0
+          ]
+        }
+      }
+    },
+    "table_dining_8": {
+      "body": {
+        "from": [
+          0.0,
+          13.0,
+          1.0
+        ],
+        "to": [
+          15.0,
+          16.0,
+          15.0
+        ]
+      },
+      "parts": {
+        "top": {
+          "from": [
+            0.0,
+            13.0,
+            1.0
+          ],
+          "to": [
+            15.0,
+            16.0,
+            15.0
+          ]
+        },
+        "support_0": {
+          "from": [
+            12.0,
+            0.0,
+            2.0
+          ],
+          "to": [
+            14.0,
+            13.0,
+            4.0
+          ]
+        },
+        "support_1": {
+          "from": [
+            12.0,
+            0.0,
+            12.0
+          ],
+          "to": [
+            14.0,
+            13.0,
+            14.0
+          ]
+        }
+      }
+    },
+    "table_low_8": {
+      "body": {
+        "from": [
+          0.0,
+          7.0,
+          1.0
+        ],
+        "to": [
+          15.0,
+          9.0,
+          15.0
+        ]
+      },
+      "parts": {
+        "top": {
+          "from": [
+            0.0,
+            7.0,
+            1.0
+          ],
+          "to": [
+            15.0,
+            9.0,
+            15.0
+          ]
+        },
+        "lower_shelf": {
+          "from": [
+            0.0,
+            3.0,
+            3.0
+          ],
+          "to": [
+            13.0,
+            4.0,
+            13.0
+          ]
+        },
+        "support_0": {
+          "from": [
+            12.0,
+            0.0,
+            2.0
+          ],
+          "to": [
+            14.0,
+            7.0,
+            4.0
+          ]
+        },
+        "support_1": {
+          "from": [
+            12.0,
+            0.0,
+            12.0
+          ],
+          "to": [
+            14.0,
+            7.0,
+            14.0
+          ]
+        }
+      }
+    },
+    "table_dining_9": {
+      "body": {
+        "from": [
+          0.0,
+          13.0,
+          0.0
+        ],
+        "to": [
+          15.0,
+          16.0,
+          15.0
+        ]
+      },
+      "parts": {
+        "top": {
+          "from": [
+            0.0,
+            13.0,
+            0.0
+          ],
+          "to": [
+            15.0,
+            16.0,
+            15.0
+          ]
+        },
+        "support_0": {
+          "from": [
+            12.0,
+            0.0,
+            12.0
+          ],
+          "to": [
+            14.0,
+            13.0,
+            14.0
+          ]
+        }
+      }
+    },
+    "table_low_9": {
+      "body": {
+        "from": [
+          0.0,
+          7.0,
+          0.0
+        ],
+        "to": [
+          15.0,
+          9.0,
+          15.0
+        ]
+      },
+      "parts": {
+        "top": {
+          "from": [
+            0.0,
+            7.0,
+            0.0
+          ],
+          "to": [
+            15.0,
+            9.0,
+            15.0
+          ]
+        },
+        "lower_shelf": {
+          "from": [
+            0.0,
+            3.0,
+            0.0
+          ],
+          "to": [
+            13.0,
+            4.0,
+            13.0
+          ]
+        },
+        "support_0": {
+          "from": [
+            12.0,
+            0.0,
+            12.0
+          ],
+          "to": [
+            14.0,
+            7.0,
+            14.0
+          ]
+        }
+      }
+    },
+    "table_dining_10": {
+      "body": {
+        "from": [
+          0.0,
+          13.0,
+          1.0
+        ],
+        "to": [
+          16.0,
+          16.0,
+          15.0
+        ]
+      },
+      "parts": {
+        "top": {
+          "from": [
+            0.0,
+            13.0,
+            1.0
+          ],
+          "to": [
+            16.0,
+            16.0,
+            15.0
+          ]
+        }
+      }
+    },
+    "table_low_10": {
+      "body": {
+        "from": [
+          0.0,
+          7.0,
+          1.0
+        ],
+        "to": [
+          16.0,
+          9.0,
+          15.0
+        ]
+      },
+      "parts": {
+        "top": {
+          "from": [
+            0.0,
+            7.0,
+            1.0
+          ],
+          "to": [
+            16.0,
+            9.0,
+            15.0
+          ]
+        },
+        "lower_shelf": {
+          "from": [
+            0.0,
+            3.0,
+            3.0
+          ],
+          "to": [
+            16.0,
+            4.0,
+            13.0
+          ]
+        }
+      }
+    },
+    "table_dining_11": {
+      "body": {
+        "from": [
+          0.0,
+          13.0,
+          0.0
+        ],
+        "to": [
+          16.0,
+          16.0,
+          15.0
+        ]
+      },
+      "parts": {
+        "top": {
+          "from": [
+            0.0,
+            13.0,
+            0.0
+          ],
+          "to": [
+            16.0,
+            16.0,
+            15.0
+          ]
+        }
+      }
+    },
+    "table_low_11": {
+      "body": {
+        "from": [
+          0.0,
+          7.0,
+          0.0
+        ],
+        "to": [
+          16.0,
+          9.0,
+          15.0
+        ]
+      },
+      "parts": {
+        "top": {
+          "from": [
+            0.0,
+            7.0,
+            0.0
+          ],
+          "to": [
+            16.0,
+            9.0,
+            15.0
+          ]
+        },
+        "lower_shelf": {
+          "from": [
+            0.0,
+            3.0,
+            0.0
+          ],
+          "to": [
+            16.0,
+            4.0,
+            13.0
+          ]
+        }
+      }
+    },
+    "table_dining_12": {
+      "body": {
+        "from": [
+          0.0,
+          13.0,
+          1.0
+        ],
+        "to": [
+          15.0,
+          16.0,
+          16.0
+        ]
+      },
+      "parts": {
+        "top": {
+          "from": [
+            0.0,
+            13.0,
+            1.0
+          ],
+          "to": [
+            15.0,
+            16.0,
+            16.0
+          ]
+        },
+        "support_0": {
+          "from": [
+            12.0,
+            0.0,
+            2.0
+          ],
+          "to": [
+            14.0,
+            13.0,
+            4.0
+          ]
+        }
+      }
+    },
+    "table_low_12": {
+      "body": {
+        "from": [
+          0.0,
+          7.0,
+          1.0
+        ],
+        "to": [
+          15.0,
+          9.0,
+          16.0
+        ]
+      },
+      "parts": {
+        "top": {
+          "from": [
+            0.0,
+            7.0,
+            1.0
+          ],
+          "to": [
+            15.0,
+            9.0,
+            16.0
+          ]
+        },
+        "lower_shelf": {
+          "from": [
+            0.0,
+            3.0,
+            3.0
+          ],
+          "to": [
+            13.0,
+            4.0,
+            16.0
+          ]
+        },
+        "support_0": {
+          "from": [
+            12.0,
+            0.0,
+            2.0
+          ],
+          "to": [
+            14.0,
+            7.0,
+            4.0
+          ]
+        }
+      }
+    },
+    "table_dining_13": {
+      "body": {
+        "from": [
+          0.0,
+          13.0,
+          0.0
+        ],
+        "to": [
+          15.0,
+          16.0,
+          16.0
+        ]
+      },
+      "parts": {
+        "top": {
+          "from": [
+            0.0,
+            13.0,
+            0.0
+          ],
+          "to": [
+            15.0,
+            16.0,
+            16.0
+          ]
+        }
+      }
+    },
+    "table_low_13": {
+      "body": {
+        "from": [
+          0.0,
+          7.0,
+          0.0
+        ],
+        "to": [
+          15.0,
+          9.0,
+          16.0
+        ]
+      },
+      "parts": {
+        "top": {
+          "from": [
+            0.0,
+            7.0,
+            0.0
+          ],
+          "to": [
+            15.0,
+            9.0,
+            16.0
+          ]
+        },
+        "lower_shelf": {
+          "from": [
+            0.0,
+            3.0,
+            0.0
+          ],
+          "to": [
+            13.0,
+            4.0,
+            16.0
+          ]
+        }
+      }
+    },
+    "table_dining_14": {
+      "body": {
+        "from": [
+          0.0,
+          13.0,
+          1.0
+        ],
+        "to": [
+          16.0,
+          16.0,
+          16.0
+        ]
+      },
+      "parts": {
+        "top": {
+          "from": [
+            0.0,
+            13.0,
+            1.0
+          ],
+          "to": [
+            16.0,
+            16.0,
+            16.0
+          ]
+        }
+      }
+    },
+    "table_low_14": {
+      "body": {
+        "from": [
+          0.0,
+          7.0,
+          1.0
+        ],
+        "to": [
+          16.0,
+          9.0,
+          16.0
+        ]
+      },
+      "parts": {
+        "top": {
+          "from": [
+            0.0,
+            7.0,
+            1.0
+          ],
+          "to": [
+            16.0,
+            9.0,
+            16.0
+          ]
+        },
+        "lower_shelf": {
+          "from": [
+            0.0,
+            3.0,
+            3.0
+          ],
+          "to": [
+            16.0,
+            4.0,
+            16.0
+          ]
+        }
+      }
+    },
+    "table_dining_15": {
+      "body": {
+        "from": [
+          0.0,
+          13.0,
+          0.0
+        ],
+        "to": [
+          16.0,
+          16.0,
+          16.0
+        ]
+      },
+      "parts": {
+        "top": {
+          "from": [
+            0.0,
+            13.0,
+            0.0
+          ],
+          "to": [
+            16.0,
+            16.0,
+            16.0
+          ]
+        }
+      }
+    },
+    "table_low_15": {
+      "body": {
+        "from": [
+          0.0,
+          7.0,
+          0.0
+        ],
+        "to": [
+          16.0,
+          9.0,
+          16.0
+        ]
+      },
+      "parts": {
+        "top": {
+          "from": [
+            0.0,
+            7.0,
+            0.0
+          ],
+          "to": [
+            16.0,
+            9.0,
+            16.0
+          ]
+        },
+        "lower_shelf": {
+          "from": [
+            0.0,
+            3.0,
+            0.0
+          ],
+          "to": [
+            16.0,
+            4.0,
+            16.0
+          ]
+        }
+      }
+    },
+    "wingback_seat": {
+      "body": {
+        "from": [
+          1.0,
+          6.0,
+          2.0
+        ],
+        "to": [
+          15.0,
+          8.0,
+          15.0
+        ]
+      },
+      "parts": {
+        "seat": {
+          "from": [
+            1.0,
+            6.0,
+            2.0
+          ],
+          "to": [
+            15.0,
+            8.0,
+            15.0
+          ]
+        },
+        "left_arm": {
+          "from": [
+            0.0,
+            0.0,
+            2.0
+          ],
+          "to": [
+            2.0,
+            13.0,
+            15.0
+          ]
+        },
+        "right_arm": {
+          "from": [
+            14.0,
+            0.0,
+            2.0
+          ],
+          "to": [
+            16.0,
+            13.0,
+            15.0
+          ]
+        },
+        "back": {
+          "from": [
+            2.0,
+            0.0,
+            14.0
+          ],
+          "to": [
+            14.0,
+            16.0,
+            16.0
+          ]
+        }
+      }
+    },
+    "throne_seat": {
+      "body": {
+        "from": [
+          1.0,
+          6.0,
+          2.0
+        ],
+        "to": [
+          15.0,
+          8.0,
+          15.0
+        ]
+      },
+      "parts": {
+        "seat": {
+          "from": [
+            1.0,
+            6.0,
+            2.0
+          ],
+          "to": [
+            15.0,
+            8.0,
+            15.0
+          ]
+        },
+        "left_arm": {
+          "from": [
+            0.0,
+            0.0,
+            2.0
+          ],
+          "to": [
+            2.0,
+            13.0,
+            15.0
+          ]
+        },
+        "right_arm": {
+          "from": [
+            14.0,
+            0.0,
+            2.0
+          ],
+          "to": [
+            16.0,
+            13.0,
+            15.0
+          ]
+        },
+        "back": {
+          "from": [
+            2.0,
+            0.0,
+            14.0
+          ],
+          "to": [
+            14.0,
+            16.0,
+            16.0
+          ]
+        }
+      }
+    }
+  },
+  "models": {
+    "models/block/template_barrel_wood_ironage_open.json": {
+      "profile": "barrel",
+      "kind": "fit",
+      "artwork": "construction/template_barrel_wood_ironage_open.json"
+    },
+    "models/block/template_barrel_wood_ironage.json": {
+      "profile": "barrel",
+      "kind": "fit",
+      "artwork": "construction/template_barrel_wood_ironage.json"
+    },
+    "models/block/template_bottle_rack_wood_ironage_0.json": {
+      "profile": "bottle_wall",
+      "kind": "fit",
+      "artwork": "construction/template_bottle_rack_wood_ironage_0.json"
+    },
+    "models/block/template_bottle_rack_wood_ironage_1.json": {
+      "profile": "bottle_wall",
+      "kind": "fit",
+      "artwork": "construction/template_bottle_rack_wood_ironage_1.json"
+    },
+    "models/block/template_bottle_rack_wood_ironage_10.json": {
+      "profile": "bottle_wall",
+      "kind": "fit",
+      "artwork": "construction/template_bottle_rack_wood_ironage_10.json"
+    },
+    "models/block/template_bottle_rack_wood_ironage_11.json": {
+      "profile": "bottle_wall",
+      "kind": "fit",
+      "artwork": "construction/template_bottle_rack_wood_ironage_11.json"
+    },
+    "models/block/template_bottle_rack_wood_ironage_12.json": {
+      "profile": "bottle_wall",
+      "kind": "fit",
+      "artwork": "construction/template_bottle_rack_wood_ironage_12.json"
+    },
+    "models/block/template_bottle_rack_wood_ironage_13.json": {
+      "profile": "bottle_wall",
+      "kind": "fit",
+      "artwork": "construction/template_bottle_rack_wood_ironage_13.json"
+    },
+    "models/block/template_bottle_rack_wood_ironage_14.json": {
+      "profile": "bottle_wall",
+      "kind": "fit",
+      "artwork": "construction/template_bottle_rack_wood_ironage_14.json"
+    },
+    "models/block/template_bottle_rack_wood_ironage_15.json": {
+      "profile": "bottle_wall",
+      "kind": "fit",
+      "artwork": "construction/template_bottle_rack_wood_ironage_15.json"
+    },
+    "models/block/template_bottle_rack_wood_ironage_2.json": {
+      "profile": "bottle_wall",
+      "kind": "fit",
+      "artwork": "construction/template_bottle_rack_wood_ironage_2.json"
+    },
+    "models/block/template_bottle_rack_wood_ironage_3.json": {
+      "profile": "bottle_wall",
+      "kind": "fit",
+      "artwork": "construction/template_bottle_rack_wood_ironage_3.json"
+    },
+    "models/block/template_bottle_rack_wood_ironage_4.json": {
+      "profile": "bottle_wall",
+      "kind": "fit",
+      "artwork": "construction/template_bottle_rack_wood_ironage_4.json"
+    },
+    "models/block/template_bottle_rack_wood_ironage_5.json": {
+      "profile": "bottle_wall",
+      "kind": "fit",
+      "artwork": "construction/template_bottle_rack_wood_ironage_5.json"
+    },
+    "models/block/template_bottle_rack_wood_ironage_6.json": {
+      "profile": "bottle_wall",
+      "kind": "fit",
+      "artwork": "construction/template_bottle_rack_wood_ironage_6.json"
+    },
+    "models/block/template_bottle_rack_wood_ironage_7.json": {
+      "profile": "bottle_wall",
+      "kind": "fit",
+      "artwork": "construction/template_bottle_rack_wood_ironage_7.json"
+    },
+    "models/block/template_bottle_rack_wood_ironage_8.json": {
+      "profile": "bottle_wall",
+      "kind": "fit",
+      "artwork": "construction/template_bottle_rack_wood_ironage_8.json"
+    },
+    "models/block/template_bottle_rack_wood_ironage_9.json": {
+      "profile": "bottle_wall",
+      "kind": "fit",
+      "artwork": "construction/template_bottle_rack_wood_ironage_9.json"
+    },
+    "models/block/template_bottle_rack_wood_ironage_standing_0.json": {
+      "profile": "bottle_standing",
+      "kind": "fit",
+      "artwork": "construction/template_bottle_rack_wood_ironage_standing_0.json"
+    },
+    "models/block/template_bottle_rack_wood_ironage_standing_1.json": {
+      "profile": "bottle_standing",
+      "kind": "fit",
+      "artwork": "construction/template_bottle_rack_wood_ironage_standing_1.json"
+    },
+    "models/block/template_bottle_rack_wood_ironage_standing_10.json": {
+      "profile": "bottle_standing",
+      "kind": "fit",
+      "artwork": "construction/template_bottle_rack_wood_ironage_standing_10.json"
+    },
+    "models/block/template_bottle_rack_wood_ironage_standing_11.json": {
+      "profile": "bottle_standing",
+      "kind": "fit",
+      "artwork": "construction/template_bottle_rack_wood_ironage_standing_11.json"
+    },
+    "models/block/template_bottle_rack_wood_ironage_standing_12.json": {
+      "profile": "bottle_standing",
+      "kind": "fit",
+      "artwork": "construction/template_bottle_rack_wood_ironage_standing_12.json"
+    },
+    "models/block/template_bottle_rack_wood_ironage_standing_13.json": {
+      "profile": "bottle_standing",
+      "kind": "fit",
+      "artwork": "construction/template_bottle_rack_wood_ironage_standing_13.json"
+    },
+    "models/block/template_bottle_rack_wood_ironage_standing_14.json": {
+      "profile": "bottle_standing",
+      "kind": "fit",
+      "artwork": "construction/template_bottle_rack_wood_ironage_standing_14.json"
+    },
+    "models/block/template_bottle_rack_wood_ironage_standing_15.json": {
+      "profile": "bottle_standing",
+      "kind": "fit",
+      "artwork": "construction/template_bottle_rack_wood_ironage_standing_15.json"
+    },
+    "models/block/template_bottle_rack_wood_ironage_standing_2.json": {
+      "profile": "bottle_standing",
+      "kind": "fit",
+      "artwork": "construction/template_bottle_rack_wood_ironage_standing_2.json"
+    },
+    "models/block/template_bottle_rack_wood_ironage_standing_3.json": {
+      "profile": "bottle_standing",
+      "kind": "fit",
+      "artwork": "construction/template_bottle_rack_wood_ironage_standing_3.json"
+    },
+    "models/block/template_bottle_rack_wood_ironage_standing_4.json": {
+      "profile": "bottle_standing",
+      "kind": "fit",
+      "artwork": "construction/template_bottle_rack_wood_ironage_standing_4.json"
+    },
+    "models/block/template_bottle_rack_wood_ironage_standing_5.json": {
+      "profile": "bottle_standing",
+      "kind": "fit",
+      "artwork": "construction/template_bottle_rack_wood_ironage_standing_5.json"
+    },
+    "models/block/template_bottle_rack_wood_ironage_standing_6.json": {
+      "profile": "bottle_standing",
+      "kind": "fit",
+      "artwork": "construction/template_bottle_rack_wood_ironage_standing_6.json"
+    },
+    "models/block/template_bottle_rack_wood_ironage_standing_7.json": {
+      "profile": "bottle_standing",
+      "kind": "fit",
+      "artwork": "construction/template_bottle_rack_wood_ironage_standing_7.json"
+    },
+    "models/block/template_bottle_rack_wood_ironage_standing_8.json": {
+      "profile": "bottle_standing",
+      "kind": "fit",
+      "artwork": "construction/template_bottle_rack_wood_ironage_standing_8.json"
+    },
+    "models/block/template_bottle_rack_wood_ironage_standing_9.json": {
+      "profile": "bottle_standing",
+      "kind": "fit",
+      "artwork": "construction/template_bottle_rack_wood_ironage_standing_9.json"
+    },
+    "models/block/template_cabinet_wood_ironage_left_open.json": {
+      "profile": "cabinet",
+      "kind": "fit",
+      "artwork": "construction/template_cabinet_wood_ironage_left_open.json"
+    },
+    "models/block/template_cabinet_wood_ironage_left.json": {
+      "profile": "cabinet",
+      "kind": "fit",
+      "artwork": "construction/template_cabinet_wood_ironage_left.json"
+    },
+    "models/block/template_cabinet_wood_ironage_lower_open.json": {
+      "profile": "cabinet",
+      "kind": "fit",
+      "artwork": "construction/template_cabinet_wood_ironage_lower_open.json"
+    },
+    "models/block/template_cabinet_wood_ironage_lower.json": {
+      "profile": "cabinet",
+      "kind": "fit",
+      "artwork": "construction/template_cabinet_wood_ironage_lower.json"
+    },
+    "models/block/template_cabinet_wood_ironage_right_open.json": {
+      "profile": "cabinet",
+      "kind": "fit",
+      "artwork": "construction/template_cabinet_wood_ironage_right_open.json"
+    },
+    "models/block/template_cabinet_wood_ironage_right.json": {
+      "profile": "cabinet",
+      "kind": "fit",
+      "artwork": "construction/template_cabinet_wood_ironage_right.json"
+    },
+    "models/block/template_cabinet_wood_ironage_single_open.json": {
+      "profile": "cabinet",
+      "kind": "fit",
+      "artwork": "construction/template_cabinet_wood_ironage_single_open.json"
+    },
+    "models/block/template_cabinet_wood_ironage_single.json": {
+      "profile": "cabinet",
+      "kind": "fit",
+      "artwork": "construction/template_cabinet_wood_ironage_single.json"
+    },
+    "models/block/template_cabinet_wood_ironage_upper_open.json": {
+      "profile": "cabinet",
+      "kind": "fit",
+      "artwork": "construction/template_cabinet_wood_ironage_upper_open.json"
+    },
+    "models/block/template_cabinet_wood_ironage_upper.json": {
+      "profile": "cabinet",
+      "kind": "fit",
+      "artwork": "construction/template_cabinet_wood_ironage_upper.json"
+    },
+    "models/block/template_chair_throne_lower.json": {
+      "profile": "throne_seat",
+      "kind": "fit",
+      "artwork": "construction/template_chair_throne_lower.json"
+    },
+    "models/block/template_chair_throne_middle.json": {
+      "profile": "throne_middle",
+      "kind": "fit",
+      "artwork": "construction/template_chair_throne_middle.json"
+    },
+    "models/block/template_chair_throne_upper.json": {
+      "profile": "throne_upper",
+      "kind": "fit",
+      "artwork": "construction/template_chair_throne_upper.json"
+    },
+    "models/block/template_chair_wingback_lower.json": {
+      "profile": "wingback_seat",
+      "kind": "fit",
+      "artwork": "construction/template_chair_wingback_lower.json"
+    },
+    "models/block/template_chair_wingback_upper.json": {
+      "profile": "wingback_upper",
+      "kind": "fit",
+      "artwork": "construction/template_chair_wingback_upper.json"
+    },
+    "models/block/template_chair_wood_ironage_dining_in.json": {
+      "profile": "dining",
+      "kind": "fit",
+      "sourceOffset": [
+        0,
+        0,
+        -10
+      ],
+      "offsetProperty": "diningTuckDistance",
+      "artwork": "construction/template_chair_wood_ironage_dining_in.json"
+    },
+    "models/block/template_chair_wood_ironage_dining_inventory.json": {
+      "profile": "dining",
+      "kind": "fit",
+      "artwork": "construction/template_chair_wood_ironage_dining_inventory.json"
+    },
+    "models/block/template_chair_wood_ironage_dining.json": {
+      "profile": "dining",
+      "kind": "fit",
+      "artwork": "construction/template_chair_wood_ironage_dining.json"
+    },
+    "models/block/template_crate_wood_ironage_latched.json": {
+      "profile": "crate",
+      "kind": "fit",
+      "generated": true
+    },
+    "models/block/template_crate_wood_ironage_unlatched.json": {
+      "profile": "crate",
+      "kind": "fit",
+      "generated": true
+    },
+    "models/block/template_half_cabinet_wood_ironage_left_open.json": {
+      "profile": "half_cabinet",
+      "kind": "fit",
+      "artwork": "construction/template_half_cabinet_wood_ironage_left_open.json"
+    },
+    "models/block/template_half_cabinet_wood_ironage_left.json": {
+      "profile": "half_cabinet",
+      "kind": "fit",
+      "artwork": "construction/template_half_cabinet_wood_ironage_left.json"
+    },
+    "models/block/template_half_cabinet_wood_ironage_lower_open.json": {
+      "profile": "half_cabinet",
+      "kind": "fit",
+      "artwork": "construction/template_half_cabinet_wood_ironage_lower_open.json"
+    },
+    "models/block/template_half_cabinet_wood_ironage_lower.json": {
+      "profile": "half_cabinet",
+      "kind": "fit",
+      "artwork": "construction/template_half_cabinet_wood_ironage_lower.json"
+    },
+    "models/block/template_half_cabinet_wood_ironage_right_open.json": {
+      "profile": "half_cabinet",
+      "kind": "fit",
+      "artwork": "construction/template_half_cabinet_wood_ironage_right_open.json"
+    },
+    "models/block/template_half_cabinet_wood_ironage_right.json": {
+      "profile": "half_cabinet",
+      "kind": "fit",
+      "artwork": "construction/template_half_cabinet_wood_ironage_right.json"
+    },
+    "models/block/template_half_cabinet_wood_ironage_single_open.json": {
+      "profile": "half_cabinet",
+      "kind": "fit",
+      "artwork": "construction/template_half_cabinet_wood_ironage_single_open.json"
+    },
+    "models/block/template_half_cabinet_wood_ironage_single.json": {
+      "profile": "half_cabinet",
+      "kind": "fit",
+      "artwork": "construction/template_half_cabinet_wood_ironage_single.json"
+    },
+    "models/block/template_half_cabinet_wood_ironage_upper_open.json": {
+      "profile": "half_cabinet",
+      "kind": "fit",
+      "artwork": "construction/template_half_cabinet_wood_ironage_upper_open.json"
+    },
+    "models/block/template_half_cabinet_wood_ironage_upper.json": {
+      "profile": "half_cabinet",
+      "kind": "fit",
+      "artwork": "construction/template_half_cabinet_wood_ironage_upper.json"
+    },
+    "models/block/template_ornament_glass_vase.json": {
+      "profile": "vase",
+      "kind": "panels",
+      "roles": {
+        "front": 0,
+        "back": 1,
+        "base": 2,
+        "right": 3,
+        "left": 4
+      },
+      "artwork": "construction/template_ornament_glass_vase.json"
+    },
+    "models/block/template_produce_rack_0.json": {
+      "profile": "produce_rack",
+      "kind": "fit",
+      "generated": true
+    },
+    "models/block/template_produce_rack_1.json": {
+      "profile": "produce_rack",
+      "kind": "fit",
+      "generated": true
+    },
+    "models/block/template_produce_rack_2.json": {
+      "profile": "produce_rack",
+      "kind": "fit",
+      "generated": true
+    },
+    "models/block/template_produce_rack_3.json": {
+      "profile": "produce_rack",
+      "kind": "fit",
+      "generated": true
+    },
+    "models/block/template_produce_tray.json": {
+      "profile": "produce_tray",
+      "kind": "fit",
+      "generated": true
+    },
+    "models/block/template_shelf_wall_inner_corner_books_1.json": {
+      "profile": "shelf_inner",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_inner_corner_books_1.json"
+    },
+    "models/block/template_shelf_wall_inner_corner_books_2.json": {
+      "profile": "shelf_inner",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_inner_corner_books_2.json"
+    },
+    "models/block/template_shelf_wall_inner_corner_books_3.json": {
+      "profile": "shelf_inner",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_inner_corner_books_3.json"
+    },
+    "models/block/template_shelf_wall_inner_corner_books_4.json": {
+      "profile": "shelf_inner",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_inner_corner_books_4.json"
+    },
+    "models/block/template_shelf_wall_inner_corner_books_5.json": {
+      "profile": "shelf_inner",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_inner_corner_books_5.json"
+    },
+    "models/block/template_shelf_wall_inner_corner_candle.json": {
+      "profile": "shelf_inner",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_inner_corner_candle.json"
+    },
+    "models/block/template_shelf_wall_inner_corner_flower_pot.json": {
+      "profile": "shelf_inner",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_inner_corner_flower_pot.json"
+    },
+    "models/block/template_shelf_wall_inner_corner_glow.json": {
+      "profile": "shelf_inner",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_inner_corner_glow.json"
+    },
+    "models/block/template_shelf_wall_inner_corner_lava.json": {
+      "profile": "shelf_inner",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_inner_corner_lava.json"
+    },
+    "models/block/template_shelf_wall_inner_corner_records_1.json": {
+      "profile": "shelf_inner",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_inner_corner_records_1.json"
+    },
+    "models/block/template_shelf_wall_inner_corner_records_2.json": {
+      "profile": "shelf_inner",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_inner_corner_records_2.json"
+    },
+    "models/block/template_shelf_wall_inner_corner_records_3.json": {
+      "profile": "shelf_inner",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_inner_corner_records_3.json"
+    },
+    "models/block/template_shelf_wall_inner_corner_records_4.json": {
+      "profile": "shelf_inner",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_inner_corner_records_4.json"
+    },
+    "models/block/template_shelf_wall_inner_corner_records_5.json": {
+      "profile": "shelf_inner",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_inner_corner_records_5.json"
+    },
+    "models/block/template_shelf_wall_inner_corner_records_6.json": {
+      "profile": "shelf_inner",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_inner_corner_records_6.json"
+    },
+    "models/block/template_shelf_wall_inner_corner_rock_salt.json": {
+      "profile": "shelf_inner",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_inner_corner_rock_salt.json"
+    },
+    "models/block/template_shelf_wall_inner_corner.json": {
+      "profile": "shelf_inner",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_inner_corner.json"
+    },
+    "models/block/template_shelf_wall_outer_corner_books_1.json": {
+      "profile": "shelf_outer",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_outer_corner_books_1.json"
+    },
+    "models/block/template_shelf_wall_outer_corner_books_2.json": {
+      "profile": "shelf_outer",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_outer_corner_books_2.json"
+    },
+    "models/block/template_shelf_wall_outer_corner_books_3.json": {
+      "profile": "shelf_outer",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_outer_corner_books_3.json"
+    },
+    "models/block/template_shelf_wall_outer_corner_books_4.json": {
+      "profile": "shelf_outer",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_outer_corner_books_4.json"
+    },
+    "models/block/template_shelf_wall_outer_corner_books_5.json": {
+      "profile": "shelf_outer",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_outer_corner_books_5.json"
+    },
+    "models/block/template_shelf_wall_outer_corner_candle.json": {
+      "profile": "shelf_outer",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_outer_corner_candle.json"
+    },
+    "models/block/template_shelf_wall_outer_corner_flower_pot.json": {
+      "profile": "shelf_outer",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_outer_corner_flower_pot.json"
+    },
+    "models/block/template_shelf_wall_outer_corner_glow.json": {
+      "profile": "shelf_outer",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_outer_corner_glow.json"
+    },
+    "models/block/template_shelf_wall_outer_corner_lava.json": {
+      "profile": "shelf_outer",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_outer_corner_lava.json"
+    },
+    "models/block/template_shelf_wall_outer_corner_records_1.json": {
+      "profile": "shelf_outer",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_outer_corner_records_1.json"
+    },
+    "models/block/template_shelf_wall_outer_corner_records_2.json": {
+      "profile": "shelf_outer",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_outer_corner_records_2.json"
+    },
+    "models/block/template_shelf_wall_outer_corner_records_3.json": {
+      "profile": "shelf_outer",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_outer_corner_records_3.json"
+    },
+    "models/block/template_shelf_wall_outer_corner_records_4.json": {
+      "profile": "shelf_outer",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_outer_corner_records_4.json"
+    },
+    "models/block/template_shelf_wall_outer_corner_records_5.json": {
+      "profile": "shelf_outer",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_outer_corner_records_5.json"
+    },
+    "models/block/template_shelf_wall_outer_corner_records_6.json": {
+      "profile": "shelf_outer",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_outer_corner_records_6.json"
+    },
+    "models/block/template_shelf_wall_outer_corner_rock_salt.json": {
+      "profile": "shelf_outer",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_outer_corner_rock_salt.json"
+    },
+    "models/block/template_shelf_wall_outer_corner.json": {
+      "profile": "shelf_outer",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_outer_corner.json"
+    },
+    "models/block/template_shelf_wall_straight_books_1.json": {
+      "profile": "shelf_straight",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_straight_books_1.json"
+    },
+    "models/block/template_shelf_wall_straight_books_2.json": {
+      "profile": "shelf_straight",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_straight_books_2.json"
+    },
+    "models/block/template_shelf_wall_straight_books_3.json": {
+      "profile": "shelf_straight",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_straight_books_3.json"
+    },
+    "models/block/template_shelf_wall_straight_books_4.json": {
+      "profile": "shelf_straight",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_straight_books_4.json"
+    },
+    "models/block/template_shelf_wall_straight_books_5.json": {
+      "profile": "shelf_straight",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_straight_books_5.json"
+    },
+    "models/block/template_shelf_wall_straight_candle.json": {
+      "profile": "shelf_straight",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_straight_candle.json"
+    },
+    "models/block/template_shelf_wall_straight_flower_pot.json": {
+      "profile": "shelf_straight",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_straight_flower_pot.json"
+    },
+    "models/block/template_shelf_wall_straight_glow.json": {
+      "profile": "shelf_straight",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_straight_glow.json"
+    },
+    "models/block/template_shelf_wall_straight_lava.json": {
+      "profile": "shelf_straight",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_straight_lava.json"
+    },
+    "models/block/template_shelf_wall_straight_records_1.json": {
+      "profile": "shelf_straight",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_straight_records_1.json"
+    },
+    "models/block/template_shelf_wall_straight_records_2.json": {
+      "profile": "shelf_straight",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_straight_records_2.json"
+    },
+    "models/block/template_shelf_wall_straight_records_3.json": {
+      "profile": "shelf_straight",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_straight_records_3.json"
+    },
+    "models/block/template_shelf_wall_straight_records_4.json": {
+      "profile": "shelf_straight",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_straight_records_4.json"
+    },
+    "models/block/template_shelf_wall_straight_records_5.json": {
+      "profile": "shelf_straight",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_straight_records_5.json"
+    },
+    "models/block/template_shelf_wall_straight_records_6.json": {
+      "profile": "shelf_straight",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_straight_records_6.json"
+    },
+    "models/block/template_shelf_wall_straight_rock_salt.json": {
+      "profile": "shelf_straight",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_straight_rock_salt.json"
+    },
+    "models/block/template_shelf_wall_straight_support_books_1.json": {
+      "profile": "shelf_straight",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_straight_support_books_1.json"
+    },
+    "models/block/template_shelf_wall_straight_support_books_2.json": {
+      "profile": "shelf_straight",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_straight_support_books_2.json"
+    },
+    "models/block/template_shelf_wall_straight_support_books_3.json": {
+      "profile": "shelf_straight",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_straight_support_books_3.json"
+    },
+    "models/block/template_shelf_wall_straight_support_books_4.json": {
+      "profile": "shelf_straight",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_straight_support_books_4.json"
+    },
+    "models/block/template_shelf_wall_straight_support_books_5.json": {
+      "profile": "shelf_straight",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_straight_support_books_5.json"
+    },
+    "models/block/template_shelf_wall_straight_support_candle.json": {
+      "profile": "shelf_straight",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_straight_support_candle.json"
+    },
+    "models/block/template_shelf_wall_straight_support_flower_pot.json": {
+      "profile": "shelf_straight",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_straight_support_flower_pot.json"
+    },
+    "models/block/template_shelf_wall_straight_support_glow.json": {
+      "profile": "shelf_straight",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_straight_support_glow.json"
+    },
+    "models/block/template_shelf_wall_straight_support_lava.json": {
+      "profile": "shelf_straight",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_straight_support_lava.json"
+    },
+    "models/block/template_shelf_wall_straight_support_records_1.json": {
+      "profile": "shelf_straight",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_straight_support_records_1.json"
+    },
+    "models/block/template_shelf_wall_straight_support_records_2.json": {
+      "profile": "shelf_straight",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_straight_support_records_2.json"
+    },
+    "models/block/template_shelf_wall_straight_support_records_3.json": {
+      "profile": "shelf_straight",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_straight_support_records_3.json"
+    },
+    "models/block/template_shelf_wall_straight_support_records_4.json": {
+      "profile": "shelf_straight",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_straight_support_records_4.json"
+    },
+    "models/block/template_shelf_wall_straight_support_records_5.json": {
+      "profile": "shelf_straight",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_straight_support_records_5.json"
+    },
+    "models/block/template_shelf_wall_straight_support_records_6.json": {
+      "profile": "shelf_straight",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_straight_support_records_6.json"
+    },
+    "models/block/template_shelf_wall_straight_support_rock_salt.json": {
+      "profile": "shelf_straight",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_straight_support_rock_salt.json"
+    },
+    "models/block/template_shelf_wall_straight_support.json": {
+      "profile": "shelf_straight",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_straight_support.json"
+    },
+    "models/block/template_shelf_wall_straight.json": {
+      "profile": "shelf_straight",
+      "kind": "fit",
+      "artwork": "construction/template_shelf_wall_straight.json"
+    },
+    "models/block/template_side_barrel_wood_ironage.json": {
+      "profile": "side_barrel",
+      "kind": "fit",
+      "artwork": "construction/template_side_barrel_wood_ironage.json"
+    },
+    "models/block/template_storage_bench_padded_left.json": {
+      "profile": "storage_bench",
+      "kind": "fit",
+      "generated": true
+    },
+    "models/block/template_storage_bench_padded_right.json": {
+      "profile": "storage_bench",
+      "kind": "fit",
+      "generated": true
+    },
+    "models/block/template_storage_bench_padded.json": {
+      "profile": "storage_bench",
+      "kind": "fit",
+      "generated": true
+    },
+    "models/block/template_storage_bench_plain_left.json": {
+      "profile": "storage_bench",
+      "kind": "fit",
+      "generated": true
+    },
+    "models/block/template_storage_bench_plain_right.json": {
+      "profile": "storage_bench",
+      "kind": "fit",
+      "generated": true
+    },
+    "models/block/template_storage_bench_plain.json": {
+      "profile": "storage_bench",
+      "kind": "fit",
+      "generated": true
+    },
+    "models/block/template_table_dining_center.json": {
+      "profile": "table_dining_15",
+      "kind": "fit",
+      "artwork": "construction/template_table_dining_center.json"
+    },
+    "models/block/template_table_dining_corner.json": {
+      "profile": "table_dining_9",
+      "kind": "fit",
+      "artwork": "construction/template_table_dining_corner.json"
+    },
+    "models/block/template_table_dining_end.json": {
+      "profile": "table_dining_1",
+      "kind": "fit",
+      "artwork": "construction/template_table_dining_end.json"
+    },
+    "models/block/template_table_dining_single.json": {
+      "profile": "table_dining_0",
+      "kind": "fit",
+      "artwork": "construction/template_table_dining_single.json"
+    },
+    "models/block/template_table_dining_straight.json": {
+      "profile": "table_dining_5",
+      "kind": "fit",
+      "artwork": "construction/template_table_dining_straight.json"
+    },
+    "models/block/template_table_dining_tee.json": {
+      "profile": "table_dining_11",
+      "kind": "fit",
+      "artwork": "construction/template_table_dining_tee.json"
+    },
+    "models/block/template_table_low_center_candle.json": {
+      "profile": "table_low_15",
+      "kind": "fit",
+      "artwork": "construction/template_table_low_center_candle.json"
+    },
+    "models/block/template_table_low_center_flower_pot.json": {
+      "profile": "table_low_15",
+      "kind": "fit",
+      "artwork": "construction/template_table_low_center_flower_pot.json"
+    },
+    "models/block/template_table_low_center_glow.json": {
+      "profile": "table_low_15",
+      "kind": "fit",
+      "artwork": "construction/template_table_low_center_glow.json"
+    },
+    "models/block/template_table_low_center_lava.json": {
+      "profile": "table_low_15",
+      "kind": "fit",
+      "artwork": "construction/template_table_low_center_lava.json"
+    },
+    "models/block/template_table_low_center_rock_salt.json": {
+      "profile": "table_low_15",
+      "kind": "fit",
+      "artwork": "construction/template_table_low_center_rock_salt.json"
+    },
+    "models/block/template_table_low_center.json": {
+      "profile": "table_low_15",
+      "kind": "fit",
+      "artwork": "construction/template_table_low_center.json"
+    },
+    "models/block/template_table_low_corner_candle.json": {
+      "profile": "table_low_9",
+      "kind": "fit",
+      "artwork": "construction/template_table_low_corner_candle.json"
+    },
+    "models/block/template_table_low_corner_flower_pot.json": {
+      "profile": "table_low_9",
+      "kind": "fit",
+      "artwork": "construction/template_table_low_corner_flower_pot.json"
+    },
+    "models/block/template_table_low_corner_glow.json": {
+      "profile": "table_low_9",
+      "kind": "fit",
+      "artwork": "construction/template_table_low_corner_glow.json"
+    },
+    "models/block/template_table_low_corner_lava.json": {
+      "profile": "table_low_9",
+      "kind": "fit",
+      "artwork": "construction/template_table_low_corner_lava.json"
+    },
+    "models/block/template_table_low_corner_rock_salt.json": {
+      "profile": "table_low_9",
+      "kind": "fit",
+      "artwork": "construction/template_table_low_corner_rock_salt.json"
+    },
+    "models/block/template_table_low_corner.json": {
+      "profile": "table_low_9",
+      "kind": "fit",
+      "artwork": "construction/template_table_low_corner.json"
+    },
+    "models/block/template_table_low_end_candle.json": {
+      "profile": "table_low_1",
+      "kind": "fit",
+      "artwork": "construction/template_table_low_end_candle.json"
+    },
+    "models/block/template_table_low_end_flower_pot.json": {
+      "profile": "table_low_1",
+      "kind": "fit",
+      "artwork": "construction/template_table_low_end_flower_pot.json"
+    },
+    "models/block/template_table_low_end_glow.json": {
+      "profile": "table_low_1",
+      "kind": "fit",
+      "artwork": "construction/template_table_low_end_glow.json"
+    },
+    "models/block/template_table_low_end_lava.json": {
+      "profile": "table_low_1",
+      "kind": "fit",
+      "artwork": "construction/template_table_low_end_lava.json"
+    },
+    "models/block/template_table_low_end_rock_salt.json": {
+      "profile": "table_low_1",
+      "kind": "fit",
+      "artwork": "construction/template_table_low_end_rock_salt.json"
+    },
+    "models/block/template_table_low_end.json": {
+      "profile": "table_low_1",
+      "kind": "fit",
+      "artwork": "construction/template_table_low_end.json"
+    },
+    "models/block/template_table_low_single_candle.json": {
+      "profile": "table_low_0",
+      "kind": "fit",
+      "artwork": "construction/template_table_low_single_candle.json"
+    },
+    "models/block/template_table_low_single_flower_pot.json": {
+      "profile": "table_low_0",
+      "kind": "fit",
+      "artwork": "construction/template_table_low_single_flower_pot.json"
+    },
+    "models/block/template_table_low_single_glow.json": {
+      "profile": "table_low_0",
+      "kind": "fit",
+      "artwork": "construction/template_table_low_single_glow.json"
+    },
+    "models/block/template_table_low_single_lava.json": {
+      "profile": "table_low_0",
+      "kind": "fit",
+      "artwork": "construction/template_table_low_single_lava.json"
+    },
+    "models/block/template_table_low_single_rock_salt.json": {
+      "profile": "table_low_0",
+      "kind": "fit",
+      "artwork": "construction/template_table_low_single_rock_salt.json"
+    },
+    "models/block/template_table_low_single.json": {
+      "profile": "table_low_0",
+      "kind": "fit",
+      "artwork": "construction/template_table_low_single.json"
+    },
+    "models/block/template_table_low_straight_candle.json": {
+      "profile": "table_low_5",
+      "kind": "fit",
+      "artwork": "construction/template_table_low_straight_candle.json"
+    },
+    "models/block/template_table_low_straight_flower_pot.json": {
+      "profile": "table_low_5",
+      "kind": "fit",
+      "artwork": "construction/template_table_low_straight_flower_pot.json"
+    },
+    "models/block/template_table_low_straight_glow.json": {
+      "profile": "table_low_5",
+      "kind": "fit",
+      "artwork": "construction/template_table_low_straight_glow.json"
+    },
+    "models/block/template_table_low_straight_lava.json": {
+      "profile": "table_low_5",
+      "kind": "fit",
+      "artwork": "construction/template_table_low_straight_lava.json"
+    },
+    "models/block/template_table_low_straight_rock_salt.json": {
+      "profile": "table_low_5",
+      "kind": "fit",
+      "artwork": "construction/template_table_low_straight_rock_salt.json"
+    },
+    "models/block/template_table_low_straight.json": {
+      "profile": "table_low_5",
+      "kind": "fit",
+      "artwork": "construction/template_table_low_straight.json"
+    },
+    "models/block/template_table_low_tee_candle.json": {
+      "profile": "table_low_11",
+      "kind": "fit",
+      "artwork": "construction/template_table_low_tee_candle.json"
+    },
+    "models/block/template_table_low_tee_flower_pot.json": {
+      "profile": "table_low_11",
+      "kind": "fit",
+      "artwork": "construction/template_table_low_tee_flower_pot.json"
+    },
+    "models/block/template_table_low_tee_glow.json": {
+      "profile": "table_low_11",
+      "kind": "fit",
+      "artwork": "construction/template_table_low_tee_glow.json"
+    },
+    "models/block/template_table_low_tee_lava.json": {
+      "profile": "table_low_11",
+      "kind": "fit",
+      "artwork": "construction/template_table_low_tee_lava.json"
+    },
+    "models/block/template_table_low_tee_rock_salt.json": {
+      "profile": "table_low_11",
+      "kind": "fit",
+      "artwork": "construction/template_table_low_tee_rock_salt.json"
+    },
+    "models/block/template_table_low_tee.json": {
+      "profile": "table_low_11",
+      "kind": "fit",
+      "artwork": "construction/template_table_low_tee.json"
+    },
+    "models/block/chair_wood_ironage_classic_{wood}.json": {
+      "profile": "classic",
+      "kind": "elements",
+      "artwork": "construction/chair_wood_ironage_classic_oak.json"
+    },
+    "models/block/chair_wood_ironage_stool_short_{wood}.json": {
+      "profile": "stool_short",
+      "kind": "elements",
+      "artwork": "construction/chair_wood_ironage_stool_short_oak.json"
+    },
+    "models/block/chair_wood_ironage_stool_tall_{wood}.json": {
+      "profile": "stool_tall",
+      "kind": "elements",
+      "artwork": "construction/chair_wood_ironage_stool_tall_oak.json"
+    },
+    "models/block/obsidian_chunk.json": {
+      "profile": "obsidian",
+      "kind": "fit",
+      "artwork": "construction/obsidian_chunk.json"
+    }
+  }
+}

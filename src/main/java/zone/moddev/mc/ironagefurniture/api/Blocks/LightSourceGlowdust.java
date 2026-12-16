@@ -1,101 +1,51 @@
 package zone.moddev.mc.ironagefurniture.api.Blocks;
 
-import java.util.List;
+import static zone.moddev.mc.ironagefurniture.api.lighting.IafLighting.block;
 
-import com.google.common.collect.Lists;
-import zone.moddev.mc.ironagefurniture.BlockObjectHolder;
+import zone.moddev.mc.ironagefurniture.api.lighting.IafLightAppearance;
+import zone.moddev.mc.ironagefurniture.api.lighting.LightVariant;
 import zone.moddev.mc.ironagefurniture.Ironagefurniture;
+import zone.moddev.mc.skysfurniturecore.api.geometry.FurnitureBounds;
+import zone.moddev.mc.skysfurniturecore.api.lighting.FallingLampBlock;
+import zone.moddev.mc.skysfurniturecore.api.lighting.LightAppearance;
+import zone.moddev.mc.skysfurniturecore.api.lighting.LightDefinition;
+import zone.moddev.mc.skysfurniturecore.api.lighting.LightDefinition.Link;
+import zone.moddev.mc.skysfurniturecore.api.lighting.LightGeometry;
 
-import net.minecraft.block.BlockFalling;
-import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
-import net.minecraft.block.properties.IProperty;
-import net.minecraft.block.state.BlockStateContainer;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.BlockRenderLayer;
 import net.minecraft.util.EnumFacing;
-import net.minecraft.util.math.AxisAlignedBB;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.IBlockAccess;
-import net.minecraft.world.World;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import net.minecraft.util.ResourceLocation;
 
-public class LightSourceGlowdust extends BlockFalling {
-    private static final AxisAlignedBB AABB = new AxisAlignedBB(
-        6.0D / 16.0D, 0.0D, 6.0D / 16.0D,
-        10.0D / 16.0D, 5.0D / 16.0D, 10.0D / 16.0D
-    );
+/** A glowstone-filled vial that can fall when its support is removed. */
+public class LightSourceGlowdust extends FallingLampBlock {
 
-    public LightSourceGlowdust(Material materialIn, String name, float resistance, float hardness) {
-        super(materialIn);
-        this.setSoundType(SoundType.GLASS);
-        this.blockResistance = resistance;
-        this.blockHardness = hardness;
-        this.setCreativeTab(Ironagefurniture.ironagefurnitureTab);
-        this.setDefaultState(this.blockState.getBaseState().withProperty(BlockHBase.FACING, EnumFacing.NORTH));
-        this.setLightLevel(1.0F);
-    }
+	static final LightGeometry GEOMETRY = LightGeometry.rotated(EnumFacing.NORTH,
+		FurnitureBounds.builder().widthPixels(4).depthPixels(4).heightPixels(5).build());
 
-    @Override
-    public IBlockState getStateFromMeta(int meta) {
-        return this.getDefaultState().withProperty(BlockHBase.FACING, EnumFacing.getHorizontal(meta));
-    }
+	private final LightDefinition lightDefinition;
 
-    @Override
-    public int getMetaFromState(IBlockState state) {
-        return state.getValue(BlockHBase.FACING).getHorizontalIndex();
-    }
+	public LightSourceGlowdust(Material materialIn, String name, float resistance, float hardness) {
+		super(materialIn, name, resistance, hardness);
+		this.lightDefinition = this.createLightDefinition();
+		this.setLightLevel(this.lightDefinition.getBrightness() / 15F);
+		this.setCreativeTab(Ironagefurniture.ironagefurnitureTab);
+	}
 
-    @Override
-    protected BlockStateContainer createBlockState() {
-        return new BlockStateContainer(this, new IProperty[] { BlockHBase.FACING });
-    }
+	private LightDefinition createLightDefinition() {
+		return LightDefinition.builder().geometry(GEOMETRY)
+			.effectKey(new ResourceLocation("ironagefurniture", "block_floor_glow"))
+			.brightness(15)
+			.link(Link.ITEM, () -> block(LightVariant.BLOCK_FLOOR_GLOW))
+			.build();
+	}
 
-    @Override
-    public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing side,
-            float hitX, float hitY, float hitZ, int meta,
-            EntityLivingBase placer, ItemStack stack) {
-        return this.getDefaultState().withProperty(BlockHBase.FACING, placer.getHorizontalFacing());
-    }
+	@Override
+	protected LightDefinition getLightDefinition() {
+		return this.lightDefinition;
+	}
 
-    @Override
-    public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess source, BlockPos pos) {
-        return AABB;
-    }
-
-    @Override
-    public void addCollisionBoxToList(IBlockState state, World worldIn, BlockPos pos,
-            AxisAlignedBB entityBox, List<AxisAlignedBB> collidingBoxes, Entity entityIn) {
-        super.addCollisionBoxToList(pos, entityBox, collidingBoxes, AABB);
-    }
-
-    @Override
-    public boolean isFullCube(IBlockState state) {
-        return false;
-    }
-
-    @Override
-    public boolean isOpaqueCube(IBlockState state) {
-        return false;
-    }
-
-    @Override
-    public float getAmbientOcclusionLightValue(IBlockState state) {
-        return 1.0F;
-    }
-
-    @Override
-    @SideOnly(Side.CLIENT)
-    public BlockRenderLayer getBlockLayer() {
-        return BlockRenderLayer.CUTOUT;
-    }
-
-    @Override
-    public List<ItemStack> getDrops(IBlockAccess world, BlockPos pos, IBlockState state, int fortune) {
-        return Lists.newArrayList(new ItemStack(BlockObjectHolder.light_metal_ironage_block_floor_glow_clear, 1));
-    }
+	@Override
+	protected LightAppearance getLightAppearance() {
+		return IafLightAppearance.INSTANCE;
+	}
 }

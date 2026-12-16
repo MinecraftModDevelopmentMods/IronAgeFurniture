@@ -1,23 +1,27 @@
 package zone.moddev.mc.ironagefurniture.fixture;
 
-import org.apache.logging.log4j.LogManager;
-
 import zone.moddev.mc.ironagefurniture.Ironagefurniture;
-import zone.moddev.mc.ironagefurniture.api.Blocks.DrawerUnit;
-import zone.moddev.mc.ironagefurniture.api.Blocks.DrawerUnit.Pair;
+import zone.moddev.mc.skysfurniturecore.api.block.JoinedStorageBlock;
+import zone.moddev.mc.skysfurniturecore.api.block.JoinedStorageBlock.Pair;
 import zone.moddev.mc.ironagefurniture.api.tile.TileEntityDrawerUnit;
+
+import org.apache.logging.log4j.LogManager;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockHopper;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.item.EntityItem;
+import net.minecraft.item.Item;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.inventory.ContainerChest;
 import net.minecraft.inventory.IInventory;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.tileentity.TileEntity;
 import net.minecraft.tileentity.TileEntityHopper;
 import net.minecraft.util.EnumFacing;
+import net.minecraft.util.EnumActionResult;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
@@ -27,9 +31,68 @@ import net.minecraft.world.WorldServer;
 import net.minecraftforge.common.util.FakePlayer;
 
 final class DrawerUnitProbe {
+
 	private static final BlockPos SAVED_POS = new BlockPos(88, 120, 385);
 
 	private DrawerUnitProbe() { }
+
+	static void verifySneakPlacement(WorldServer world, FakePlayer player, BlockPos origin) {
+		int cases = 0;
+		try {
+			for (String family : new String[]{"drawer_unit", "half_drawer_unit"}) {
+				Block block = Ironagefurniture.BlockRegistry.get(family + "_wood_ironage_oak");
+				for (EnumFacing facing : EnumFacing.Plane.HORIZONTAL) {
+					BlockPos left = origin.east(cases * 8);
+					BlockPos right = left.offset(facing.rotateYCCW());
+					placeItem(world, player, left, block, facing, false);
+					unit(world, left).getDrawer(true).setInventorySlotContents(0, leftItem());
+					placeItem(world, player, right, block, facing, true);
+					require(state(world, left).getValue(JoinedStorageBlock.PAIR) == Pair.SINGLE
+						&& state(world, right).getValue(JoinedStorageBlock.PAIR) == Pair.SINGLE,
+						"Sneak-placed drawers merged: " + family + " " + facing);
+					unit(world, right).getDrawer(false).setInventorySlotContents(0, rightItem());
+					require(ItemStack.areItemStacksEqual(unit(world, left).getDrawer(true).getStackInSlot(0), leftItem()),
+						"Separating placement changed the existing drawer contents");
+
+					NBTTagCompound saved = unit(world, right).writeToNBT(new NBTTagCompound());
+					require(saved.getBoolean("HorizontalJoinBlocked"), "Separate placement was not saved");
+					world.setTileEntity(right, TileEntity.create(world, saved));
+					world.setBlockToAir(left);
+					placeItem(world, player, left, block, facing, false);
+					require(state(world, left).getValue(JoinedStorageBlock.PAIR) == Pair.SINGLE
+						&& state(world, right).getValue(JoinedStorageBlock.PAIR) == Pair.SINGLE
+						&& ItemStack.areItemStacksEqual(unit(world, right).getDrawer(false).getStackInSlot(0), rightItem()),
+						"A replacement neighbour rejoined the saved separate unit or changed its inventory");
+
+					placeItem(world, player, left.up(), block, facing, false);
+					placeItem(world, player, right.up(), block, facing, false);
+					requirePair(world, left.up(), right.up());
+					require(state(world, right).getValue(JoinedStorageBlock.ABOVE)
+						&& state(world, right.up()).getValue(JoinedStorageBlock.BELOW), "Sneak placement disabled vertical stacking");
+					cases++;
+				}
+			}
+		} finally {
+			player.setSneaking(false);
+			player.setHeldItem(EnumHand.MAIN_HAND, null);
+		}
+		LogManager.getLogger().info("IAF DRAWER SNEAK PLACEMENT PASSED: {} depth/facing cases, normal pairs, independent contents, saved isolation and vertical joins", cases);
+	}
+
+	private static void placeItem(WorldServer world, FakePlayer player, BlockPos pos, Block block,
+			EnumFacing facing, boolean sneaking) {
+		world.getChunkFromBlockCoords(pos);
+		if (world.isAirBlock(pos.down())) world.setBlockState(pos.down(), Blocks.STONE.getDefaultState());
+		player.setPosition(pos.getX() + .5, pos.getY() + 2, pos.getZ() + .5);
+		player.rotationYaw = facing.getOpposite().getHorizontalAngle();
+		player.setSneaking(sneaking);
+		ItemStack stack = new ItemStack(Item.getItemFromBlock(block));
+		player.setHeldItem(EnumHand.MAIN_HAND, stack);
+		require(stack.onItemUse(player, world, pos.down(), EnumHand.MAIN_HAND, EnumFacing.UP, .5F, 1, .5F)
+			== EnumActionResult.SUCCESS && world.getBlockState(pos).getBlock() == block,
+			"Item placement failed at " + pos);
+		require(world.getBlockState(pos).getValue(JoinedStorageBlock.FACING) == facing, "Placement changed the requested facing");
+	}
 
 	static void verify(WorldServer world, FakePlayer player, BlockPos origin) {
 		Block full = Ironagefurniture.BlockRegistry.get("drawer_unit_wood_ironage_oak");
@@ -49,9 +112,9 @@ final class DrawerUnitProbe {
 		place(world, SAVED_POS.west(), half, EnumFacing.SOUTH);
 		place(world, SAVED_POS.east(2), birch, EnumFacing.SOUTH);
 		place(world, SAVED_POS.up(2), full, EnumFacing.NORTH);
-		require(state(world, SAVED_POS.west()).getValue(DrawerUnit.PAIR) == Pair.SINGLE
-			&& state(world, SAVED_POS.east(2)).getValue(DrawerUnit.PAIR) == Pair.SINGLE
-			&& !state(world, SAVED_POS.up()).getValue(DrawerUnit.ABOVE),
+		require(state(world, SAVED_POS.west()).getValue(JoinedStorageBlock.PAIR) == Pair.SINGLE
+			&& state(world, SAVED_POS.east(2)).getValue(JoinedStorageBlock.PAIR) == Pair.SINGLE
+			&& !state(world, SAVED_POS.up()).getValue(JoinedStorageBlock.ABOVE),
 			"Incompatible depth, wood or orientation changed drawer joins");
 		unit(world, SAVED_POS).getDrawer(true).setInventorySlotContents(5, leftItem());
 		unit(world, SAVED_POS.east()).getDrawer(false).setInventorySlotContents(8, rightItem());
@@ -71,15 +134,15 @@ final class DrawerUnitProbe {
 		place(world, right, block, facing);
 		place(world, extra, block, facing);
 		requirePair(world, left, right);
-		require(state(world, extra).getValue(DrawerUnit.PAIR) == Pair.SINGLE, "A third block joined the drawer pair");
+		require(state(world, extra).getValue(JoinedStorageBlock.PAIR) == Pair.SINGLE, "A third block joined the drawer pair");
 
 		for (int y = 1; y <= 2; y++) {
 			place(world, left.up(y), block, facing);
 			place(world, right.up(y), block, facing);
 			requirePair(world, left.up(y), right.up(y));
 		}
-		require(state(world, left).getValue(DrawerUnit.ABOVE) && state(world, right.up(2)).getValue(DrawerUnit.BELOW)
-			&& state(world, left.up()).getValue(DrawerUnit.ABOVE) && state(world, left.up()).getValue(DrawerUnit.BELOW),
+		require(state(world, left).getValue(JoinedStorageBlock.ABOVE) && state(world, right.up(2)).getValue(JoinedStorageBlock.BELOW)
+			&& state(world, left.up()).getValue(JoinedStorageBlock.ABOVE) && state(world, left.up()).getValue(JoinedStorageBlock.BELOW),
 			"Middle row did not connect both ways");
 
 		TileEntityDrawerUnit leftUnit = unit(world, left);
@@ -106,7 +169,7 @@ final class DrawerUnitProbe {
 		player.closeScreen();
 
 		world.destroyBlock(left, true);
-		require(state(world, right).getValue(DrawerUnit.PAIR) == Pair.SINGLE && !rightUnit.isDrawerOpen(false)
+		require(state(world, right).getValue(JoinedStorageBlock.PAIR) == Pair.SINGLE && !rightUnit.isDrawerOpen(false)
 			&& ItemStack.areItemStacksEqual(rightUnit.getDrawer(true).getStackInSlot(0), rightItem()),
 			"Breaking one half changed the remaining inventory");
 		int itemCount = world.getEntitiesWithinAABB(EntityItem.class, new AxisAlignedBB(left).expand(1, 1, 1)).stream()
@@ -154,12 +217,12 @@ final class DrawerUnitProbe {
 
 	static void verifyReload(WorldServer world) {
 		world.getChunkProvider().loadChunk(SAVED_POS.getX() >> 4, SAVED_POS.getZ() >> 4);
-		if (!(world.getBlockState(SAVED_POS).getBlock() instanceof DrawerUnit)) {
+		if (!(world.getBlockState(SAVED_POS).getBlock() instanceof JoinedStorageBlock)) {
 			return;
 		}
 		requirePair(world, SAVED_POS, SAVED_POS.east());
 		requirePair(world, SAVED_POS.up(), SAVED_POS.east().up());
-		require(state(world, SAVED_POS).getValue(DrawerUnit.ABOVE)
+		require(state(world, SAVED_POS).getValue(JoinedStorageBlock.ABOVE)
 			&& ItemStack.areItemStacksEqual(unit(world, SAVED_POS).getDrawer(true).getStackInSlot(5), leftItem())
 			&& ItemStack.areItemStacksEqual(unit(world, SAVED_POS.east()).getDrawer(false).getStackInSlot(8), rightItem())
 			&& !unit(world, SAVED_POS).isDrawerOpen(true), "Drawer pairs or items changed after reloading");
@@ -167,7 +230,7 @@ final class DrawerUnitProbe {
 	}
 
 	private static void requirePair(WorldServer world, BlockPos left, BlockPos right) {
-		require(state(world, left).getValue(DrawerUnit.PAIR) == Pair.LEFT && state(world, right).getValue(DrawerUnit.PAIR) == Pair.RIGHT,
+		require(state(world, left).getValue(JoinedStorageBlock.PAIR) == Pair.LEFT && state(world, right).getValue(JoinedStorageBlock.PAIR) == Pair.RIGHT,
 			"Missing reciprocal drawer pair at " + left + " and " + right);
 	}
 
@@ -178,7 +241,7 @@ final class DrawerUnitProbe {
 
 	private static void place(WorldServer world, BlockPos pos, Block unit, EnumFacing facing) {
 		world.getChunkFromBlockCoords(pos);
-		world.setBlockState(pos, unit.getDefaultState().withProperty(DrawerUnit.FACING, facing), 3);
+		world.setBlockState(pos, unit.getDefaultState().withProperty(JoinedStorageBlock.FACING, facing), 3);
 	}
 
 	private static TileEntityDrawerUnit unit(WorldServer world, BlockPos pos) {

@@ -2,21 +2,21 @@ package zone.moddev.mc.ironagefurniture.fixture;
 
 import java.util.EnumSet;
 
-import org.apache.logging.log4j.LogManager;
-
-import zone.moddev.mc.ironagefurniture.api.Blocks.RackBlock;
-import zone.moddev.mc.ironagefurniture.api.Blocks.ShelvingUnit;
-import zone.moddev.mc.ironagefurniture.api.surface.MaterialShelfDisplay;
-import zone.moddev.mc.ironagefurniture.api.container.ContainerShelfLabel;
-import zone.moddev.mc.ironagefurniture.api.surface.FlowerPotSurface;
+import zone.moddev.mc.skysfurniturecore.api.block.ConnectedRackBlock;
+import zone.moddev.mc.skysfurniturecore.api.block.ShelvingUnitBlock;
+import zone.moddev.mc.skysfurniturecore.api.container.ContainerShelfLabel;
+import zone.moddev.mc.skysfurniturecore.api.storage.ShelvingUnitTile;
+import zone.moddev.mc.skysfurniturecore.api.storage.ShelvingUnitTile.ShelfLevel;
+import zone.moddev.mc.skysfurniturecore.api.surface.FlowerPotSurface;
+import zone.moddev.mc.skysfurniturecore.api.surface.MaterialShelfDisplay;
 import zone.moddev.mc.skysfurniturecore.api.surface.ShelfLayout;
 import zone.moddev.mc.skysfurniturecore.api.surface.SurfaceContentRegistry;
 import zone.moddev.mc.skysfurniturecore.api.surface.SurfaceInteractionRegistry;
 import zone.moddev.mc.skysfurniturecore.api.surface.SurfaceSetting;
 import zone.moddev.mc.skysfurniturecore.api.surface.SurfaceSetting.Slot;
-import zone.moddev.mc.ironagefurniture.api.surface.VanillaShelfDisplay;
-import zone.moddev.mc.ironagefurniture.api.tile.TileEntityShelvingUnit;
-import zone.moddev.mc.ironagefurniture.api.tile.TileEntityShelvingUnit.ShelfLevel;
+import zone.moddev.mc.skysfurniturecore.api.surface.VanillaShelfDisplay;
+
+import org.apache.logging.log4j.LogManager;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockCrops;
@@ -24,11 +24,11 @@ import net.minecraft.block.BlockHorizontal;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.EntityLeashKnot;
 import net.minecraft.entity.item.EntityItem;
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.passive.EntityHorse;
 import net.minecraft.entity.passive.EntityPig;
 import net.minecraft.entity.passive.EntitySheep;
 import net.minecraft.entity.passive.HorseArmorType;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Enchantments;
 import net.minecraft.init.Items;
@@ -56,6 +56,7 @@ import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.fluids.IFluidBlock;
 
 final class ShelvingPantryProbe {
+
 	private ShelvingPantryProbe() { }
 
 	static ItemStack enchantedAxe() {
@@ -186,12 +187,12 @@ final class ShelvingPantryProbe {
 			for (boolean standing : new boolean[] { false, true }) {
 				BlockPos area = origin.south(6 * (2 * facing.getHorizontalIndex() + (standing ? 1 : 0)));
 				IBlockState state = shelf.getDefaultState().withProperty(BlockHorizontal.FACING, facing)
-					.withProperty(RackBlock.STANDING, standing);
+					.withProperty(ConnectedRackBlock.STANDING, standing);
 				for (int index = 0; index < samples.length; index++) {
 					BlockPos pos = area.east(4 * index);
 					world.setBlockState(standing ? pos.down() : pos.offset(facing.getOpposite()), Blocks.STONE.getDefaultState());
 					world.setBlockState(pos, state);
-					verifyDisplay(world, player, pos, (ShelvingUnit)shelf, state, samples[index], capacities[index]);
+					verifyDisplay(world, player, pos, (ShelvingUnitBlock)shelf, state, samples[index], capacities[index]);
 				}
 				int index = samples.length;
 				for (EnumDyeColor colour : EnumDyeColor.values()) {
@@ -207,14 +208,14 @@ final class ShelvingPantryProbe {
 					BlockPos pos = area.east(4 * index++);
 					world.setBlockState(standing ? pos.down() : pos.offset(facing.getOpposite()), Blocks.STONE.getDefaultState());
 					world.setBlockState(pos, state);
-					verifyDisplay(world, player, pos, (ShelvingUnit)shelf, state, dye, expectedDyeLayout(colour).getCapacity());
+					verifyDisplay(world, player, pos, (ShelvingUnitBlock)shelf, state, dye, expectedDyeLayout(colour).getCapacity());
 				}
 
 				for (ItemStack trophy : TrophyShelfSamples.all()) {
 					BlockPos pos = area.east(4 * index++);
 					world.setBlockState(standing ? pos.down() : pos.offset(facing.getOpposite()), Blocks.STONE.getDefaultState());
 					world.setBlockState(pos, state);
-					verifyDisplay(world, player, pos, (ShelvingUnit)shelf, state, trophy, 1);
+					verifyDisplay(world, player, pos, (ShelvingUnitBlock)shelf, state, trophy, 1);
 				}
 
 				Item[] singleDisplays = {
@@ -229,7 +230,7 @@ final class ShelvingPantryProbe {
 					BlockPos pos = area.east(4 * index++);
 					world.setBlockState(standing ? pos.down() : pos.offset(facing.getOpposite()), Blocks.STONE.getDefaultState());
 					world.setBlockState(pos, state);
-					verifyDisplay(world, player, pos, (ShelvingUnit)shelf, state, new ItemStack(item).setStackDisplayName("Display sample"), 1);
+					verifyDisplay(world, player, pos, (ShelvingUnitBlock)shelf, state, new ItemStack(item).setStackDisplayName("Display sample"), 1);
 				}
 			}
 		}
@@ -238,7 +239,7 @@ final class ShelvingPantryProbe {
 		verifyVanillaTravelUse(world, player, origin.south(59));
 		verifyVanillaDyeUse(world, player, origin.south(64));
 		verifyVanillaMountedGearUse(world, player, origin.south(69));
-		verifyLabelsAndPots(world, player, origin.south(75), (ShelvingUnit)shelf);
+		verifyLabelsAndPots(world, player, origin.south(75), (ShelvingUnitBlock)shelf);
 		verifyLabelTargets(world, origin.south(80), shelf);
 		verifyDisplayLighting(world, player, origin.south(87), shelf);
 		if (net.minecraftforge.fml.common.Loader.isModLoaded("basemetals")) {
@@ -256,9 +257,9 @@ final class ShelvingPantryProbe {
 		LogManager.getLogger().info("IAF SHELVING PANTRY PROBE PASSED: exact items, levels, all mounts and facings, NBT, bounds, migration and drops");
 	}
 
-	private static void verifyLabelsAndPots(WorldServer world, FakePlayer player, BlockPos pos, ShelvingUnit shelf) {
+	private static void verifyLabelsAndPots(WorldServer world, FakePlayer player, BlockPos pos, ShelvingUnitBlock shelf) {
 		Block block = shelf;
-		IBlockState state = block.getDefaultState().withProperty(RackBlock.STANDING, true);
+		IBlockState state = block.getDefaultState().withProperty(ConnectedRackBlock.STANDING, true);
 		world.setBlockState(pos.down(), Blocks.STONE.getDefaultState());
 		world.setBlockState(pos, state);
 		EntityPlayer editor = player;
@@ -271,36 +272,36 @@ final class ShelvingPantryProbe {
 		click(world, player, pos, true, pot.copy());
 		click(world, player, pos, true, flower.copy());
 
-		TileEntityShelvingUnit tile = (TileEntityShelvingUnit)world.getTileEntity(pos);
-		ShelfLevel upper = tile.getLevel(true);
+		ShelvingUnitTile tile = (ShelvingUnitTile)world.getTileEntity(pos);
+		ShelfLevel upper = tile.getLevel(1);
 		ItemStack planted = upper.getSurfaceSetting().getCompatibilityItem();
 		require(ItemStack.areItemStacksEqual(FlowerPotSurface.getPlant(planted), flower), "Shelf pot lost its exact flower");
 		require(editor.getHeldItemMainhand() == null, "Survival planting did not consume one flower");
 		require(upper.getSurfaceHeight() + upper.getScale() * upper.getSurfaceSetting().getCombinedBounds().maxY
-			< 1.0D - ShelvingUnit.BOARD_THICKNESS, "The planted pot intersects the upper frame");
+			< 1.0D - zone.moddev.mc.ironagefurniture.api.Blocks.ShelvingUnit.DESIGN.getBoardThickness(), "The planted pot intersects the upper frame");
 		require(ItemStack.areItemStacksEqual(SurfaceInteractionRegistry.drops(planted).get(0), pot)
 			&& ItemStack.areItemStacksEqual(SurfaceInteractionRegistry.drops(planted).get(1), flower),
 			"Breaking a planted pot would lose its exact contents");
 
 		ItemStack sign = new ItemStack(Items.SIGN, 2).setStackDisplayName("Named label");
 		player.setHeldItem(EnumHand.OFF_HAND, sign);
-		ContainerShelfLabel lowerMenu = new ContainerShelfLabel(world, pos, shelf, tile, false, EnumHand.OFF_HAND);
-		ContainerShelfLabel staleMenu = new ContainerShelfLabel(world, pos, shelf, tile, false, EnumHand.OFF_HAND);
+		ContainerShelfLabel lowerMenu = new ContainerShelfLabel(world, pos, shelf, tile, 0, EnumHand.OFF_HAND);
+		ContainerShelfLabel staleMenu = new ContainerShelfLabel(world, pos, shelf, tile, 0, EnumHand.OFF_HAND);
 		require(lowerMenu.save(player, "Tools\n & parts") && sign.stackSize == 1, "Survival label did not consume one sign");
 		require(!staleMenu.save(player, "Stale") && sign.stackSize == 1, "A stale editor overwrote an existing label");
-		ContainerShelfLabel upperMenu = new ContainerShelfLabel(world, pos, shelf, tile, true, EnumHand.OFF_HAND);
+		ContainerShelfLabel upperMenu = new ContainerShelfLabel(world, pos, shelf, tile, 1, EnumHand.OFF_HAND);
 		require(upperMenu.save(player, "Orchids") && editor.getHeldItemOffhand() == null, "Upper label failed");
 
-		TileEntityShelvingUnit restored = new TileEntityShelvingUnit();
+		ShelvingUnitTile restored = new zone.moddev.mc.ironagefurniture.api.tile.TileEntityShelvingUnit();
 		((TileEntity)restored).readFromNBT(((TileEntity)tile).writeToNBT(new NBTTagCompound()));
 		ItemStack expectedSign = sign.copy();
 		expectedSign.stackSize = 1;
-		require("Tools & parts".equals(restored.getLevel(false).getLabelText())
-			&& "Orchids".equals(restored.getLevel(true).getLabelText())
-			&& ItemStack.areItemStacksEqual(restored.getLevel(true).getLabelSign(), expectedSign),
+		require("Tools & parts".equals(restored.getLevel(0).getLabelText())
+			&& "Orchids".equals(restored.getLevel(1).getLabelText())
+			&& ItemStack.areItemStacksEqual(restored.getLevel(1).getLabelSign(), expectedSign),
 			"Shelf label data was lost on reload");
 		require(ItemStack.areItemStacksEqual(FlowerPotSurface.getPlant(
-			restored.getLevel(true).getSurfaceSetting().getCompatibilityItem()), flower), "Potted flower was lost on reload");
+			restored.getLevel(1).getSurfaceSetting().getCompatibilityItem()), flower), "Potted flower was lost on reload");
 
 		for (int click = 0; click < 2; click++) {
 			require(block.onBlockActivated(world, pos, world.getBlockState(pos), player, EnumHand.OFF_HAND, null,
@@ -308,27 +309,27 @@ final class ShelvingPantryProbe {
 		}
 		require(ItemStack.areItemStacksEqual(player.inventory.getStackInSlot(0), flower)
 			&& ItemStack.areItemStacksEqual(player.inventory.getStackInSlot(1), pot)
-			&& upper.getLabelSign() != null && tile.getLevel(false).getLabelSign() != null,
+			&& upper.getLabelSign() != null && tile.getLevel(0).getLabelSign() != null,
 			"Pot pickup lost the pot, plant, or independent labels");
 		LogManager.getLogger().info("IAF SHELF DECOR PROBE PASSED: compact plants, exact pickup, independent labels and reload");
 	}
 
 	private static void verifyLabelTargets(WorldServer world, BlockPos origin, Block block) {
-		ShelvingUnit shelf = (ShelvingUnit)block;
+		ShelvingUnitBlock shelf = (ShelvingUnitBlock)block;
 		ItemStack sign = new ItemStack(Items.SIGN);
 
 		for (EnumFacing facing : EnumFacing.Plane.HORIZONTAL) {
 			for (boolean standing : new boolean[] { false, true }) {
 				BlockPos pos = origin.east(4 * (2 * facing.getHorizontalIndex() + (standing ? 1 : 0)));
 				IBlockState state = block.getDefaultState().withProperty(BlockHorizontal.FACING, facing)
-					.withProperty(RackBlock.STANDING, standing);
+					.withProperty(ConnectedRackBlock.STANDING, standing);
 				world.setBlockState(standing ? pos.down() : pos.offset(facing.getOpposite()), Blocks.STONE.getDefaultState());
 				world.setBlockState(pos, state);
 
 				for (boolean upper : new boolean[] { false, true }) {
-					require(shelf.writeLabel(world, pos, upper, sign, "Target"), "Failed to set the fixture label");
+					require(shelf.writeLabel(world, pos, upper ? 1 : 0, sign, "Target"), "Failed to set the fixture label");
 					RayTraceResult hit = traceDisplay(world, pos, world.getBlockState(pos), facing,
-						shelf.getLabelBounds(state, upper));
+						shelf.getLabelBounds(state, upper ? 1 : 0));
 					require(hit != null && hit.subHit >= 100 && hit.sideHit == facing,
 						"Label could not be targeted: " + facing + "/" + standing + "/" + upper);
 				}
@@ -353,7 +354,7 @@ final class ShelvingPantryProbe {
 				BlockPos pos = area.east(4 * index);
 				boolean standing = (index & 1) == 0;
 				IBlockState state = shelf.getDefaultState().withProperty(BlockHorizontal.FACING, facing)
-					.withProperty(RackBlock.STANDING, standing);
+					.withProperty(ConnectedRackBlock.STANDING, standing);
 				world.setBlockState(standing ? pos.down() : pos.offset(facing.getOpposite()), Blocks.STONE.getDefaultState());
 				world.setBlockState(pos, state);
 
@@ -379,15 +380,15 @@ final class ShelvingPantryProbe {
 					require(extra.stackSize == 1 && level.getMediaCount() == 2, "A third light was accepted");
 					player.setHeldItem(EnumHand.MAIN_HAND, null);
 
-					AxisAlignedBB first = ((ShelvingUnit)shelf).getArrangementBounds(occupied, level, 0);
-					AxisAlignedBB second = ((ShelvingUnit)shelf).getArrangementBounds(occupied, level, 1);
-					double ceiling = (upper ? 1 : ShelvingUnit.UPPER_HEIGHT) - ShelvingUnit.BOARD_THICKNESS;
+					AxisAlignedBB first = ((ShelvingUnitBlock)shelf).getArrangementBounds(occupied, level, 0);
+					AxisAlignedBB second = ((ShelvingUnitBlock)shelf).getArrangementBounds(occupied, level, 1);
+					double ceiling = (upper ? 1 : zone.moddev.mc.ironagefurniture.api.Blocks.ShelvingUnit.DESIGN.getLevels().get(1).getSurfaceHeight()) - zone.moddev.mc.ironagefurniture.api.Blocks.ShelvingUnit.DESIGN.getBoardThickness();
 					require(!first.intersectsWith(second) && first.maxY < ceiling && second.maxY < ceiling,
 						"Display lights overlap one another or the shelf above");
 					NBTTagCompound saved = world.getTileEntity(pos).writeToNBT(new NBTTagCompound());
-					TileEntityShelvingUnit restored = (TileEntityShelvingUnit)TileEntity.create(world, saved);
-					require(restored != null && restored.getLevel(upper).getMediaCount() == 2
-						&& ItemStack.areItemStacksEqual(restored.getLevel(upper).copyMediaItem(1), sample),
+					ShelvingUnitTile restored = (ShelvingUnitTile)TileEntity.create(world, saved);
+					require(restored != null && restored.getLevel(upper ? 1 : 0).getMediaCount() == 2
+						&& ItemStack.areItemStacksEqual(restored.getLevel(upper ? 1 : 0).copyMediaItem(1), sample),
 						"Reload did not keep both lights");
 
 					require(occupied.getLightValue(world, pos) == lightLevels[index], "Wrong shelf light for " + sample);
@@ -448,14 +449,14 @@ final class ShelvingPantryProbe {
 			for (boolean standing : new boolean[] { false, true }) {
 				BlockPos area = origin.south(5 * (2 * facing.getHorizontalIndex() + (standing ? 1 : 0)));
 				IBlockState state = shelf.getDefaultState().withProperty(BlockHorizontal.FACING, facing)
-					.withProperty(RackBlock.STANDING, standing);
+					.withProperty(ConnectedRackBlock.STANDING, standing);
 				for (int index = 0; index < samples.length; index++) {
 					BlockPos pos = area.east(4 * index);
 					world.setBlockState(standing ? pos.down() : pos.offset(facing.getOpposite()), Blocks.STONE.getDefaultState());
 					world.setBlockState(pos, state);
 					ItemStack sample = samples[index].copy().setStackDisplayName("Metal sample");
 					require(MaterialShelfDisplay.find(sample) != null, "Metal item has no shelf model: " + sample);
-					verifyDisplay(world, player, pos, (ShelvingUnit)shelf, state, sample, capacities[index]);
+					verifyDisplay(world, player, pos, (ShelvingUnitBlock)shelf, state, sample, capacities[index]);
 				}
 			}
 		}
@@ -490,7 +491,7 @@ final class ShelvingPantryProbe {
 	}
 
 	private static void verifyBaseGems(WorldServer world, FakePlayer player, BlockPos origin, Block shelf) {
-		ShelvingUnit unit = (ShelvingUnit)shelf;
+		ShelvingUnitBlock unit = (ShelvingUnitBlock)shelf;
 		String mod = "basegems";
 		ItemStack[] gems = {
 			MetalShelfSamples.item(mod, "ruby_ingot").setStackDisplayName("Collector's ruby"),
@@ -508,7 +509,7 @@ final class ShelvingPantryProbe {
 			for (boolean standing : new boolean[] { false, true }) {
 				BlockPos pos = origin.south(4 * (2 * facing.getHorizontalIndex() + (standing ? 1 : 0)));
 				IBlockState state = shelf.getDefaultState().withProperty(BlockHorizontal.FACING, facing)
-					.withProperty(RackBlock.STANDING, standing);
+					.withProperty(ConnectedRackBlock.STANDING, standing);
 				world.setBlockState(standing ? pos.down() : pos.offset(facing.getOpposite()), Blocks.STONE.getDefaultState());
 				world.setBlockState(pos, state);
 				for (boolean upper : new boolean[] { false, true }) {
@@ -531,7 +532,7 @@ final class ShelvingPantryProbe {
 						AxisAlignedBB box = unit.getArrangementBounds(state, level, gem);
 						require(ItemStack.areItemStacksEqual(gems[gem], level.copyMediaItem(gem))
 							&& box.minX > frame.minX && box.maxX < frame.maxX && box.minZ > frame.minZ && box.maxZ < frame.maxZ
-							&& box.maxY < (upper ? 1 : ShelvingUnit.UPPER_HEIGHT - ShelvingUnit.BOARD_THICKNESS),
+							&& box.maxY < (upper ? 1 : zone.moddev.mc.ironagefurniture.api.Blocks.ShelvingUnit.DESIGN.getLevels().get(1).getSurfaceHeight() - zone.moddev.mc.ironagefurniture.api.Blocks.ShelvingUnit.DESIGN.getBoardThickness()),
 							"The gemstone escaped its tier or changed its item data");
 					}
 					require(level.getShelfPlacement(3).y > level.getShelfPlacement(0).y, "The back row should be higher");
@@ -658,7 +659,7 @@ final class ShelvingPantryProbe {
 
 	private static void verifyMixedStrikers(WorldServer world, FakePlayer player, BlockPos pos, Block shelf) {
 		world.setBlockState(pos.down(), Blocks.STONE.getDefaultState());
-		world.setBlockState(pos, shelf.getDefaultState().withProperty(RackBlock.STANDING, true));
+		world.setBlockState(pos, shelf.getDefaultState().withProperty(ConnectedRackBlock.STANDING, true));
 		player.inventory.clear();
 
 		ItemStack[] variants = {
@@ -688,12 +689,12 @@ final class ShelvingPantryProbe {
 		}
 
 		require(world.getBlockState(pos).getBlock() == shelf
-			&& ((TileEntityShelvingUnit)world.getTileEntity(pos)).isEmpty(),
+			&& ((ShelvingUnitTile)world.getTileEntity(pos)).isEmpty(),
 			"Taking the last striker did not leave an empty shelf");
 		LogManager.getLogger().info("IAF FLINT AND STEEL PROBE PASSED: distinct wear and tags, save/load and pickup");
 	}
 
-	private static void verifyDisplay(WorldServer world, FakePlayer player, BlockPos pos, ShelvingUnit shelf,
+	private static void verifyDisplay(WorldServer world, FakePlayer player, BlockPos pos, ShelvingUnitBlock shelf,
 			IBlockState state, ItemStack sample, int capacity) {
 		player.inventory.clear();
 		EnumFacing facing = state.getValue(BlockHorizontal.FACING);
@@ -792,7 +793,7 @@ final class ShelvingPantryProbe {
 			require(overflow.stackSize == 1 && level.getMediaCount() == capacity, "Full arrangement consumed an extra item");
 
 			AxisAlignedBB frame = state.getBoundingBox(world, pos);
-			double ceiling = (upper ? 1 : ShelvingUnit.UPPER_HEIGHT) - ShelvingUnit.BOARD_THICKNESS;
+			double ceiling = (upper ? 1 : zone.moddev.mc.ironagefurniture.api.Blocks.ShelvingUnit.DESIGN.getLevels().get(1).getSurfaceHeight()) - zone.moddev.mc.ironagefurniture.api.Blocks.ShelvingUnit.DESIGN.getBoardThickness();
 			for (int index = 0; index < capacity; index++) {
 				AxisAlignedBB item = shelf.getArrangementBounds(state, level, index);
 				require(ItemStack.areItemStacksEqual(level.copyMediaItem(index), sample)
@@ -830,7 +831,7 @@ final class ShelvingPantryProbe {
 		require(restored != null && saved.equals(restored.writeToNBT(new NBTTagCompound())), "Reload changed pantry stacks");
 
 		ShelfLayout layout = level(world, pos, false).getShelfLayout();
-		TileEntityShelvingUnit mixed = verifyLegacySettings(world, saved.copy(), sample, facing, layout);
+		ShelvingUnitTile mixed = verifyLegacySettings(world, saved.copy(), sample, facing, layout);
 		if (sample.getItem() == Items.PUMPKIN_PIE) {
 			verifyMixedPickup(world, player, pos, mixed, sample, facing);
 			world.setTileEntity(pos, restored);
@@ -894,7 +895,7 @@ final class ShelvingPantryProbe {
 
 			click(world, player, pos, upper, null);
 			TileEntity tile = world.getTileEntity(pos);
-			require((tile == null || ((TileEntityShelvingUnit)tile).getLevel(upper).isEmpty())
+			require((tile == null || ((ShelvingUnitTile)tile).getLevel(upper ? 1 : 0).isEmpty())
 				&& ItemStack.areItemStacksEqual(player.inventory.getStackInSlot(0), sample),
 				"Creative pickup lost or duplicated a mounted display " + sample);
 		} finally {
@@ -903,7 +904,7 @@ final class ShelvingPantryProbe {
 		}
 	}
 
-	private static void verifyArrowSpacing(WorldServer world, BlockPos pos, ShelvingUnit shelf, IBlockState state,
+	private static void verifyArrowSpacing(WorldServer world, BlockPos pos, ShelvingUnitBlock shelf, IBlockState state,
 			ShelfLevel level, int firstHit) {
 		EnumFacing facing = state.getValue(BlockHorizontal.FACING);
 		double previousBack = Double.NEGATIVE_INFINITY;
@@ -950,7 +951,7 @@ final class ShelvingPantryProbe {
 			"Carrot layers should be staggered, centred and touching the layer below");
 	}
 
-	private static void verifyIngotStack(WorldServer world, BlockPos pos, ShelvingUnit shelf,
+	private static void verifyIngotStack(WorldServer world, BlockPos pos, ShelvingUnitBlock shelf,
 			IBlockState state, ShelfLevel level, int firstHit) {
 		double[] expectedX = { 0.25D, 0, -0.25D, 0.125D, -0.125D, 0 };
 		int[] rows = { 0, 0, 0, 1, 1, 2 };
@@ -970,7 +971,7 @@ final class ShelvingPantryProbe {
 		}
 	}
 
-	private static void verifyBowlStack(WorldServer world, BlockPos pos, ShelvingUnit shelf,
+	private static void verifyBowlStack(WorldServer world, BlockPos pos, ShelvingUnitBlock shelf,
 			IBlockState state, ShelfLevel level, int firstHit) {
 		ShelfLayout.Placement bottom = level.getShelfPlacement(0);
 		double previousRim = bottom.bounds.maxY;
@@ -1010,16 +1011,16 @@ final class ShelvingPantryProbe {
 		return state.collisionRayTrace(world, pos, front, centre);
 	}
 
-	private static TileEntityShelvingUnit verifyLegacySettings(WorldServer world, NBTTagCompound saved, ItemStack meal,
+	private static ShelvingUnitTile verifyLegacySettings(WorldServer world, NBTTagCompound saved, ItemStack meal,
 			EnumFacing facing, ShelfLayout layout) {
 		SurfaceSetting setting = new SurfaceSetting();
 		setting.setSingleItem(meal, facing);
 		NBTTagCompound loose = new NBTTagCompound();
 		setting.writeToNBT(loose);
 		saved.setTag("LowerShelf", loose);
-		TileEntityShelvingUnit restored = (TileEntityShelvingUnit)TileEntity.create(world, saved);
-		require(restored.getLevel(false).getShelfLayout() == layout
-			&& ItemStack.areItemStacksEqual(restored.getLevel(false).copyMediaItem(0), meal),
+		ShelvingUnitTile restored = (ShelvingUnitTile)TileEntity.create(world, saved);
+		require(restored.getLevel(0).getShelfLayout() == layout
+			&& ItemStack.areItemStacksEqual(restored.getLevel(0).copyMediaItem(0), meal),
 			"Loose item did not migrate into its shelf arrangement");
 
 		if (SurfaceSetting.classify(meal) == SurfaceSetting.Category.SINGLETON) {
@@ -1032,8 +1033,8 @@ final class ShelvingPantryProbe {
 		loose = new NBTTagCompound();
 		setting.writeToNBT(loose);
 		saved.setTag("LowerShelf", loose);
-		restored = (TileEntityShelvingUnit)TileEntity.create(world, saved);
-		ShelfLevel mixed = restored.getLevel(false);
+		restored = (ShelvingUnitTile)TileEntity.create(world, saved);
+		ShelfLevel mixed = restored.getLevel(0);
 		require(mixed.getMediaCount() == 0 && mixed.getSurfaceSetting().getItemCount() == 2
 			&& ItemStack.areItemStacksEqual(mixed.getSurfaceSetting().getItem(Slot.GUEST_A), meal)
 			&& ItemStack.areItemStacksEqual(mixed.getSurfaceSetting().getItem(Slot.GUEST_B), bottle),
@@ -1042,11 +1043,11 @@ final class ShelvingPantryProbe {
 	}
 
 	private static void verifyMixedPickup(WorldServer world, FakePlayer player, BlockPos pos,
-			TileEntityShelvingUnit mixed, ItemStack pie, EnumFacing facing) {
+			ShelvingUnitTile mixed, ItemStack pie, EnumFacing facing) {
 		world.setTileEntity(pos, mixed);
 		player.inventory.clear();
-		ShelfLevel level = mixed.getLevel(false);
-		AxisAlignedBB bottle = ShelvingUnit.getItemBounds(level, Slot.GUEST_B, false);
+		ShelfLevel level = mixed.getLevel(0);
+		AxisAlignedBB bottle = ShelvingUnitBlock.getItemBounds(level, Slot.GUEST_B, false);
 		IBlockState state = world.getBlockState(pos);
 		require(bottle != null && state.getBlock().onBlockActivated(world, pos, state, player, EnumHand.MAIN_HAND, null,
 			facing, (float)((bottle.minX + bottle.maxX) * 0.5D), 0.20F, (float)((bottle.minZ + bottle.maxZ) * 0.5D)),
@@ -1057,7 +1058,7 @@ final class ShelvingPantryProbe {
 	}
 
 	private static ShelfLevel level(WorldServer world, BlockPos pos, boolean upper) {
-		return ((TileEntityShelvingUnit)world.getTileEntity(pos)).getLevel(upper);
+		return ((ShelvingUnitTile)world.getTileEntity(pos)).getLevel(upper ? 1 : 0);
 	}
 
 	private static void click(WorldServer world, FakePlayer player, BlockPos pos, boolean upper, ItemStack held) {

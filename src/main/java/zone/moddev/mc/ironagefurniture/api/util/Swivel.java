@@ -5,6 +5,7 @@ import zone.moddev.mc.ironagefurniture.api.Enumerations.Rotation;
 import net.minecraft.util.EnumFacing;
 
 public class Swivel {
+
 	public static EnumFacing Rotate(EnumFacing facing, Rotation rotation) {
 		switch (rotation) {
 		case Ninty:

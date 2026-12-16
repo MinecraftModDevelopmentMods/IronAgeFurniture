@@ -12,6 +12,7 @@ import net.minecraft.world.WorldServer;
 
 /** Loads only the audited chunks from a disposable CFM migration world. */
 final class CfmWorldProbe {
+
 	private CfmWorldProbe() { }
 
 	static boolean run(MinecraftServer server) {

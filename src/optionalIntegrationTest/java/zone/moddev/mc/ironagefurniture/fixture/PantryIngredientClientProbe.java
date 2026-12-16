@@ -2,10 +2,10 @@ package zone.moddev.mc.ironagefurniture.fixture;
 
 import java.util.concurrent.Future;
 
-import org.apache.logging.log4j.LogManager;
+import zone.moddev.mc.skysfurniturecore.api.block.ConnectedRackBlock;
+import zone.moddev.mc.skysfurniturecore.api.storage.ShelvingUnitTile;
 
-import zone.moddev.mc.ironagefurniture.api.Blocks.RackBlock;
-import zone.moddev.mc.ironagefurniture.api.tile.TileEntityShelvingUnit;
+import org.apache.logging.log4j.LogManager;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
@@ -37,6 +37,7 @@ import net.minecraftforge.fml.relauncher.Side;
 /** Real client clicks exercise the shelf and normal item use. */
 @Mod.EventBusSubscriber(Side.CLIENT)
 public final class PantryIngredientClientProbe {
+
 	private enum Sample {
 		EGG(Items.EGG, null, null),
 		MILK(Items.MILK_BUCKET, null, null),
@@ -81,7 +82,7 @@ public final class PantryIngredientClientProbe {
 			WorldServer world = serverPlayer(client).getServerWorld();
 			Block shelf = Block.getBlockFromName("ironagefurniture:shelving_unit_wood_ironage_oak");
 			world.setBlockState(shelfPos.down(), Blocks.STONE.getDefaultState());
-			world.setBlockState(shelfPos, shelf.getDefaultState().withProperty(RackBlock.STANDING, true));
+			world.setBlockState(shelfPos, shelf.getDefaultState().withProperty(ConnectedRackBlock.STANDING, true));
 		});
 	}
 
@@ -243,7 +244,7 @@ public final class PantryIngredientClientProbe {
 
 	private static ItemStack displayed(Minecraft client) {
 		TileEntity tile = client.world.getTileEntity(shelfPos);
-		return tile instanceof TileEntityShelvingUnit ? ((TileEntityShelvingUnit)tile).getLevel(false).getMediaItem(0) : null;
+		return tile instanceof ShelvingUnitTile ? ((ShelvingUnitTile)tile).getLevel(0).getMediaItem(0) : null;
 	}
 
 	private static EntityPlayerMP serverPlayer(Minecraft client) {

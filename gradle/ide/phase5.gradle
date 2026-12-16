@@ -76,15 +76,21 @@ def originalForge = providers.provider {
     } ?: { throw new GradleException('Could not identify the mapped Forge runtime') }()
 }
 def atFixtures = [
+    Jei: ['jei'],
     Advantage: ['orespawn'],
     AdvantageClient: ['orespawn', 'jei'],
     ModernMetals: ['orespawnModernMetals'],
     Woods: ['BiomesOPlenty', 'mantle', 'forestry', 'immersiveengineering']
 ]
+def accessProviders = atFixtures.values().flatten().toSet()
 def accessGroup = { List<String> ids ->
-    if ('orespawnModernMetals' in ids) return 'ModernMetals'
-    if ('orespawn' in ids) return 'jei' in ids ? 'AdvantageClient' : 'Advantage'
-    'BiomesOPlenty' in ids ? 'Woods' : null
+    // Include client extras even when the base profile needs no access changes.
+    def required = ids.findAll { it in accessProviders }.toSet()
+    if (required.isEmpty()) return null
+
+    def group = atFixtures.find { name, providers -> providers.toSet() == required }
+    if (group == null) throw new GradleException("No development Forge access rules for ${required}")
+    group.key
 }
 def patchedForge = { String group -> originalForge.map { phaseRoot.file("forge/${group}/${it.name}").asFile } }
 def srgMappings = files(minecraft.dependency.toSrgFile)

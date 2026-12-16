@@ -6,11 +6,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import zone.moddev.mc.ironagefurniture.Ironagefurniture;
-import zone.moddev.mc.ironagefurniture.api.Blocks.ProduceFurniture;
-import zone.moddev.mc.ironagefurniture.api.Items.ItemBlockProduceFurniture;
+import zone.moddev.mc.ironagefurniture.api.Blocks.ProduceTray;
+import zone.moddev.mc.ironagefurniture.api.Blocks.ProduceRack;
 import zone.moddev.mc.ironagefurniture.api.StorageFactory;
 import zone.moddev.mc.ironagefurniture.api.tile.TileEntityProduceFurniture;
+import zone.moddev.mc.ironagefurniture.Ironagefurniture;
+import zone.moddev.mc.skysfurniturecore.api.item.ItemBlockProduceFurniture;
 
 import net.minecraft.block.Block;
 import net.minecraft.init.Items;
@@ -19,6 +20,7 @@ import net.minecraftforge.fml.common.registry.GameRegistry;
 import net.minecraftforge.oredict.ShapedOreRecipe;
 
 final class ProduceInitialiser {
+
 	private ProduceInitialiser() { }
 
 	static void registerBlocks() {
@@ -27,8 +29,8 @@ final class ProduceInitialiser {
 	}
 
 	static void registerRecipes() {
-		Block tray = Ironagefurniture.BlockRegistry.get(ProduceFurniture.TRAY_ID);
-		Block rack = Ironagefurniture.BlockRegistry.get(ProduceFurniture.RACK_ID);
+		Block tray = Ironagefurniture.BlockRegistry.get(ProduceTray.ID);
+		Block rack = Ironagefurniture.BlockRegistry.get(ProduceRack.ID);
 		Map<String, List<ItemStack>> slabs = new HashMap<>();
 		WoodVariantHelper.forEachEnabledSlabVariant((wood, slab) ->
 			slabs.computeIfAbsent(wood, key -> new ArrayList<>()).add(slab));

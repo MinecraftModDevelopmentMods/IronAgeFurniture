@@ -1,10 +1,12 @@
 package zone.moddev.mc.ironagefurniture.client.render;
 
+import static org.junit.Assert.assertEquals;
+
 import javax.vecmath.Matrix4f;
 
-import org.junit.Test;
+import zone.moddev.mc.skysfurniturecore.client.render.SurfaceDisplayRenderHelper;
 
-import static org.junit.Assert.assertEquals;
+import org.junit.Test;
 
 public class SurfaceDisplayRenderHelperTest {
 	@Test

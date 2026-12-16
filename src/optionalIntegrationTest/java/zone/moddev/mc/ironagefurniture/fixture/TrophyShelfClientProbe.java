@@ -2,10 +2,10 @@ package zone.moddev.mc.ironagefurniture.fixture;
 
 import java.util.concurrent.Future;
 
-import org.apache.logging.log4j.LogManager;
+import zone.moddev.mc.skysfurniturecore.api.block.ConnectedRackBlock;
+import zone.moddev.mc.skysfurniturecore.api.storage.ShelvingUnitTile;
 
-import zone.moddev.mc.ironagefurniture.api.Blocks.RackBlock;
-import zone.moddev.mc.ironagefurniture.api.tile.TileEntityShelvingUnit;
+import org.apache.logging.log4j.LogManager;
 
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
@@ -30,6 +30,7 @@ import net.minecraftforge.fml.relauncher.Side;
 /** Uses normal client packets for the placeable trophies in survival and creative. */
 @Mod.EventBusSubscriber(Side.CLIENT)
 public final class TrophyShelfClientProbe {
+
 	private static BlockPos shelfPos;
 	private static BlockPos plinth;
 	private static ItemStack sample;
@@ -126,7 +127,7 @@ public final class TrophyShelfClientProbe {
 			WorldServer world = player.getServerWorld();
 			Block shelf = Block.getBlockFromName("ironagefurniture:shelving_unit_wood_ironage_oak");
 			world.setBlockState(shelfPos.down(), Blocks.STONE.getDefaultState());
-			world.setBlockState(shelfPos, shelf.getDefaultState().withProperty(RackBlock.STANDING, true));
+			world.setBlockState(shelfPos, shelf.getDefaultState().withProperty(ConnectedRackBlock.STANDING, true));
 			world.setBlockState(plinth, Blocks.STONE.getDefaultState());
 			world.setBlockToAir(plinth.up());
 			for (EntityArmorStand stand : world.getEntitiesWithinAABB(EntityArmorStand.class, new AxisAlignedBB(plinth.up()).expandXyz(0.5D))) {
@@ -147,7 +148,7 @@ public final class TrophyShelfClientProbe {
 
 	private static ItemStack displayed(Minecraft client) {
 		TileEntity tile = client.world.getTileEntity(shelfPos);
-		return tile instanceof TileEntityShelvingUnit ? ((TileEntityShelvingUnit)tile).getLevel(false).getMediaItem(0) : null;
+		return tile instanceof ShelvingUnitTile ? ((ShelvingUnitTile)tile).getLevel(0).getMediaItem(0) : null;
 	}
 
 	private static EntityPlayerMP player(Minecraft client) {

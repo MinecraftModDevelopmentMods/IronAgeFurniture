@@ -18,101 +18,102 @@ import net.minecraftforge.event.world.BlockEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 public class CreativeModeBreakTracker {
-    private static final long RECENT_BREAK_TICKS = 200L;
-    private static final Map<World, List<BreakRecord>> BREAKS = new WeakHashMap<>();
 
-    @SubscribeEvent
-    public void onBlockBreak(BlockEvent.BreakEvent event) {
-        EntityPlayer player = event.getPlayer();
-        World world = event.getWorld();
+	private static final long RECENT_BREAK_TICKS = 200L;
+	private static final Map<World, List<BreakRecord>> BREAKS = new WeakHashMap<>();
 
-        if (world == null || world.isRemote || player == null || !player.capabilities.isCreativeMode) {
-            return;
-        }
+	@SubscribeEvent
+	public void onBlockBreak(BlockEvent.BreakEvent event) {
+		EntityPlayer player = event.getPlayer();
+		World world = event.getWorld();
 
-        if (!isNearLavaFallingLight(world, event.getPos())) {
-            return;
-        }
+		if (world == null || world.isRemote || player == null || !player.capabilities.isCreativeMode) {
+			return;
+		}
 
-        remember(world, event.getPos());
-    }
+		if (!isNearLavaFallingLight(world, event.getPos())) {
+			return;
+		}
 
-    public static boolean shouldSuppressFallingLavaBreak(World world, BlockPos landingPos) {
-        return consumeRecentCreativeBreakAbove(world, landingPos);
-    }
+		remember(world, event.getPos());
+	}
 
-    private static void remember(World world, BlockPos pos) {
-        List<BreakRecord> breaks = BREAKS.get(world);
+	public static boolean shouldSuppressFallingLavaBreak(World world, BlockPos landingPos) {
+		return consumeRecentCreativeBreakAbove(world, landingPos);
+	}
 
-        if (breaks == null) {
-            breaks = new ArrayList<>();
-            BREAKS.put(world, breaks);
-        }
+	private static void remember(World world, BlockPos pos) {
+		List<BreakRecord> breaks = BREAKS.get(world);
 
-        breaks.add(new BreakRecord(pos.toImmutable(), world.getTotalWorldTime()));
-    }
+		if (breaks == null) {
+			breaks = new ArrayList<>();
+			BREAKS.put(world, breaks);
+		}
 
-    private static boolean consumeRecentCreativeBreakAbove(World world, BlockPos landingPos) {
-        List<BreakRecord> breaks = BREAKS.get(world);
+		breaks.add(new BreakRecord(pos.toImmutable(), world.getTotalWorldTime()));
+	}
 
-        if (breaks == null) {
-            return false;
-        }
+	private static boolean consumeRecentCreativeBreakAbove(World world, BlockPos landingPos) {
+		List<BreakRecord> breaks = BREAKS.get(world);
 
-        long now = world.getTotalWorldTime();
-        Iterator<BreakRecord> iterator = breaks.iterator();
+		if (breaks == null) {
+			return false;
+		}
 
-        while (iterator.hasNext()) {
-            BreakRecord record = iterator.next();
+		long now = world.getTotalWorldTime();
+		Iterator<BreakRecord> iterator = breaks.iterator();
 
-            if (now - record.time > RECENT_BREAK_TICKS) {
-                iterator.remove();
-                continue;
-            }
+		while (iterator.hasNext()) {
+			BreakRecord record = iterator.next();
 
-            if (Math.abs(record.pos.getX() - landingPos.getX()) <= 1
-                    && Math.abs(record.pos.getZ() - landingPos.getZ()) <= 1
-                    && record.pos.getY() >= landingPos.getY()) {
-                iterator.remove();
-                return true;
-            }
-        }
+			if (now - record.time > RECENT_BREAK_TICKS) {
+				iterator.remove();
+				continue;
+			}
 
-        return false;
-    }
+			if (Math.abs(record.pos.getX() - landingPos.getX()) <= 1
+					&& Math.abs(record.pos.getZ() - landingPos.getZ()) <= 1
+					&& record.pos.getY() >= landingPos.getY()) {
+				iterator.remove();
+				return true;
+			}
+		}
 
-    private static boolean isNearLavaFallingLight(World world, BlockPos pos) {
-        if (isLavaFallingLight(world.getBlockState(pos.up()).getBlock())
-                || isLavaFallingLight(world.getBlockState(pos.down()).getBlock())) {
-            return true;
-        }
+		return false;
+	}
 
-        for (EnumFacing facing : EnumFacing.HORIZONTALS) {
-            BlockPos neighbourPos = pos.offset(facing);
-            IBlockState neighbourState = world.getBlockState(neighbourPos);
-            Block neighbourBlock = neighbourState.getBlock();
+	private static boolean isNearLavaFallingLight(World world, BlockPos pos) {
+		if (isLavaFallingLight(world.getBlockState(pos.up()).getBlock())
+				|| isLavaFallingLight(world.getBlockState(pos.down()).getBlock())) {
+			return true;
+		}
 
-            if (isLavaFallingLight(neighbourBlock)) {
-                return true;
-            }
-        }
+		for (EnumFacing facing : EnumFacing.HORIZONTALS) {
+			BlockPos neighbourPos = pos.offset(facing);
+			IBlockState neighbourState = world.getBlockState(neighbourPos);
+			Block neighbourBlock = neighbourState.getBlock();
 
-        return false;
-    }
+			if (isLavaFallingLight(neighbourBlock)) {
+				return true;
+			}
+		}
 
-    private static boolean isLavaFallingLight(Block block) {
-        return block == BlockObjectHolder.light_metal_ironage_block_floor_lava_clear
-            || block == BlockObjectHolder.light_metal_ironage_sconce_floor_lava_iron
-            || block == BlockObjectHolder.light_metal_ironage_sconce_wall_lava_iron;
-    }
+		return false;
+	}
 
-    private static class BreakRecord {
-        private final BlockPos pos;
-        private final long time;
+	private static boolean isLavaFallingLight(Block block) {
+		return block == BlockObjectHolder.light_metal_ironage_block_floor_lava_clear
+			|| block == BlockObjectHolder.light_metal_ironage_sconce_floor_lava_iron
+			|| block == BlockObjectHolder.light_metal_ironage_sconce_wall_lava_iron;
+	}
 
-        private BreakRecord(BlockPos pos, long time) {
-            this.pos = pos;
-            this.time = time;
-        }
-    }
+	private static class BreakRecord {
+		private final BlockPos pos;
+		private final long time;
+
+		private BreakRecord(BlockPos pos, long time) {
+			this.pos = pos;
+			this.time = time;
+		}
+	}
 }

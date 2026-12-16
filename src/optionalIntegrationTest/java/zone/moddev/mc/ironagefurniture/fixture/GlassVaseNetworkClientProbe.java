@@ -1,14 +1,18 @@
 package zone.moddev.mc.ironagefurniture.fixture;
 
 import java.util.concurrent.Future;
-import zone.moddev.mc.ironagefurniture.api.Blocks.SurfaceItemHit;
-import zone.moddev.mc.ironagefurniture.api.Blocks.RackBlock;
-import zone.moddev.mc.ironagefurniture.api.Blocks.ShelvingUnit;
-import zone.moddev.mc.ironagefurniture.api.tile.TileEntityShelvingUnit;
-import zone.moddev.mc.ironagefurniture.api.tile.TileEntityShelvingUnit.ShelfLevel;
-import zone.moddev.mc.ironagefurniture.api.VasePlantHelper;
+
+import zone.moddev.mc.skysfurniturecore.api.block.ConnectedRackBlock;
+import zone.moddev.mc.skysfurniturecore.api.block.ShelvingUnitBlock;
+import zone.moddev.mc.skysfurniturecore.api.storage.ShelvingUnitTile;
+import zone.moddev.mc.skysfurniturecore.api.storage.ShelvingUnitTile.ShelfLevel;
+import zone.moddev.mc.skysfurniturecore.api.surface.SurfaceItemHit;
 import zone.moddev.mc.skysfurniturecore.api.surface.SurfaceSetting.Slot;
 import zone.moddev.mc.skysfurniturecore.api.surface.SurfaceSettingHost;
+import zone.moddev.mc.skysfurniturecore.api.surface.VasePlantHelper;
+
+import org.apache.logging.log4j.LogManager;
+
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.Minecraft;
@@ -26,11 +30,11 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.relauncher.Side;
-import org.apache.logging.log4j.LogManager;
 
 /** Actual side-ray click packets, rather than direct centre-point activation. */
 @Mod.EventBusSubscriber(Side.CLIENT)
 public final class GlassVaseNetworkClientProbe {
+
 	private static BlockPos pos;
 	private static Future<?> pending;
 	private static int step, ticks;
@@ -110,13 +114,13 @@ public final class GlassVaseNetworkClientProbe {
 					p.inventory.clear();
 					p.getServerWorld().setBlockState(pos.down(), Blocks.STONE.getDefaultState());
 					p.getServerWorld().setBlockState(pos, Block.getBlockFromName("ironagefurniture:shelving_unit_wood_ironage_oak")
-						.getDefaultState().withProperty(RackBlock.STANDING, true));
+						.getDefaultState().withProperty(ConnectedRackBlock.STANDING, true));
 					ItemStack vase = new ItemStack(Block.getBlockFromName("ironagefurniture:ornament_glass_vase"), 1, 3)
 						.setStackDisplayName(VASE);
 					VasePlantHelper.addPlant(vase, new ItemStack(Blocks.RED_FLOWER, 1, 0).setStackDisplayName("First rose"));
-					((TileEntityShelvingUnit)p.getServerWorld().getTileEntity(pos)).getLevel(true)
+					((ShelvingUnitTile)p.getServerWorld().getTileEntity(pos)).getLevel(1)
 						.getSurfaceSetting().setSingleItem(vase, EnumFacing.NORTH);
-					((TileEntityShelvingUnit)p.getServerWorld().getTileEntity(pos)).getLevel(true).markSurfaceSettingChanged();
+					((ShelvingUnitTile)p.getServerWorld().getTileEntity(pos)).getLevel(1).markSurfaceSettingChanged();
 					p.setHeldItem(EnumHand.MAIN_HAND,
 						new ItemStack(Block.getBlockFromName("ironagefurniture:ornament_glass_vase"), 1, 11));
 					p.sendContainerToPlayer(p.inventoryContainer);
@@ -127,7 +131,7 @@ public final class GlassVaseNetworkClientProbe {
 						|| client.player.getHeldItemMainhand() == null
 						|| client.player.getHeldItemMainhand().getMetadata() != 11) return;
 				client.playerController.processRightClickBlock(client.player, client.world, client.player.getHeldItemMainhand(),
-					pos, EnumFacing.UP, new Vec3d(pos).addVector(0.5D, ShelvingUnit.UPPER_HEIGHT + 0.1D, 0.5D), EnumHand.MAIN_HAND);
+					pos, EnumFacing.UP, new Vec3d(pos).addVector(0.5D, zone.moddev.mc.ironagefurniture.api.Blocks.ShelvingUnit.DESIGN.getLevels().get(1).getSurfaceHeight() + 0.1D, 0.5D), EnumHand.MAIN_HAND);
 				step++;
 			} else if (step == 9) {
 				if (shelfLevel(client).getSurfaceSetting().getItemCount() != 2 || client.player.getHeldItemMainhand() != null) return;
@@ -171,8 +175,8 @@ public final class GlassVaseNetworkClientProbe {
 		} catch (Exception failure) { client.shutdown(); throw failure; }
 	}
 	private static ShelfLevel shelfLevel(Minecraft client) {
-		return client.world.getTileEntity(pos) instanceof TileEntityShelvingUnit
-			? ((TileEntityShelvingUnit)client.world.getTileEntity(pos)).getLevel(true) : null;
+		return client.world.getTileEntity(pos) instanceof ShelvingUnitTile
+			? ((ShelvingUnitTile)client.world.getTileEntity(pos)).getLevel(1) : null;
 	}
 	private static Future<?> give(Minecraft client, ItemStack stack) {
 		return client.getIntegratedServer().addScheduledTask(() -> {
@@ -182,7 +186,7 @@ public final class GlassVaseNetworkClientProbe {
 		});
 	}
 	private static void clickShelfVase(Minecraft client, Slot slot) {
-		AxisAlignedBB bounds = ShelvingUnit.getItemBounds(shelfLevel(client), slot, true).offset(pos);
+		AxisAlignedBB bounds = ShelvingUnitBlock.getItemBounds(shelfLevel(client), slot, true).offset(pos);
 		Vec3d centre = new Vec3d((bounds.minX + bounds.maxX) / 2, (bounds.minY + bounds.maxY) / 2,
 			(bounds.minZ + bounds.maxZ) / 2);
 		IBlockState state = client.world.getBlockState(pos);

@@ -1,10 +1,10 @@
 package zone.moddev.mc.ironagefurniture.init;
 
+import zone.moddev.mc.ironagefurniture.api.MetalVariantHelper;
+import zone.moddev.mc.ironagefurniture.api.MetalVariantHelper.MetalVariant;
 import zone.moddev.mc.ironagefurniture.BlockObjectHolder;
 import zone.moddev.mc.ironagefurniture.IronAgeFurnitureConfiguration;
 import zone.moddev.mc.ironagefurniture.ItemObjectHolder;
-import zone.moddev.mc.ironagefurniture.api.MetalVariantHelper;
-import zone.moddev.mc.ironagefurniture.api.MetalVariantHelper.MetalVariant;
 
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
@@ -15,6 +15,7 @@ import net.minecraftforge.oredict.ShapelessOreRecipe;
 
 /** Recipes for metal sconce variants, tallow, and candles. */
 final class SconceAndCandleRecipes {
+
 	private SconceAndCandleRecipes() {
 	}
 

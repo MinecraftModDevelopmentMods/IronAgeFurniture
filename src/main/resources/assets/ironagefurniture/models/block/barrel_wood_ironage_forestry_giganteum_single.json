@@ -1,0 +1,13 @@
+{
+  "credit": "By FoxNekitsune",
+  "parent": "ironagefurniture:block/template_barrel_wood_ironage",
+  "textures": {
+    "0": "forestry:blocks/wood/bark.giganteum",
+    "1": "forestry:blocks/wood/planks.giganteum",
+    "inside": "minecraft:blocks/coal_block",
+    "iron": "minecraft:blocks/iron_block",
+    "particle": "forestry:blocks/wood/bark.giganteum",
+    "log": "forestry:blocks/wood/bark.giganteum",
+    "planks": "forestry:blocks/wood/planks.giganteum"
+  }
+}

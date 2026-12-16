@@ -1,0 +1,12 @@
+{
+  "parent": "ironagefurniture:block/template_barrel_wood_ironage_open",
+  "textures": {
+    "0": "biomesoplenty:blocks/umbran_log",
+    "1": "biomesoplenty:blocks/umbran_planks",
+    "inside": "minecraft:blocks/coal_block",
+    "iron": "minecraft:blocks/iron_block",
+    "particle": "biomesoplenty:blocks/umbran_log",
+    "log": "biomesoplenty:blocks/umbran_log",
+    "planks": "biomesoplenty:blocks/umbran_planks"
+  }
+}

@@ -1,10 +1,11 @@
 package zone.moddev.mc.ironagefurniture.init;
 
-import zone.moddev.mc.ironagefurniture.IronAgeFurnitureConfiguration;
-import zone.moddev.mc.ironagefurniture.Ironagefurniture;
+import zone.moddev.mc.ironagefurniture.api.Blocks.GlassVaseBlock;
 import zone.moddev.mc.ironagefurniture.api.SurfaceDisplayFactory;
-import zone.moddev.mc.ironagefurniture.api.surface.GlassVaseSurface;
 import zone.moddev.mc.ironagefurniture.api.tile.TileEntityGlassVase;
+import zone.moddev.mc.ironagefurniture.Ironagefurniture;
+import zone.moddev.mc.ironagefurniture.IronAgeFurnitureConfiguration;
+import zone.moddev.mc.skysfurniturecore.api.surface.GlassVaseSurface;
 
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
@@ -15,6 +16,7 @@ import net.minecraftforge.fml.common.registry.GameRegistry;
 import net.minecraftforge.oredict.ShapedOreRecipe;
 
 final class GlassVaseInitialiser {
+
 	private static Block glassVase;
 
 	private GlassVaseInitialiser() {
@@ -26,7 +28,7 @@ final class GlassVaseInitialiser {
 
 		if (IronAgeFurnitureConfiguration.GENERATE_GLASS_VASES) {
 			glassVase = SurfaceDisplayFactory.createGlassVase();
-			GlassVaseSurface.register(Item.getItemFromBlock(glassVase));
+			GlassVaseSurface.register(Item.getItemFromBlock(glassVase), GlassVaseBlock.DESIGN);
 		}
 	}
 

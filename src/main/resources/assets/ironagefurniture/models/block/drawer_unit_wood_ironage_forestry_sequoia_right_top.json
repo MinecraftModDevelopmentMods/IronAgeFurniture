@@ -1,0 +1,8 @@
+{
+  "parent": "ironagefurniture:block/template_drawer_unit_right_top",
+  "textures": {
+    "log": "forestry:blocks/wood/bark.sequoia",
+    "planks": "forestry:blocks/wood/planks.sequoia",
+    "particle": "forestry:blocks/wood/bark.sequoia"
+  }
+}

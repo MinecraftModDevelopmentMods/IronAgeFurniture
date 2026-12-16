@@ -1,0 +1,11 @@
+{
+  "credit": "By FoxNekitsune",
+  "parent": "ironagefurniture:block/template_shelf_wall_outer_corner_flower_pot",
+  "textures": {
+    "dirt": "minecraft:blocks/dirt",
+    "log": "biomesoplenty:blocks/ethereal_log",
+    "particle": "biomesoplenty:blocks/ethereal_log",
+    "planks": "biomesoplenty:blocks/ethereal_planks",
+    "pot": "ironagefurniture:blocks/ornament_clay_red"
+  }
+}

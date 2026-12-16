@@ -1,15 +1,11 @@
 package zone.moddev.mc.ironagefurniture.api.tile;
 
-public class TileEntityHalfCabinet extends TileEntityCabinet {
-	private static final int INVENTORY_SIZE = 18;
+import zone.moddev.mc.ironagefurniture.api.Blocks.HalfCabinet;
+import zone.moddev.mc.skysfurniturecore.api.storage.CabinetTile;
 
-	@Override
-	protected int getInventorySize() {
-		return INVENTORY_SIZE;
-	}
+public class TileEntityHalfCabinet extends CabinetTile {
 
-	@Override
-	public String getName() {
-		return this.hasCustomName() ? super.getName() : "container.ironagefurniture.half_cabinet";
+	public TileEntityHalfCabinet() {
+		super(HalfCabinet.DESIGN);
 	}
 }

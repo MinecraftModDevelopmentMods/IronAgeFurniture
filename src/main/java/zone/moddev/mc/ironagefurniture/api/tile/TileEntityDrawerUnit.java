@@ -1,22 +1,21 @@
 package zone.moddev.mc.ironagefurniture.api.tile;
 
 import zone.moddev.mc.ironagefurniture.api.Blocks.DrawerUnit;
+import zone.moddev.mc.skysfurniturecore.api.storage.JoinedStorageTile;
 
-import net.minecraft.block.state.IBlockState;
 import net.minecraft.inventory.IInventory;
-import net.minecraft.inventory.InventoryLargeChest;
-import net.minecraft.util.EnumFacing;
 
-public final class TileEntityDrawerUnit extends TileEntityDrawerStorage {
-	@Override
-	protected boolean isFront(EnumFacing facing) {
-		IBlockState state = this.world == null ? null : this.world.getBlockState(this.pos);
-		return facing != null && state != null && state.getBlock() instanceof DrawerUnit
-			&& state.getValue(DrawerUnit.FACING) == facing;
+public class TileEntityDrawerUnit extends JoinedStorageTile {
+
+	public TileEntityDrawerUnit() {
+		super(DrawerUnit.DESIGN);
 	}
 
-	public IInventory getWideDrawer(boolean upper, TileEntityDrawerUnit right) {
-		String title = upper ? "container.ironagefurniture.upper_drawer" : "container.ironagefurniture.lower_drawer";
-		return new InventoryLargeChest(title, this.getDrawerContainer(upper), right.getDrawerContainer(upper));
+	public IInventory getDrawer(boolean upper) {
+		return this.getDrawer(upper ? "upper" : "lower");
+	}
+
+	public boolean isDrawerOpen(boolean upper) {
+		return this.isDrawerOpen(upper ? "upper" : "lower");
 	}
 }

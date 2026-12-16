@@ -2,12 +2,12 @@ package zone.moddev.mc.ironagefurniture.fixture;
 
 import java.util.concurrent.Future;
 
-import org.apache.logging.log4j.LogManager;
+import zone.moddev.mc.skysfurniturecore.api.block.CrateBlock;
+import zone.moddev.mc.skysfurniturecore.api.container.ContainerCrate;
+import zone.moddev.mc.skysfurniturecore.api.storage.CrateTile;
+import zone.moddev.mc.skysfurniturecore.client.gui.GuiCrate;
 
-import zone.moddev.mc.ironagefurniture.api.Blocks.StorageCrate;
-import zone.moddev.mc.ironagefurniture.api.container.ContainerCrate;
-import zone.moddev.mc.ironagefurniture.api.tile.TileEntityCrate;
-import zone.moddev.mc.ironagefurniture.client.gui.GuiCrate;
+import org.apache.logging.log4j.LogManager;
 
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
@@ -30,6 +30,7 @@ import net.minecraftforge.fml.relauncher.Side;
 
 @Mod.EventBusSubscriber(Side.CLIENT)
 public final class CrateClientProbe {
+
 	private static BlockPos pos;
 	private static Future<?> prepared;
 	private static int step;
@@ -44,7 +45,7 @@ public final class CrateClientProbe {
 			WorldServer world = player.getServerWorld();
 			Block block = Block.getBlockFromName("ironagefurniture:crate_wood_ironage_spruce");
 			world.setBlockState(cratePos, block.getDefaultState(), 3);
-			TileEntityCrate crate = (TileEntityCrate)world.getTileEntity(cratePos);
+			CrateTile crate = (CrateTile)world.getTileEntity(cratePos);
 			crate.getInventory().setInventorySlotContents(15, apples());
 			crate.writeLabel(new ItemStack(Items.SIGN), "Orchard apples");
 			player.inventory.clear();
@@ -62,8 +63,8 @@ public final class CrateClientProbe {
 			prepared.get();
 
 			TileEntity tile = client.world.getTileEntity(pos);
-			if (!(tile instanceof TileEntityCrate) || client.player.getHeldItemMainhand() != null) return;
-			TileEntityCrate crate = (TileEntityCrate)tile;
+			if (!(tile instanceof CrateTile) || client.player.getHeldItemMainhand() != null) return;
+			CrateTile crate = (CrateTile)tile;
 			ContainerCrate open = client.currentScreen instanceof GuiCrate ? (ContainerCrate)client.player.openContainer : null;
 			switch (step) {
 			case 0:
@@ -114,7 +115,7 @@ public final class CrateClientProbe {
 
 	private static void click(Minecraft client, double height) {
 		Vec3d point = new Vec3d(pos).addVector(0.5D, height, 15.0D / 16);
-		require(client.world.getBlockState(pos).getValue(StorageCrate.FACING) == EnumFacing.SOUTH, "Crate facing not synced");
+		require(client.world.getBlockState(pos).getValue(CrateBlock.FACING) == EnumFacing.SOUTH, "Crate facing not synced");
 		require(client.playerController.processRightClickBlock(client.player, client.world, null, pos, EnumFacing.SOUTH,
 			point, EnumHand.MAIN_HAND) == EnumActionResult.SUCCESS, "Crate click did not send an interaction");
 	}

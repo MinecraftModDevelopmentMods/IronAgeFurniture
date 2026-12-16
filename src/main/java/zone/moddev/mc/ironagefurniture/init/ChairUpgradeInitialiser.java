@@ -1,14 +1,15 @@
 package zone.moddev.mc.ironagefurniture.init;
 
-import zone.moddev.mc.ironagefurniture.BlockObjectHolder;
-import zone.moddev.mc.ironagefurniture.IronAgeFurnitureConfiguration;
-import zone.moddev.mc.ironagefurniture.Ironagefurniture;
 import zone.moddev.mc.ironagefurniture.api.SeatingFactory;
+import zone.moddev.mc.ironagefurniture.BlockObjectHolder;
+import zone.moddev.mc.ironagefurniture.Ironagefurniture;
+import zone.moddev.mc.ironagefurniture.IronAgeFurnitureConfiguration;
 
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
 
 final class ChairUpgradeInitialiser {
+
 	private ChairUpgradeInitialiser() {
 	}
 

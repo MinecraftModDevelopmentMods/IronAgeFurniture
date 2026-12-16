@@ -2,13 +2,13 @@ package zone.moddev.mc.ironagefurniture.fixture;
 
 import java.util.concurrent.Future;
 
-import org.apache.logging.log4j.LogManager;
-
-import zone.moddev.mc.ironagefurniture.api.Blocks.StorageBench;
+import zone.moddev.mc.skysfurniturecore.api.block.StorageBenchBlock;
+import zone.moddev.mc.skysfurniturecore.api.item.ItemBlockStorageBench;
 import zone.moddev.mc.skysfurniturecore.api.seating.BenchType;
-import zone.moddev.mc.ironagefurniture.api.Enumerations.PaddedBenchColour;
-import zone.moddev.mc.ironagefurniture.api.Items.ItemBlockStorageBench;
-import zone.moddev.mc.ironagefurniture.api.tile.TileEntityStorageBench;
+import zone.moddev.mc.skysfurniturecore.api.storage.StorageBenchTile;
+import zone.moddev.mc.skysfurniturecore.api.upholstery.PaddedBenchColour;
+
+import org.apache.logging.log4j.LogManager;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
@@ -33,6 +33,7 @@ import net.minecraftforge.fml.relauncher.Side;
 
 @Mod.EventBusSubscriber(Side.CLIENT)
 public final class DoubleStorageBenchClientProbe {
+
 	private static BlockPos left;
 	private static Future<?> prepared;
 	private static int ticks;
@@ -56,9 +57,9 @@ public final class DoubleStorageBenchClientProbe {
 			place(world, player, origin.east(), oak, new ItemStack(oak));
 			place(world, player, origin.east(3), birch, padded);
 			place(world, player, origin.east(4), birch, padded);
-			((TileEntityStorageBench)world.getTileEntity(origin)).getInventory().setInventorySlotContents(26,
+			((StorageBenchTile)world.getTileEntity(origin)).getInventory().setInventorySlotContents(26,
 				new ItemStack(Items.APPLE).setStackDisplayName("Window seat apple"));
-			((TileEntityStorageBench)world.getTileEntity(origin.east())).getInventory().setInventorySlotContents(0,
+			((StorageBenchTile)world.getTileEntity(origin.east())).getInventory().setInventorySlotContents(0,
 				new ItemStack(Items.BOOK).setStackDisplayName("Window seat book"));
 			player.inventory.clear();
 			player.sendContainerToPlayer(player.inventoryContainer);
@@ -67,7 +68,7 @@ public final class DoubleStorageBenchClientProbe {
 	}
 
 	private static void place(WorldServer world, EntityPlayerMP player, BlockPos pos, Block bench, ItemStack stack) {
-		IBlockState state = bench.getDefaultState().withProperty(StorageBench.PADDED, ItemBlockStorageBench.isPadded(stack));
+		IBlockState state = bench.getDefaultState().withProperty(StorageBenchBlock.PADDED, ItemBlockStorageBench.isPadded(stack));
 		world.setBlockState(pos, state);
 		bench.onBlockPlacedBy(world, pos, state, player, stack);
 	}
@@ -85,7 +86,7 @@ public final class DoubleStorageBenchClientProbe {
 				return;
 			}
 			prepared.get();
-			if (!(client.world.getTileEntity(left) instanceof TileEntityStorageBench)) {
+			if (!(client.world.getTileEntity(left) instanceof StorageBenchTile)) {
 				return;
 			}
 
@@ -139,9 +140,9 @@ public final class DoubleStorageBenchClientProbe {
 	private static boolean paired(Minecraft client, BlockPos pos) {
 		IBlockState left = client.world.getBlockState(pos);
 		IBlockState right = client.world.getBlockState(pos.east());
-		return left.getBlock() instanceof StorageBench && right.getBlock() instanceof StorageBench
-			&& left.getActualState(client.world, pos).getValue(StorageBench.TYPE) == BenchType.LEFT
-			&& right.getActualState(client.world, pos.east()).getValue(StorageBench.TYPE) == BenchType.RIGHT;
+		return left.getBlock() instanceof StorageBenchBlock && right.getBlock() instanceof StorageBenchBlock
+			&& left.getActualState(client.world, pos).getValue(StorageBenchBlock.TYPE) == BenchType.LEFT
+			&& right.getActualState(client.world, pos.east()).getValue(StorageBenchBlock.TYPE) == BenchType.RIGHT;
 	}
 
 	private static boolean checkScreen(Minecraft client) {
@@ -157,7 +158,7 @@ public final class DoubleStorageBenchClientProbe {
 			return false;
 		}
 		require("Window seat apple".equals(apple.getDisplayName()) && "Window seat book".equals(book.getDisplayName()),
-			"Bench inventories appeared in different slot orders");
+			"BenchBlock inventories appeared in different slot orders");
 		return true;
 	}
 

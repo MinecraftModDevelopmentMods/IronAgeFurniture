@@ -1,0 +1,11 @@
+{
+  "credit": "By FoxNekitsune",
+  "parent": "ironagefurniture:block/template_chair_wood_ironage_dining_in",
+  "textures": {
+    "0": "natura:blocks/logs/nether/bloodwood_bark",
+    "1": "natura:blocks/planks/nether/bloodwood_planks",
+    "log": "natura:blocks/logs/nether/bloodwood_bark",
+    "planks": "natura:blocks/planks/nether/bloodwood_planks",
+    "particle": "natura:blocks/logs/nether/bloodwood_bark"
+  }
+}

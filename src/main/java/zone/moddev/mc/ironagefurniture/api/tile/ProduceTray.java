@@ -6,8 +6,9 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.items.ItemHandlerHelper;
 
-/** The same portable data is used for a floor tray and a tray installed in a rack. */
+/** Portable tray contents and wood variant, serialised identically for tray items, floor stacks and rack sockets. */
 public final class ProduceTray {
+
 	public static final String WOOD_TAG = "Wood";
 	public static final String CONTENTS_TAG = "Produce";
 	public static final String DEFAULT_WOOD = "oak";
@@ -24,7 +25,7 @@ public final class ProduceTray {
 		return this.wood;
 	}
 
-	/** Treat the returned stack as read-only. */
+	/** Returns the live contents for rendering or inspection. Use {@link #offer(ItemStack, boolean)} and {@link #removeOne()} to change the amount. */
 	public ItemStack getContents() {
 		return this.contents;
 	}
@@ -83,6 +84,7 @@ public final class ProduceTray {
 			tray.contents = ItemStack.loadItemStackFromNBT(raw);
 			if (tray.contents == null || tray.contents.getItem() == null || tray.contents.stackSize <= 0) {
 				tray.contents = null;
+				// Retain the raw stack tag when its item is unavailable, so reinstalling its mod can recover the contents.
 				tray.unresolved = raw.copy();
 			}
 		}

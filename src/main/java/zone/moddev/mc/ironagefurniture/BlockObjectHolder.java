@@ -1,10 +1,12 @@
 package zone.moddev.mc.ironagefurniture;
 
-import net.minecraft.block.Block;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import net.minecraft.block.Block;
+
 public class BlockObjectHolder {
+
 	public static final Map<String, Block> chair_wood_ironage_wingback = new LinkedHashMap<>();
 	public static final Map<String, Block> chair_wood_ironage_throne = new LinkedHashMap<>();
 	public static final Map<String, Block> bed_canopy_single = new LinkedHashMap<>();
@@ -75,7 +77,6 @@ public class BlockObjectHolder {
 	public static Block chair_wood_ironage_bench_back_padded_single_jungle;
 	public static Block chair_wood_ironage_bench_back_padded_single_spruce;
 
-
 	public static Block chair_wood_ironage_classic_biomesoplenty_cherry;
 	public static Block chair_wood_ironage_classic_biomesoplenty_ebony;
 	public static Block chair_wood_ironage_classic_biomesoplenty_ethereal;
@@ -143,7 +144,6 @@ public class BlockObjectHolder {
 	public static Block chair_wood_ironage_stool_tall_biomesoplenty_sacred_oak;
 	public static Block chair_wood_ironage_stool_tall_biomesoplenty_umbran;
 	public static Block chair_wood_ironage_stool_tall_biomesoplenty_willow;
-
 
 	public static Block chair_wood_ironage_bench_single_biomesoplenty_cherry;
 	public static Block chair_wood_ironage_bench_single_biomesoplenty_ebony;
@@ -285,7 +285,6 @@ public class BlockObjectHolder {
 	public static Block chair_wood_ironage_stool_tall_natura_darkwood;
 	public static Block chair_wood_ironage_stool_tall_natura_fusewood;
 	public static Block chair_wood_ironage_stool_tall_natura_ghostwood;
-
 
 	public static Block chair_wood_ironage_bench_single_natura_amaranth;
 	public static Block chair_wood_ironage_bench_single_natura_eucalyptus;
@@ -492,7 +491,6 @@ public class BlockObjectHolder {
 	public static Block chair_wood_ironage_stool_tall_forestry_wenge;
 	public static Block chair_wood_ironage_stool_tall_forestry_willow;
 	public static Block chair_wood_ironage_stool_tall_forestry_zebrawood;
-
 
 	public static Block chair_wood_ironage_bench_log_single_forestry_acacia;
 	public static Block chair_wood_ironage_bench_log_single_forestry_balsa;

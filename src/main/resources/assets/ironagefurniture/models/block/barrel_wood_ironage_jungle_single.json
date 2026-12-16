@@ -1,0 +1,13 @@
+{
+  "credit": "By FoxNekitsune",
+  "parent": "ironagefurniture:block/template_barrel_wood_ironage",
+  "textures": {
+    "0": "minecraft:blocks/log_jungle",
+    "1": "minecraft:blocks/planks_jungle",
+    "inside": "minecraft:blocks/coal_block",
+    "iron": "minecraft:blocks/iron_block",
+    "particle": "minecraft:blocks/log_jungle",
+    "log": "minecraft:blocks/log_jungle",
+    "planks": "minecraft:blocks/planks_jungle"
+  }
+}

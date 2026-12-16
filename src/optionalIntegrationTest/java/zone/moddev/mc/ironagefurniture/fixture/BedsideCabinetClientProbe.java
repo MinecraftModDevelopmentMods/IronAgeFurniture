@@ -2,10 +2,10 @@ package zone.moddev.mc.ironagefurniture.fixture;
 
 import java.util.concurrent.Future;
 
-import org.apache.logging.log4j.LogManager;
-
 import zone.moddev.mc.ironagefurniture.api.Blocks.BedsideCabinet;
 import zone.moddev.mc.ironagefurniture.api.tile.TileEntityBedsideCabinet;
+
+import org.apache.logging.log4j.LogManager;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
@@ -31,6 +31,7 @@ import net.minecraftforge.fml.relauncher.Side;
 
 @Mod.EventBusSubscriber(Side.CLIENT)
 public final class BedsideCabinetClientProbe {
+
 	private static final EnumFacing FRONT = EnumFacing.SOUTH;
 	private static final String UPPER_TITLE = "container.ironagefurniture.upper_drawer";
 	private static final String LOWER_TITLE = "container.ironagefurniture.lower_drawer";
@@ -49,8 +50,8 @@ public final class BedsideCabinetClientProbe {
 			Block block = Block.getBlockFromName("ironagefurniture:bedside_cabinet_wood_ironage_oak");
 			world.setBlockState(cabinetPos, block.getDefaultState().withProperty(BedsideCabinet.FACING, FRONT), 3);
 			TileEntityBedsideCabinet cabinet = (TileEntityBedsideCabinet)world.getTileEntity(cabinetPos);
-			cabinet.getDrawer(true).setInventorySlotContents(0, book());
-			cabinet.getDrawer(false).setInventorySlotContents(0, vase());
+			cabinet.getDrawer("upper").setInventorySlotContents(0, book());
+			cabinet.getDrawer("lower").setInventorySlotContents(0, vase());
 			player.inventory.clear();
 			player.sendContainerToPlayer(player.inventoryContainer);
 		});
@@ -78,8 +79,8 @@ public final class BedsideCabinetClientProbe {
 				click(client, 0.53D);
 				break;
 			case 1:
-				if (screen == null || !cabinet.isDrawerOpen(true) || screen.getSlot(0).getStack() == null) return;
-				require(!cabinet.isDrawerOpen(false) && screen.inventorySlots.size() == 45
+				if (screen == null || !cabinet.isDrawerOpen("upper") || screen.getSlot(0).getStack() == null) return;
+				require(!cabinet.isDrawerOpen("lower") && screen.inventorySlots.size() == 45
 					&& I18n.format(UPPER_TITLE).equals(screen.getLowerChestInventory().getDisplayName().getUnformattedText())
 					&& ItemStack.areItemStacksEqual(book(), screen.getSlot(0).getStack()), "Wrong upper drawer contents or title");
 				client.playerController.windowClick(screen.windowId, 0, 0, ClickType.QUICK_MOVE, client.player);
@@ -90,19 +91,19 @@ public final class BedsideCabinetClientProbe {
 				client.player.closeScreen();
 				break;
 			case 3:
-				if (client.currentScreen != null || cabinet.isDrawerOpen(true)) return;
+				if (client.currentScreen != null || cabinet.isDrawerOpen("upper")) return;
 				click(client, 0.28D);
 				break;
 			case 4:
-				if (screen == null || !cabinet.isDrawerOpen(false) || screen.getSlot(0).getStack() == null) return;
-				require(!cabinet.isDrawerOpen(true)
+				if (screen == null || !cabinet.isDrawerOpen("lower") || screen.getSlot(0).getStack() == null) return;
+				require(!cabinet.isDrawerOpen("upper")
 					&& I18n.format(LOWER_TITLE).equals(screen.getLowerChestInventory().getDisplayName().getUnformattedText())
 					&& ItemStack.areItemStacksEqual(vase(), screen.getSlot(0).getStack()),
 					"Opening or shift-clicking the upper drawer changed the lower drawer");
 				client.player.closeScreen();
 				break;
 			case 5:
-				if (client.currentScreen != null || cabinet.isDrawerOpen(false)) return;
+				if (client.currentScreen != null || cabinet.isDrawerOpen("lower")) return;
 				CrateClientProbe.start(client, pos.south());
 				pos = null;
 				LogManager.getLogger().info("IAF BEDSIDE CABINET NETWORK PASSED: separate titles and contents, shift-click and open state sync");
@@ -121,9 +122,9 @@ public final class BedsideCabinetClientProbe {
 	private static void click(Minecraft client, double height) {
 		Vec3d click = new Vec3d(pos).addVector(0.5D, height, 14.5D / 16);
 		IBlockState state = client.world.getBlockState(pos);
-		require(state.getValue(BedsideCabinet.FACING) == FRONT, "Cabinet facing did not sync");
+		require(state.getValue(BedsideCabinet.FACING) == FRONT, "CabinetBlock facing did not sync");
 		require(client.playerController.processRightClickBlock(client.player, client.world, null, pos, FRONT, click,
-			EnumHand.MAIN_HAND) == EnumActionResult.SUCCESS, "Cabinet interaction did not send a click");
+			EnumHand.MAIN_HAND) == EnumActionResult.SUCCESS, "CabinetBlock interaction did not send a click");
 	}
 
 	private static ItemStack book() {

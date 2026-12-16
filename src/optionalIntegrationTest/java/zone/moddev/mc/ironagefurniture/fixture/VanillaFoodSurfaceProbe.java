@@ -1,13 +1,15 @@
 package zone.moddev.mc.ironagefurniture.fixture;
 
 import java.util.UUID;
-import com.mojang.authlib.GameProfile;
 
 import zone.moddev.mc.ironagefurniture.IronAgeFurnitureConfiguration;
-import zone.moddev.mc.skysfurniturecore.api.surface.SurfaceSettingHost;
-import zone.moddev.mc.ironagefurniture.api.surface.VanillaFoodPlacement;
-import zone.moddev.mc.skysfurniturecore.api.surface.VanillaSurfaceFoods;
 import zone.moddev.mc.ironagefurniture.api.tile.TileEntityVanillaFoodDisplay;
+import zone.moddev.mc.skysfurniturecore.api.surface.SurfaceSettingHost;
+import zone.moddev.mc.skysfurniturecore.api.surface.VanillaFoodPlacement;
+import zone.moddev.mc.skysfurniturecore.api.surface.VanillaSurfaceFoods;
+
+import com.mojang.authlib.GameProfile;
+import org.apache.logging.log4j.LogManager;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
@@ -18,9 +20,9 @@ import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.network.EnumPacketDirection;
 import net.minecraft.network.NetHandlerPlayServer;
 import net.minecraft.network.NetworkManager;
-import net.minecraft.network.EnumPacketDirection;
 import net.minecraft.network.Packet;
 import net.minecraft.server.management.PlayerInteractionManager;
 import net.minecraft.tileentity.TileEntity;
@@ -37,10 +39,10 @@ import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.fml.common.eventhandler.Event.Result;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
-import org.apache.logging.log4j.LogManager;
 
 /** Real Forge event dispatch, food allowlist, protection gates, drops and support loss. */
 final class VanillaFoodSurfaceProbe {
+
 	private VanillaFoodSurfaceProbe() { }
 
 	static void verify(WorldServer world) {

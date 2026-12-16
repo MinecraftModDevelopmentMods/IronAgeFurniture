@@ -1,0 +1,11 @@
+{
+  "credit": "By FoxNekitsune",
+  "parent": "ironagefurniture:block/template_table_low_end_flower_pot",
+  "textures": {
+    "dirt": "minecraft:blocks/dirt",
+    "log": "natura:blocks/logs/nether/ghostwood_log",
+    "particle": "natura:blocks/logs/nether/ghostwood_log",
+    "planks": "natura:blocks/planks/nether/ghostwood_planks",
+    "pot": "ironagefurniture:blocks/ornament_clay_red"
+  }
+}

@@ -4975,3 +4975,5 @@ tile.ironagefurniture.side_barrel_wood_ironage_spruce.name=옆으로 놓인 통 
 tile.ironagefurniture.bottle_rack_wood_ironage_spruce.name=병 선반 (가문비나무)
 tile.ironagefurniture.produce_tray.spruce.name=농산물 쟁반 (가문비나무)
 tile.ironagefurniture.produce_rack.spruce.name=시장 진열대 (가문비나무)
+
+tile.ironagefurniture.cabinet_storage_example_wardrobe.name=Storage API Example Wardrobe

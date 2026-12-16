@@ -7,6 +7,8 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
 
+import zone.moddev.mc.skysfurniturecore.api.upholstery.PaddedBenchColour;
+
 import org.junit.Test;
 
 public class PaddedBenchColourTest {

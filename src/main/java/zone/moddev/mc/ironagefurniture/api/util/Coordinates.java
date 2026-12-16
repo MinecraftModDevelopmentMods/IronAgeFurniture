@@ -1,6 +1,7 @@
 package zone.moddev.mc.ironagefurniture.api.util;
 
 public class Coordinates {
+
 	public double X;
 	public double Y;
 	public double Z;

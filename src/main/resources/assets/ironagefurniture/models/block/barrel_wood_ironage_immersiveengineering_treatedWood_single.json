@@ -1,0 +1,13 @@
+{
+  "credit": "By FoxNekitsune",
+  "parent": "ironagefurniture:block/template_barrel_wood_ironage",
+  "textures": {
+    "0": "immersiveengineering:blocks/treatedWood_packaged",
+    "1": "immersiveengineering:blocks/treatedWood_vertical",
+    "inside": "minecraft:blocks/coal_block",
+    "iron": "minecraft:blocks/iron_block",
+    "particle": "immersiveengineering:blocks/treatedWood_packaged",
+    "log": "immersiveengineering:blocks/treatedWood_packaged",
+    "planks": "immersiveengineering:blocks/treatedWood_vertical"
+  }
+}

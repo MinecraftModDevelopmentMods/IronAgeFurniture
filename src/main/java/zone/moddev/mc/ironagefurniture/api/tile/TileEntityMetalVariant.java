@@ -10,6 +10,7 @@ import net.minecraft.network.play.server.SPacketUpdateTileEntity;
 import net.minecraft.tileentity.TileEntity;
 
 public class TileEntityMetalVariant extends TileEntity {
+
 	private MetalVariant metal = MetalVariant.IRON;
 
 	public MetalVariant getMetal() {

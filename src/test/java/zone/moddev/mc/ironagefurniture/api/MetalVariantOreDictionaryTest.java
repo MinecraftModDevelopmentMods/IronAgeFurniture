@@ -2,9 +2,9 @@ package zone.moddev.mc.ironagefurniture.api;
 
 import static org.junit.Assert.assertEquals;
 
-import org.junit.Test;
-
 import zone.moddev.mc.ironagefurniture.api.MetalVariantHelper.MetalVariant;
+
+import org.junit.Test;
 
 public class MetalVariantOreDictionaryTest {
 	@Test

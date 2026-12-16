@@ -5,7 +5,9 @@ import zone.moddev.mc.ironagefurniture.api.Blocks.BottleRack;
 import zone.moddev.mc.ironagefurniture.api.Blocks.Cabinet;
 import zone.moddev.mc.ironagefurniture.api.Blocks.DrawerUnit;
 import zone.moddev.mc.ironagefurniture.api.Blocks.HalfCabinet;
-import zone.moddev.mc.ironagefurniture.api.Blocks.ProduceFurniture;
+import zone.moddev.mc.ironagefurniture.api.Blocks.HalfDrawerUnit;
+import zone.moddev.mc.ironagefurniture.api.Blocks.ProduceTray;
+import zone.moddev.mc.ironagefurniture.api.Blocks.ProduceRack;
 import zone.moddev.mc.ironagefurniture.api.Blocks.ShelvingUnit;
 import zone.moddev.mc.ironagefurniture.api.Blocks.SideBarrel;
 import zone.moddev.mc.ironagefurniture.api.Blocks.StorageBarrel;
@@ -34,7 +36,7 @@ public final class StorageFactory {
 	}
 
 	public static Block createDrawerUnit(String name, boolean halfDepth) {
-		return FurnitureRegistration.registerBlock(new DrawerUnit(halfDepth), name, 64);
+		return FurnitureRegistration.registerBlock(halfDepth ? new HalfDrawerUnit() : new DrawerUnit(), name, 64);
 	}
 
 	public static Block createBedsideCabinet(String name) {
@@ -57,8 +59,8 @@ public final class StorageFactory {
 	}
 
 	public static void registerProduceFurniture() {
-		FurnitureRegistration.registerBlock(new ProduceFurniture(false), ProduceFurniture.TRAY_ID, 64);
-		FurnitureRegistration.registerBlock(new ProduceFurniture(true), ProduceFurniture.RACK_ID, 64);
+		FurnitureRegistration.registerBlock(new ProduceTray(), ProduceTray.ID, 64);
+		FurnitureRegistration.registerBlock(new ProduceRack(), ProduceRack.ID, 64);
 	}
 
 	public static Block createBottleRack(String name) {

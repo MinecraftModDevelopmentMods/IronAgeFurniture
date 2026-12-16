@@ -3,9 +3,9 @@ package zone.moddev.mc.ironagefurniture.api;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
-import org.junit.Test;
-
 import zone.moddev.mc.ironagefurniture.api.MetalVariantHelper.MetalVariant;
+
+import org.junit.Test;
 
 public class MetalVariantToughnessTest {
 	@Test

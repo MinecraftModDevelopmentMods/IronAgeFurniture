@@ -7,15 +7,15 @@ part of this repository; they are not separate Gradle plugins.
 
 | Script | Purpose |
 | --- | --- |
-| `furniture-catalog.gradle` | Check the generated furniture catalog and update it only when explicitly requested. |
-| `phase5-furniture-assets.gradle` | Generate and verify the eight Phase 5 furniture families from the chair wood catalog. |
+| `furniture-catalog.gradle` | Verify the generated furniture catalogue; regenerate it after intentional catalogue changes. |
+| `wood-furniture-assets.gradle` | Generate and verify wooden furniture models from the chair wood catalog. |
 | `verification/legacy-fixtures.gradle` | Rebuild and compare the checked-in old-world migration fixtures. |
 | `verification/optional-integrations.gradle` | Inspect pinned optional-mod jars and run the opt-in packaged-server probe. |
 | `verification/project-audits.gradle` | Check source resources, metadata, namespace, workflows and repository hygiene. |
 | `release/artifacts.gradle` | Audit the three release jars, checksums and prepared bundle. |
 | `release/publishing.gradle` | Set Maven publication details and require explicit remote credentials. |
 | `ide/eclipse.gradle` | Prepare Buildship and keep normal Eclipse launches free of test/probe output. |
-| `ide/phase5.gradle` | Build sibling prototypes, verify pinned mods and stage the Phase 5 launches. |
+| `ide/phase5.gradle` | Build sibling addons, verify pinned mods and generate integration launches. |
 
 The root build applies these scripts in dependency order and shares only the
 few values they need. CI, Eclipse setup and the release workflow call the
@@ -30,7 +30,7 @@ the routine build. It needs the pinned mod jars listed in
 `verification/optional-integration-mods.json` and the official Forge installer
 checked by `verifyOptionalIntegrationForgeInstaller`.
 
-## Phase 5 Eclipse profiles
+## Eclipse integration profiles
 
 From the active IAF checkout, run `gradlew.bat preparePhase5Eclipse` with
 Java 17 for Gradle and a Java 8 toolchain for the game. Eclipse must have a
@@ -46,7 +46,7 @@ the sibling checkout or the configured artifact source.
 | `furniture-only` | None |
 | `furniture-brewing` | Iron Age Brewing |
 | `furniture-harvestcraft` | HarvestCraft and the HarvestCraft addon |
-| `furniture-brewing-harvestcraft` | Brewing, HarvestCraft and its addon |
+| `furniture-brewing-harvestcraft` | Brewing, HarvestCraft and its addon, basePower, baseSteam, Base Metals and OreSpawn. JEI on the client. |
 | `furniture-modern-metals` | Modern Metals 2.5.2.110021, Base Metals 2.6.0.110021 and OreSpawn 4.1.6.110021 |
 | `furniture-base-gems` | Base Gems 2.5.0.110021, Base Metals 2.6.0.110021 and OreSpawn 4.1.6.110021 |
 | `furniture-base-minerals` | Base Minerals 2.5.1.110021, Base Metals 2.6.0.110021 and OreSpawn 4.1.6.110021 |
@@ -65,8 +65,8 @@ enabled furniture models exceeds 4 GB. Other client profiles and all servers
 use 2 GB. These limits are recorded in the fixture manifest and regenerated
 with the launches.
 
-After changing the Phase 5 family templates or wood catalog, run
-`gradlew.bat updatePhaseFiveFurnitureAssets updateFurnitureCatalog` and
+After changing furniture family templates or wood catalog, run
+`gradlew.bat updateWoodFurnitureAssets updateFurnitureCatalog` and
 review the generated resource changes. Ordinary builds verify those files
 without rewriting them.
 

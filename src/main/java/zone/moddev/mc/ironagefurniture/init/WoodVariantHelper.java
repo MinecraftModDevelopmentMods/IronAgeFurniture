@@ -12,6 +12,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraftforge.fml.common.Loader;
 
 public final class WoodVariantHelper {
+
 	private static final String[] VANILLA_SUFFIXES = new String[] {
 		"oak", "spruce", "birch", "jungle", "acacia", "big_oak"
 	};

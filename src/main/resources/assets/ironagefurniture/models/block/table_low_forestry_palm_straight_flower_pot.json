@@ -1,0 +1,11 @@
+{
+  "credit": "By FoxNekitsune",
+  "parent": "ironagefurniture:block/template_table_low_straight_flower_pot",
+  "textures": {
+    "dirt": "minecraft:blocks/dirt",
+    "log": "forestry:blocks/wood/bark.palm",
+    "particle": "forestry:blocks/wood/bark.palm",
+    "planks": "forestry:blocks/wood/planks.palm",
+    "pot": "ironagefurniture:blocks/ornament_clay_red"
+  }
+}

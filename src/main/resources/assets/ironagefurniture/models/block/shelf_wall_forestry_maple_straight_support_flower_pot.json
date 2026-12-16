@@ -1,0 +1,11 @@
+{
+  "credit": "By FoxNekitsune",
+  "parent": "ironagefurniture:block/template_shelf_wall_straight_support_flower_pot",
+  "textures": {
+    "dirt": "minecraft:blocks/dirt",
+    "log": "forestry:blocks/wood/bark.maple",
+    "particle": "forestry:blocks/wood/bark.maple",
+    "planks": "forestry:blocks/wood/planks.maple",
+    "pot": "ironagefurniture:blocks/ornament_clay_red"
+  }
+}

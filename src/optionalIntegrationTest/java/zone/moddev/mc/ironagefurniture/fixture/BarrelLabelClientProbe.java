@@ -2,11 +2,11 @@ package zone.moddev.mc.ironagefurniture.fixture;
 
 import java.util.concurrent.Future;
 
-import org.apache.logging.log4j.LogManager;
+import zone.moddev.mc.skysfurniturecore.api.storage.StorageBarrelTile;
+import zone.moddev.mc.skysfurniturecore.client.gui.GuiFurnitureLabel;
+import zone.moddev.mc.skysfurniturecore.client.gui.ShelfLabelInputProbe;
 
-import zone.moddev.mc.ironagefurniture.api.tile.TileEntityBarrel;
-import zone.moddev.mc.ironagefurniture.client.gui.GuiFurnitureLabel;
-import zone.moddev.mc.ironagefurniture.client.gui.ShelfLabelInputProbe;
+import org.apache.logging.log4j.LogManager;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -26,6 +26,7 @@ import net.minecraftforge.fml.relauncher.Side;
 
 @Mod.EventBusSubscriber(Side.CLIENT)
 public final class BarrelLabelClientProbe {
+
 	private static final String TEXT = "Market potatoes";
 	private static final EnumFacing FRONT = EnumFacing.SOUTH;
 	private static BlockPos pos;
@@ -39,7 +40,7 @@ public final class BarrelLabelClientProbe {
 		pos = barrelPos;
 		prepared = client.getIntegratedServer().addScheduledTask(() -> {
 			EntityPlayerMP player = serverPlayer(client);
-			TileEntityBarrel barrel = (TileEntityBarrel)player.getServerWorld().getTileEntity(pos);
+			StorageBarrelTile barrel = (StorageBarrelTile)player.getServerWorld().getTileEntity(pos);
 			require(barrel.getBulkStorage().deposit(new ItemStack(Items.POTATO, 42), false) == 42, "Missing bulk fixture");
 			player.inventory.clear();
 			player.inventory.currentItem = 0;
@@ -56,15 +57,15 @@ public final class BarrelLabelClientProbe {
 
 		Minecraft client = Minecraft.getMinecraft();
 		try {
-			require(++ticks < 240, "Barrel label probe stalled at step " + step);
+			require(++ticks < 240, "FurnitureBarrelBlock label probe stalled at step " + step);
 			if (!prepared.isDone()) {
 				return;
 			}
 			prepared.get();
 
 			TileEntity tile = client.world.getTileEntity(pos);
-			if (!(tile instanceof TileEntityBarrel)) return;
-			TileEntityBarrel barrel = (TileEntityBarrel)tile;
+			if (!(tile instanceof StorageBarrelTile)) return;
+			StorageBarrelTile barrel = (StorageBarrelTile)tile;
 			GuiFurnitureLabel editor = client.currentScreen instanceof GuiFurnitureLabel ? (GuiFurnitureLabel)client.currentScreen : null;
 			ItemStack held = client.player.getHeldItemMainhand();
 
@@ -128,7 +129,7 @@ public final class BarrelLabelClientProbe {
 		client.player.rotationPitch = pitch;
 		client.player.connection.sendPacket(new CPacketPlayer.Rotation(yaw, pitch, client.player.onGround));
 		require(client.playerController.processRightClickBlock(client.player, client.world, client.player.getHeldItemMainhand(),
-			pos, FRONT, target, EnumHand.MAIN_HAND) == EnumActionResult.SUCCESS, "Barrel label click failed");
+			pos, FRONT, target, EnumHand.MAIN_HAND) == EnumActionResult.SUCCESS, "FurnitureBarrelBlock label click failed");
 	}
 
 	private static ItemStack sign(int count) {

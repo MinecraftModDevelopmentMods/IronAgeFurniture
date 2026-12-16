@@ -4,7 +4,8 @@ import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
 
 /**
- * Compatibility entry points that delegate to the feature factories.
+ * Public factory facade for addons using IAF's combined furniture factory API.
+ * New IAF registrations use the individual seating, lighting, storage and surface factories.
  */
 public class FurnitureFactory {
 

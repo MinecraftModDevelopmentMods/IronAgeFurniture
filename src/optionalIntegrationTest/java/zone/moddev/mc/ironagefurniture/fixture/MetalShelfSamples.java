@@ -7,6 +7,7 @@ import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.UniversalBucket;
 
 final class MetalShelfSamples {
+
 	private MetalShelfSamples() { }
 
 	static ItemStack item(String name) {

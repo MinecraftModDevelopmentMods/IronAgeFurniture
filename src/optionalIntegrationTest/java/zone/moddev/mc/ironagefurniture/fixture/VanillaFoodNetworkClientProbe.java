@@ -6,12 +6,17 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.concurrent.Future;
 
-import zone.moddev.mc.ironagefurniture.api.Blocks.RackBlock;
-import zone.moddev.mc.ironagefurniture.api.tile.TileEntityShelvingUnit;
-import zone.moddev.mc.ironagefurniture.api.tile.TileEntityShelvingUnit.ShelfLevel;
+import zone.moddev.mc.skysfurniturecore.api.block.ConnectedRackBlock;
+import zone.moddev.mc.skysfurniturecore.api.network.StorageNetwork;
+import zone.moddev.mc.skysfurniturecore.api.storage.ShelvingUnitTile;
+import zone.moddev.mc.skysfurniturecore.api.storage.ShelvingUnitTile.ShelfLevel;
+import zone.moddev.mc.skysfurniturecore.api.storage.StorageBarrelTile;
 import zone.moddev.mc.skysfurniturecore.api.surface.SurfaceSettingHost;
-import zone.moddev.mc.ironagefurniture.client.gui.GuiShelfMedia;
-import zone.moddev.mc.ironagefurniture.client.gui.ShelfMediaInputProbe;
+import zone.moddev.mc.skysfurniturecore.client.gui.GuiBarrel;
+import zone.moddev.mc.skysfurniturecore.client.gui.GuiShelfMedia;
+import zone.moddev.mc.skysfurniturecore.client.gui.ShelfMediaInputProbe;
+
+import org.apache.logging.log4j.LogManager;
 
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
@@ -39,11 +44,11 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.relauncher.Side;
-import org.apache.logging.log4j.LogManager;
 
 /** Real client packets prove placement, no simultaneous eating, and synchronised pickup. */
 @Mod.EventBusSubscriber(Side.CLIENT)
 public final class VanillaFoodNetworkClientProbe {
+
 	private static BlockPos support;
 	private static BlockPos barrelPos;
 	private static BlockPos discShelf;
@@ -151,45 +156,45 @@ public final class VanillaFoodNetworkClientProbe {
 				pending = client.getIntegratedServer().addScheduledTask(() -> {
 					WorldServer world = serverPlayer(client).getServerWorld();
 					world.setBlockState(barrelPos, net.minecraft.block.Block.getBlockFromName("ironagefurniture:barrel_wood_ironage_oak").getDefaultState());
-					((zone.moddev.mc.ironagefurniture.api.tile.TileEntityBarrel)world.getTileEntity(barrelPos)).getFluidHandler()
+					((StorageBarrelTile)world.getTileEntity(barrelPos)).getFluidHandler()
 						.fill(new net.minecraftforge.fluids.FluidStack(net.minecraftforge.fluids.FluidRegistry.WATER, 4321), true);
 				});
 				step = 5;
 			} else if (step == 5) {
 				TileEntity tile = client.world.getTileEntity(barrelPos);
-				if (!(tile instanceof zone.moddev.mc.ironagefurniture.api.tile.TileEntityBarrel)
-						|| ((zone.moddev.mc.ironagefurniture.api.tile.TileEntityBarrel)tile).getFluidAmount() != 4321) return;
+				if (!(tile instanceof StorageBarrelTile)
+						|| ((StorageBarrelTile)tile).getFluidAmount() != 4321) return;
 				client.playerController.processRightClickBlock(client.player,client.world,client.player.getHeldItemMainhand(),
 					barrelPos,EnumFacing.NORTH,new Vec3d(barrelPos).addVector(.5,.5,.5),EnumHand.MAIN_HAND);
 				step = 6;
 			} else if (step == 6) {
-				if (!(client.currentScreen instanceof zone.moddev.mc.ironagefurniture.client.gui.GuiBarrel)) return;
+				if (!(client.currentScreen instanceof GuiBarrel)) return;
 				require(client.player.openContainer.inventorySlots.isEmpty(), "Default barrel screen exposed inventory slots");
-				zone.moddev.mc.ironagefurniture.api.network.StorageNetwork.channel.sendToServer(
-					new zone.moddev.mc.ironagefurniture.api.network.StorageNetwork.Seal(barrelPos,true));
+				StorageNetwork.channel.sendToServer(
+					new StorageNetwork.Seal(barrelPos,true));
 				step = 7;
 			} else if (step == 7) {
-				zone.moddev.mc.ironagefurniture.api.tile.TileEntityBarrel tile = (zone.moddev.mc.ironagefurniture.api.tile.TileEntityBarrel)client.world.getTileEntity(barrelPos);
+				StorageBarrelTile tile = (StorageBarrelTile)client.world.getTileEntity(barrelPos);
 				if (!tile.isSealed()) return;
 				pending = client.getIntegratedServer().addScheduledTask(() -> {
 					EntityPlayerMP player = serverPlayer(client);
 					require(player.openContainer.inventorySlots.isEmpty(), "Default barrel container exposed server slots");
-					require(((zone.moddev.mc.ironagefurniture.api.tile.TileEntityBarrel)player.getServerWorld()
-						.getTileEntity(barrelPos)).isSealed(), "Barrel seal did not reach the server");
+					require(((StorageBarrelTile)player.getServerWorld()
+						.getTileEntity(barrelPos)).isSealed(), "FurnitureBarrelBlock seal did not reach the server");
 				});
 				step = 8;
 			} else if (step == 8) {
 				VanillaFoodClientProbe.screenshot(client, "phase5-fluid-barrel-compact.png");
-				zone.moddev.mc.ironagefurniture.api.network.StorageNetwork.channel.sendToServer(
-					new zone.moddev.mc.ironagefurniture.api.network.StorageNetwork.Seal(barrelPos,false));
+				StorageNetwork.channel.sendToServer(
+					new StorageNetwork.Seal(barrelPos,false));
 				step = 9;
 			} else if (step == 9) {
-				zone.moddev.mc.ironagefurniture.api.tile.TileEntityBarrel tile = (zone.moddev.mc.ironagefurniture.api.tile.TileEntityBarrel)client.world.getTileEntity(barrelPos);
+				StorageBarrelTile tile = (StorageBarrelTile)client.world.getTileEntity(barrelPos);
 				if (tile.isSealed()) return;
 				require(tile.getFluidAmount()==4321,"Seal GUI changed the fluid amount");
 				pending = client.getIntegratedServer().addScheduledTask(() -> {
-					zone.moddev.mc.ironagefurniture.api.tile.TileEntityBarrel serverTile = (zone.moddev.mc.ironagefurniture.api.tile.TileEntityBarrel)serverPlayer(client).getServerWorld().getTileEntity(barrelPos);
-					require(!serverTile.isSealed() && serverTile.getFluidAmount()==4321,"Barrel unseal diverged from client");
+					StorageBarrelTile serverTile = (StorageBarrelTile)serverPlayer(client).getServerWorld().getTileEntity(barrelPos);
+					require(!serverTile.isSealed() && serverTile.getFluidAmount()==4321,"FurnitureBarrelBlock unseal diverged from client");
 				});
 				client.player.closeScreen(); step = 10;
 			} else if (step == 10) {
@@ -199,13 +204,13 @@ public final class VanillaFoodNetworkClientProbe {
 					Block unit = Block.getBlockFromName("ironagefurniture:shelving_unit_wood_ironage_oak");
 					world.setBlockState(discShelf.down(), Blocks.STONE.getDefaultState());
 					world.setBlockState(discShelf, unit.getDefaultState()
-						.withProperty(RackBlock.STANDING, true).withProperty(RackBlock.DATA, true));
-					TileEntityShelvingUnit unitTile = (TileEntityShelvingUnit)world.getTileEntity(discShelf);
-					ShelfLevel level = unitTile.getLevel(true);
+						.withProperty(ConnectedRackBlock.STANDING, true).withProperty(ConnectedRackBlock.DATA, true));
+					ShelvingUnitTile unitTile = (ShelvingUnitTile)world.getTileEntity(discShelf);
+					ShelfLevel level = unitTile.getLevel(1);
 					level.addMedia(new ItemStack(Items.RECORD_CAT));
 					level.addMedia(selectedDisc());
 					level.addMedia(new ItemStack(Items.RECORD_BLOCKS));
-					ShelfLevel books = unitTile.getLevel(false);
+					ShelfLevel books = unitTile.getLevel(0);
 					books.addMedia(new ItemStack(Items.BOOK));
 					books.addMedia(selectedBook());
 					books.addMedia(new ItemStack(Items.ENCHANTED_BOOK)
@@ -215,8 +220,8 @@ public final class VanillaFoodNetworkClientProbe {
 				step = 11;
 			} else if (step == 11) {
 				TileEntity tile = client.world.getTileEntity(discShelf);
-				if (!(tile instanceof TileEntityShelvingUnit)
-						|| ((TileEntityShelvingUnit)tile).getLevel(true).getMediaCount() != 3) return;
+				if (!(tile instanceof ShelvingUnitTile)
+						|| ((ShelvingUnitTile)tile).getLevel(1).getMediaCount() != 3) return;
 				client.playerController.processRightClickBlock(client.player, client.world, null, discShelf,
 					EnumFacing.NORTH, new Vec3d(discShelf).addVector(0.5D, 0.65D, 0.25D), EnumHand.MAIN_HAND);
 				step = 12;
@@ -230,7 +235,7 @@ public final class VanillaFoodNetworkClientProbe {
 				client.playerController.sendEnchantPacket(client.player.openContainer.windowId, 1);
 				step = 14;
 			} else if (step == 14) {
-				ShelfLevel level = ((TileEntityShelvingUnit)client.world.getTileEntity(discShelf)).getLevel(true);
+				ShelfLevel level = ((ShelvingUnitTile)client.world.getTileEntity(discShelf)).getLevel(1);
 				if (!(client.currentScreen instanceof GuiShelfMedia) || level.getMediaCount() != 2
 						|| client.player.openContainer.getSlot(1).getHasStack()
 						|| !ItemStack.areItemStacksEqual(client.player.getHeldItemMainhand(), selectedDisc())) return;
@@ -272,8 +277,8 @@ public final class VanillaFoodNetworkClientProbe {
 				client.playerController.sendEnchantPacket(client.player.openContainer.windowId, 1);
 				step = 20;
 			} else if (step == 20) {
-				TileEntityShelvingUnit tile = (TileEntityShelvingUnit)client.world.getTileEntity(discShelf);
-				if (!(client.currentScreen instanceof GuiShelfMedia) || tile.getLevel(false).getMediaCount() != 2
+				ShelvingUnitTile tile = (ShelvingUnitTile)client.world.getTileEntity(discShelf);
+				if (!(client.currentScreen instanceof GuiShelfMedia) || tile.getLevel(0).getMediaCount() != 2
 						|| !ItemStack.areItemStacksEqual(client.player.getHeldItemMainhand(), selectedBook())) return;
 				client.playerController.sendEnchantPacket(client.player.openContainer.windowId, 0);
 				client.playerController.sendEnchantPacket(client.player.openContainer.windowId, 2);
@@ -282,8 +287,8 @@ public final class VanillaFoodNetworkClientProbe {
 				ItemStack plainBook = client.player.inventory.getStackInSlot(5);
 				ItemStack enchantedBook = client.player.inventory.getStackInSlot(6);
 				TileEntity tile = client.world.getTileEntity(discShelf);
-				if (!(client.currentScreen instanceof GuiShelfMedia) || !(tile instanceof TileEntityShelvingUnit)
-						|| ((TileEntityShelvingUnit)tile).getLevel(false).getMediaCount() != 0
+				if (!(client.currentScreen instanceof GuiShelfMedia) || !(tile instanceof ShelvingUnitTile)
+						|| ((ShelvingUnitTile)tile).getLevel(0).getMediaCount() != 0
 						|| plainBook == null || enchantedBook == null || plainBook.getItem() != Items.BOOK
 						|| enchantedBook.getItem() != Items.ENCHANTED_BOOK) return;
 				require(!client.player.openContainer.getSlot(0).getHasStack()
@@ -297,8 +302,8 @@ public final class VanillaFoodNetworkClientProbe {
 					WorldServer world = player.getServerWorld();
 					player.interactionManager.setGameType(GameType.SURVIVAL);
 					player.inventory.clear();
-					world.setBlockState(discShelf, world.getBlockState(discShelf).withProperty(RackBlock.DATA, true));
-					ShelfLevel level = ((TileEntityShelvingUnit)world.getTileEntity(discShelf)).getLevel(true);
+					world.setBlockState(discShelf, world.getBlockState(discShelf).withProperty(ConnectedRackBlock.DATA, true));
+					ShelfLevel level = ((ShelvingUnitTile)world.getTileEntity(discShelf)).getLevel(1);
 					java.util.List<ItemStack> bottles = Phase5BottleProbe.samples();
 					pickedSecondBottle = new ItemStack(Items.DRAGON_BREATH).setStackDisplayName("Breath from the front row");
 					pickedBottle = new ItemStack(Items.DRAGON_BREATH).setStackDisplayName("Breath from the back row");
@@ -312,13 +317,13 @@ public final class VanillaFoodNetworkClientProbe {
 				step = 22;
 			} else if (step == 22) {
 				TileEntity tile = client.world.getTileEntity(discShelf);
-				if (!(tile instanceof TileEntityShelvingUnit) || !ItemStack.areItemStacksEqual(
+				if (!(tile instanceof ShelvingUnitTile) || !ItemStack.areItemStacksEqual(
 						client.player.getHeldItemMainhand(), pickedBottle)) return;
 				client.playerController.processRightClickBlock(client.player, client.world, client.player.getHeldItemMainhand(),
 					discShelf, EnumFacing.NORTH, new Vec3d(discShelf).addVector(0.5D, 0.65D, 0.25D), EnumHand.MAIN_HAND);
 				step = 23;
 			} else if (step == 23) {
-				ShelfLevel level = ((TileEntityShelvingUnit)client.world.getTileEntity(discShelf)).getLevel(true);
+				ShelfLevel level = ((ShelvingUnitTile)client.world.getTileEntity(discShelf)).getLevel(1);
 				if (level.getMediaCount() != 8 || client.player.getHeldItemMainhand() != null) return;
 				client.playerController.processRightClickBlock(client.player, client.world, null, discShelf,
 					EnumFacing.NORTH, new Vec3d(discShelf).addVector(0.5D, 0.65D, 0.25D), EnumHand.MAIN_HAND);
@@ -334,7 +339,7 @@ public final class VanillaFoodNetworkClientProbe {
 				client.playerController.sendEnchantPacket(client.player.openContainer.windowId, 2);
 				step = 26;
 			} else if (step == 26) {
-				ShelfLevel level = ((TileEntityShelvingUnit)client.world.getTileEntity(discShelf)).getLevel(true);
+				ShelfLevel level = ((ShelvingUnitTile)client.world.getTileEntity(discShelf)).getLevel(1);
 				if (!(client.currentScreen instanceof GuiShelfMedia) || level.getMediaCount() != 6
 						|| !ItemStack.areItemStacksEqual(client.player.inventory.getStackInSlot(0), pickedBottle)
 						|| !ItemStack.areItemStacksEqual(client.player.inventory.getStackInSlot(1), pickedSecondBottle)) return;
@@ -353,14 +358,14 @@ public final class VanillaFoodNetworkClientProbe {
 				clickPantryShelf(client, EnumHand.MAIN_HAND);
 				step = 28;
 			} else if (step == 28) {
-				TileEntityShelvingUnit shelf = (TileEntityShelvingUnit)client.world.getTileEntity(discShelf);
-				if (!isBread(client.player.getHeldItemMainhand(), 1) || !isBread(shelf.getLevel(false).getMediaItem(0), 1)) return;
+				ShelvingUnitTile shelf = (ShelvingUnitTile)client.world.getTileEntity(discShelf);
+				if (!isBread(client.player.getHeldItemMainhand(), 1) || !isBread(shelf.getLevel(0).getMediaItem(0), 1)) return;
 				clickPantryShelf(client, EnumHand.OFF_HAND);
 				step = 29;
 			} else if (step == 29) {
-				TileEntityShelvingUnit shelf = (TileEntityShelvingUnit)client.world.getTileEntity(discShelf);
-				if (!isBread(client.player.getHeldItemMainhand(), 2) || !shelf.getLevel(false).isEmpty()) return;
-				require(shelf.getLevel(true).getMediaCount() == 6 && client.currentScreen == null,
+				ShelvingUnitTile shelf = (ShelvingUnitTile)client.world.getTileEntity(discShelf);
+				if (!isBread(client.player.getHeldItemMainhand(), 2) || !shelf.getLevel(0).isEmpty()) return;
+				require(shelf.getLevel(1).getMediaCount() == 6 && client.currentScreen == null,
 					"Direct pantry pickup changed the other shelf level or opened a GUI");
 				LogManager.getLogger().info("IAF SHELVING PANTRY NETWORK PASSED: exact one-item placement, pickup and stack merge");
 				preparePantryItem(client, new ItemStack(Items.CAKE));
@@ -370,17 +375,17 @@ public final class VanillaFoodNetworkClientProbe {
 				clickPantryShelf(client, EnumHand.MAIN_HAND);
 				step = 31;
 			} else if (step == 31) {
-				TileEntityShelvingUnit shelf = (TileEntityShelvingUnit)client.world.getTileEntity(discShelf);
-				if (!ItemStack.areItemStacksEqual(shelf.getLevel(false).getMediaItem(0), pantryItem)
+				ShelvingUnitTile shelf = (ShelvingUnitTile)client.world.getTileEntity(discShelf);
+				if (!ItemStack.areItemStacksEqual(shelf.getLevel(0).getMediaItem(0), pantryItem)
 						|| client.player.getHeldItemMainhand() != null) return;
 				require(client.world.isAirBlock(discShelf.up()) && client.world.isAirBlock(discShelf.north()),
 					"Shelf display also placed a cake block");
 				clickPantryShelf(client, EnumHand.MAIN_HAND);
 				step = 32;
 			} else if (step == 32) {
-				TileEntityShelvingUnit shelf = (TileEntityShelvingUnit)client.world.getTileEntity(discShelf);
+				ShelvingUnitTile shelf = (ShelvingUnitTile)client.world.getTileEntity(discShelf);
 				if (!ItemStack.areItemStacksEqual(client.player.getHeldItemMainhand(), pantryItem)
-						|| !shelf.getLevel(false).isEmpty()) return;
+						|| !shelf.getLevel(0).isEmpty()) return;
 				client.playerController.processRightClickBlock(client.player, client.world, client.player.getHeldItemMainhand(),
 					support, EnumFacing.UP, new Vec3d(support).addVector(0.5D, 1.0D, 0.5D), EnumHand.MAIN_HAND);
 				step = 33;
@@ -395,18 +400,18 @@ public final class VanillaFoodNetworkClientProbe {
 				require(!client.player.isHandActive(), "Displaying stew also started eating it");
 				step = 35;
 			} else if (step == 35) {
-				TileEntityShelvingUnit shelf = (TileEntityShelvingUnit)client.world.getTileEntity(discShelf);
-				if (!ItemStack.areItemStacksEqual(shelf.getLevel(false).getMediaItem(0), pantryItem)
+				ShelvingUnitTile shelf = (ShelvingUnitTile)client.world.getTileEntity(discShelf);
+				if (!ItemStack.areItemStacksEqual(shelf.getLevel(0).getMediaItem(0), pantryItem)
 						|| client.player.getHeldItemMainhand() != null) return;
-				require(shelf.getLevel(true).getMediaCount() == 6 && !client.player.isHandActive(),
+				require(shelf.getLevel(1).getMediaCount() == 6 && !client.player.isHandActive(),
 					"Displaying stew changed the other level or started eating it");
 				LogManager.getLogger().info("IAF KITCHEN SHELF NETWORK PASSED: exact cake pickup, vanilla cake placement and stew display");
 				clickPantryShelf(client, EnumHand.MAIN_HAND);
 				step = 36;
 			} else if (step == 36 || step == 39 || step == 42) {
-				TileEntityShelvingUnit shelf = (TileEntityShelvingUnit)client.world.getTileEntity(discShelf);
+				ShelvingUnitTile shelf = (ShelvingUnitTile)client.world.getTileEntity(discShelf);
 				if (!ItemStack.areItemStacksEqual(client.player.getHeldItemMainhand(), pantryItem)
-						|| !shelf.getLevel(false).isEmpty()) return;
+						|| !shelf.getLevel(0).isEmpty()) return;
 				if (step == 42) {
 					preparePantryItem(client, new ItemStack(Items.FLINT_AND_STEEL));
 				} else {
@@ -419,10 +424,10 @@ public final class VanillaFoodNetworkClientProbe {
 				require(!client.player.isHandActive() && client.player.fishEntity == null, "Display click drew or cast the gear");
 				step++;
 			} else if (step == 38 || step == 41 || step == 44) {
-				TileEntityShelvingUnit shelf = (TileEntityShelvingUnit)client.world.getTileEntity(discShelf);
-				if (!ItemStack.areItemStacksEqual(shelf.getLevel(false).getMediaItem(0), pantryItem)
+				ShelvingUnitTile shelf = (ShelvingUnitTile)client.world.getTileEntity(discShelf);
+				if (!ItemStack.areItemStacksEqual(shelf.getLevel(0).getMediaItem(0), pantryItem)
 						|| client.player.getHeldItemMainhand() != null) return;
-				require(!client.player.isHandActive() && client.player.fishEntity == null && shelf.getLevel(true).getMediaCount() == 6,
+				require(!client.player.isHandActive() && client.player.fishEntity == null && shelf.getLevel(1).getMediaCount() == 6,
 					"Gear display also used the item or changed the other level");
 				pending = client.getIntegratedServer().addScheduledTask(() -> {
 					EntityPlayerMP player = serverPlayer(client);
@@ -472,8 +477,9 @@ public final class VanillaFoodNetworkClientProbe {
 	}
 
 	static void writePassReceipt() throws IOException {
+		if (!StorageExampleClientProbe.isComplete()) throw new IllegalStateException("Storage layout client verification did not complete");
 		Files.write(Paths.get("surface-bounds-pass.properties"),
-			("status=PASS\ncases=" + (cases + 2) + "\nnetworkFood=PASS\nnetworkStorage=PASS\nnetworkVase=PASS\nnetworkBulkBarrel=PASS\nnetworkBarrelLabel=PASS\nnetworkBedsideCabinet=PASS\nnetworkCrate=PASS\nnetworkHoppers=PASS\ngallery=PASS\n")
+			("status=PASS\ncases=" + (cases + 2) + "\nnetworkFood=PASS\nnetworkStorage=PASS\nnetworkVase=PASS\nnetworkBulkBarrel=PASS\nnetworkBarrelLabel=PASS\nnetworkBedsideCabinet=PASS\nnetworkStorageExample=PASS\nnetworkCrate=PASS\nnetworkHoppers=PASS\ngallery=PASS\n")
 				.getBytes(StandardCharsets.UTF_8));
 	}
 

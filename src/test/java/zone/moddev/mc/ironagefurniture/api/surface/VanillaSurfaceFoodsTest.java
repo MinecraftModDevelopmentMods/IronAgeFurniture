@@ -1,5 +1,7 @@
 package zone.moddev.mc.ironagefurniture.api.surface;
 
+import static org.junit.Assert.*;
+
 import zone.moddev.mc.skysfurniturecore.api.surface.SurfaceContentRegistry;
 import zone.moddev.mc.skysfurniturecore.api.surface.VanillaSurfaceFoods;
 
@@ -13,8 +15,6 @@ import net.minecraft.item.ItemFood;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.AxisAlignedBB;
-
-import static org.junit.Assert.*;
 
 public class VanillaSurfaceFoodsTest {
 	@BeforeClass public static void bootstrap() { Bootstrap.register(); }

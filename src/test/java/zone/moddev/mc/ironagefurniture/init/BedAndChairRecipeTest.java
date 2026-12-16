@@ -8,14 +8,14 @@ import static org.junit.Assert.assertSame;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.junit.BeforeClass;
-import org.junit.Test;
-
 import zone.moddev.mc.ironagefurniture.BlockObjectHolder;
 import zone.moddev.mc.ironagefurniture.IronAgeFurnitureConfiguration;
 import zone.moddev.mc.ironagefurniture.Ironagefurniture;
-import zone.moddev.mc.ironagefurniture.api.Enumerations.UpholsteryColour;
-import zone.moddev.mc.ironagefurniture.api.UpholsteryColourHelper;
+import zone.moddev.mc.skysfurniturecore.api.upholstery.UpholsteryColour;
+import zone.moddev.mc.skysfurniturecore.api.upholstery.UpholsteryColourHelper;
+
+import org.junit.BeforeClass;
+import org.junit.Test;
 
 import net.minecraft.block.Block;
 import net.minecraft.entity.player.EntityPlayer;
@@ -28,7 +28,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.CraftingManager;
 import net.minecraft.item.crafting.IRecipe;
 
-/** Tests the real Phase 4 registration path, not just a recipe helper. */
+/** Tests the real bed and chair registration path, not just a recipe helper. */
 public class BedAndChairRecipeTest {
 	@BeforeClass public static void bootstrap() { Bootstrap.register(); }
 

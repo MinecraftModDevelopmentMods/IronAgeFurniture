@@ -17,6 +17,7 @@ import net.minecraft.nbt.NBTTagList;
 import net.minecraft.nbt.NBTUtil;
 
 final class TrophyShelfSamples {
+
 	private TrophyShelfSamples() { }
 
 	static List<ItemStack> all() {

@@ -4975,3 +4975,5 @@ tile.ironagefurniture.side_barrel_wood_ironage_spruce.name=横置き樽 (トウ�
 tile.ironagefurniture.bottle_rack_wood_ironage_spruce.name=ボトルラック (トウヒ)
 tile.ironagefurniture.produce_tray.spruce.name=青果トレイ (トウヒ)
 tile.ironagefurniture.produce_rack.spruce.name=青果陳列棚 (トウヒ)
+
+tile.ironagefurniture.cabinet_storage_example_wardrobe.name=Storage API Example Wardrobe

@@ -2,17 +2,19 @@ package zone.moddev.mc.ironagefurniture.fixture;
 
 import java.util.concurrent.Future;
 
-import org.apache.logging.log4j.LogManager;
-
-import zone.moddev.mc.ironagefurniture.api.Blocks.DrawerUnit;
+import zone.moddev.mc.skysfurniturecore.api.block.JoinedStorageBlock;
+import zone.moddev.mc.skysfurniturecore.api.block.StorageBlock;
+import zone.moddev.mc.skysfurniturecore.api.storage.DrawerDefinition;
 import zone.moddev.mc.ironagefurniture.api.tile.TileEntityDrawerUnit;
+
+import org.apache.logging.log4j.LogManager;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.inventory.GuiChest;
-import net.minecraft.client.renderer.block.model.IBakedModel;
 import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.renderer.block.model.IBakedModel;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
@@ -31,6 +33,7 @@ import net.minecraftforge.fml.relauncher.Side;
 
 @Mod.EventBusSubscriber(Side.CLIENT)
 public final class DrawerUnitClientProbe {
+
 	private static BlockPos left;
 	private static Future<?> ready;
 	private static int step;
@@ -86,7 +89,7 @@ public final class DrawerUnitClientProbe {
 			IBlockState actual = actual(client, left);
 			switch (step) {
 			case 0:
-				if (actual.getValue(DrawerUnit.PAIR) != DrawerUnit.Pair.LEFT) return;
+				if (actual.getValue(JoinedStorageBlock.PAIR) != JoinedStorageBlock.Pair.LEFT) return;
 				verifyModel(client, left);
 				verifyModel(client, left.east().up());
 				verifyModel(client, left.west(2).up(2));
@@ -96,13 +99,13 @@ public final class DrawerUnitClientProbe {
 					== EnumActionResult.SUCCESS, "Drawer click was rejected by client");
 				break;
 			case 1:
-				if (!(client.currentScreen instanceof GuiChest) || !actual.getValue(DrawerUnit.UPPER_OPEN)
-						|| !actual(client, right).getValue(DrawerUnit.UPPER_OPEN)) return;
+				if (!(client.currentScreen instanceof GuiChest) || !isOpen(actual, "upper")
+						|| !isOpen(actual(client, right), "upper")) return;
 				ContainerChest screen = (ContainerChest)client.player.openContainer;
 				ItemStack stack = screen.getLowerChestInventory().getStackInSlot(9);
 				if (stack == null) return;
 				require(screen.getLowerChestInventory().getSizeInventory() == 18 && "Wide drawer".equals(stack.getDisplayName())
-					&& !actual.getValue(DrawerUnit.LOWER_OPEN), "Incorrect drawer inventory or opening state");
+					&& !isOpen(actual, "lower"), "Incorrect drawer inventory or opening state");
 				verifyModel(client, left);
 				verifyModel(client, right);
 				// Keep the native container open while capturing its model without the inventory overlay.
@@ -115,7 +118,7 @@ public final class DrawerUnitClientProbe {
 				break;
 			case 2:
 				if (++openFrames < 8) return;
-				require(actual.getValue(DrawerUnit.UPPER_OPEN), "Open drawer closed before its visual capture");
+				require(isOpen(actual, "upper"), "Open drawer closed before its visual capture");
 				verifyOpening(client, left);
 				verifyOpening(client, right);
 				verifyOpening(client, left.west(2));
@@ -125,8 +128,8 @@ public final class DrawerUnitClientProbe {
 				client.gameSettings.hideGUI = false;
 				break;
 			case 3:
-				if (client.currentScreen != null || actual.getValue(DrawerUnit.UPPER_OPEN)
-						|| actual(client, right).getValue(DrawerUnit.UPPER_OPEN)) return;
+				if (client.currentScreen != null || isOpen(actual, "upper")
+						|| isOpen(actual(client, right), "upper")) return;
 				double x = left.getX() - 0.85D;
 				double y = left.getY() + 0.3D;
 				double z = left.getZ() + 4.75D;
@@ -155,6 +158,16 @@ public final class DrawerUnitClientProbe {
 		return client.world.getBlockState(pos).getActualState(client.world, pos);
 	}
 
+	private static boolean isOpen(IBlockState state, String key) {
+		for (DrawerDefinition drawer : ((StorageBlock)state.getBlock()).getDrawers()) {
+			if (key.equals(drawer.getKey())) {
+				return state.getValue(drawer.getOpenProperty());
+			}
+		}
+
+		throw new IllegalArgumentException("Unknown drawer: " + key);
+	}
+
 	private static void verifyModel(Minecraft client, BlockPos pos) {
 		IBlockState state = actual(client, pos);
 		IBakedModel model = client.getBlockRendererDispatcher().getModelForState(state);
@@ -166,11 +179,16 @@ public final class DrawerUnitClientProbe {
 		IBlockState state = actual(client, pos);
 		float expected = state.getBlock().getRegistryName().getResourcePath().startsWith("half_drawer") ? 3.0F / 16 : 6.0F / 16;
 		for (EnumFacing facing : EnumFacing.Plane.HORIZONTAL) {
-			for (DrawerUnit.Pair pair : DrawerUnit.Pair.values()) {
-				IBlockState closed = state.withProperty(DrawerUnit.FACING, facing).withProperty(DrawerUnit.PAIR, pair)
-					.withProperty(DrawerUnit.UPPER_OPEN, false).withProperty(DrawerUnit.LOWER_OPEN, false);
-				for (boolean upper : new boolean[] { false, true }) {
-					IBlockState open = closed.withProperty(upper ? DrawerUnit.UPPER_OPEN : DrawerUnit.LOWER_OPEN, true);
+			for (JoinedStorageBlock.Pair pair : JoinedStorageBlock.Pair.values()) {
+				IBlockState closed = state.withProperty(JoinedStorageBlock.FACING, facing).withProperty(JoinedStorageBlock.PAIR, pair);
+				DrawerDefinition[] drawers = ((StorageBlock)state.getBlock()).getDrawers();
+				for (DrawerDefinition drawer : drawers) {
+					closed = closed.withProperty(drawer.getOpenProperty(), false);
+				}
+
+				for (DrawerDefinition drawer : drawers) {
+					boolean upper = "upper".equals(drawer.getKey());
+					IBlockState open = closed.withProperty(drawer.getOpenProperty(), true);
 					float openFront = front(client.getBlockRendererDispatcher().getModelForState(open), open, upper);
 					float closedFront = front(client.getBlockRendererDispatcher().getModelForState(closed), closed, upper);
 					require(Math.abs(openFront - closedFront - expected) < 0.0001F,
@@ -182,7 +200,7 @@ public final class DrawerUnitClientProbe {
 
 	private static float front(IBakedModel model, IBlockState state, boolean upper) {
 		float furthest = Float.NEGATIVE_INFINITY;
-		EnumFacing facing = state.getValue(DrawerUnit.FACING);
+		EnumFacing facing = state.getValue(JoinedStorageBlock.FACING);
 		for (BakedQuad quad : model.getQuads(state, null, 0)) {
 			int[] data = quad.getVertexData();
 			int stride = data.length / 4;

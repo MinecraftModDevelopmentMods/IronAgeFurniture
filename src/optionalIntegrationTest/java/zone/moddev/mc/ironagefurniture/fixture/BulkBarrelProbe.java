@@ -1,12 +1,12 @@
 package zone.moddev.mc.ironagefurniture.fixture;
 
-import org.apache.logging.log4j.LogManager;
-
-import zone.moddev.mc.ironagefurniture.api.Blocks.StorageBarrel;
-import zone.moddev.mc.ironagefurniture.api.StorageGuiHandler;
-import zone.moddev.mc.ironagefurniture.api.container.ContainerBulkBarrel;
+import zone.moddev.mc.skysfurniturecore.api.block.StorageBarrelBlock;
+import zone.moddev.mc.skysfurniturecore.api.container.ContainerBulkBarrel;
+import zone.moddev.mc.skysfurniturecore.api.storage.StorageBarrelTile;
+import zone.moddev.mc.skysfurniturecore.api.storage.StorageGuiHandler;
 import zone.moddev.mc.skysfurniturecore.api.vessel.BarrelBulkStorage;
-import zone.moddev.mc.ironagefurniture.api.tile.TileEntityBarrel;
+
+import org.apache.logging.log4j.LogManager;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockHopper;
@@ -33,6 +33,7 @@ import net.minecraftforge.items.CapabilityItemHandler;
 import net.minecraftforge.items.IItemHandler;
 
 final class BulkBarrelProbe {
+
 	private BulkBarrelProbe() { }
 
 	static void verify(WorldServer world, FakePlayer player, BlockPos pos) {
@@ -41,7 +42,7 @@ final class BulkBarrelProbe {
 		world.setBlockState(pos, state);
 		player.setPosition(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 2);
 		player.inventory.clear();
-		TileEntityBarrel tile = (TileEntityBarrel)world.getTileEntity(pos);
+		StorageBarrelTile tile = (StorageBarrelTile)world.getTileEntity(pos);
 		BarrelBulkStorage storage = tile.getBulkStorage();
 		IFluidHandler fluid = tile.getFluidHandler();
 		IItemHandler input = tile.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, EnumFacing.UP);
@@ -57,7 +58,7 @@ final class BulkBarrelProbe {
 			&& BarrelBulkStorage.capacityFor(new ItemStack(Items.DYE, 1, EnumDyeColor.RED.getDyeDamage())) == 0,
 			"Starter pantry limits did not match item variants");
 		require(input.insertItem(0, fish, true) == null && storage.getCount() == 0
-			&& !block.getActualState(state, world, pos).getValue(StorageBarrel.OPEN), "Simulation opened the lid");
+			&& !block.getActualState(state, world, pos).getValue(StorageBarrelBlock.OPEN), "Simulation opened the lid");
 
 		require(fluid.fill(water, true) == 1000 && input.insertItem(0, fish, false) == fish,
 			"A fluid-filled barrel accepted solids");
@@ -66,7 +67,7 @@ final class BulkBarrelProbe {
 		require(fluid.drain(1000, true).amount == 1000, "Could not drain the starter fluid");
 		click(world, player, pos, EnumFacing.SOUTH, fish);
 		require(player.getHeldItemMainhand() == null && storage.getCount() == 64 && storage.getCapacity() == 128
-			&& block.getActualState(state, world, pos).getValue(StorageBarrel.OPEN)
+			&& block.getActualState(state, world, pos).getValue(StorageBarrelBlock.OPEN)
 			&& block.getComparatorInputOverride(state, world, pos) == 8, "First hand deposit did not open and update the barrel");
 		require(fluid.fill(water, false) == 0 && fluid.fill(water, true) == 0 && tile.fill(EnumFacing.NORTH, water, true) == 0,
 			"A cached or legacy fluid handler accepted fluid while open");
@@ -89,10 +90,10 @@ final class BulkBarrelProbe {
 		NBTTagCompound saved = ((TileEntity)tile).writeToNBT(new NBTTagCompound());
 		TileEntity restored = TileEntity.create(world, saved);
 		require(restored != null && saved.equals(restored.writeToNBT(new NBTTagCompound())),
-			"Barrel reload changed the batch contents or amount");
+			"FurnitureBarrelBlock reload changed the batch contents or amount");
 		world.setTileEntity(pos, restored);
 		require(output.extractItem(0, 1, false) == null, "A stale port extracted from the replaced tile");
-		TileEntityBarrel restoredBarrel = (TileEntityBarrel)restored;
+		StorageBarrelTile restoredBarrel = (StorageBarrelTile)restored;
 		storage = restoredBarrel.getBulkStorage();
 		Container menu = (Container)new StorageGuiHandler().getServerGuiElement(
 			StorageGuiHandler.BULK_BARREL, player, world, pos.getX(), pos.getY(), pos.getZ());
@@ -113,7 +114,7 @@ final class BulkBarrelProbe {
 			"Take One lost exact fish data");
 
 		require(storage.withdraw(64, false).stackSize == 64 && storage.withdraw(64, false).stackSize == 61
-			&& !block.getActualState(state, world, pos).getValue(StorageBarrel.OPEN), "The last withdrawal did not close the lid");
+			&& !block.getActualState(state, world, pos).getValue(StorageBarrelBlock.OPEN), "The last withdrawal did not close the lid");
 		require(restoredBarrel.getFluidHandler().fill(water, true) == 1000
 			&& restoredBarrel.getFluidHandler().drain(1000, true).amount == 1000,
 			"An emptied solid barrel was not available for fluids");
@@ -136,11 +137,11 @@ final class BulkBarrelProbe {
 			}
 			drop.setDead();
 		}
-		require(fishDrops == 128 && barrelDrops == 1, "Barrel mining lost or duplicated its contents");
+		require(fishDrops == 128 && barrelDrops == 1, "FurnitureBarrelBlock mining lost or duplicated its contents");
 
 		Block side = Block.getBlockFromName("ironagefurniture:side_barrel_wood_ironage_oak");
 		world.setBlockState(pos, side.getDefaultState());
-		TileEntityBarrel sideTile = (TileEntityBarrel)world.getTileEntity(pos);
+		StorageBarrelTile sideTile = (StorageBarrelTile)world.getTileEntity(pos);
 		require(!sideTile.isBulkBarrel() && sideTile.getBulkStorage().deposit(extra, false) == 0
 			&& sideTile.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, EnumFacing.UP) == null
 			&& sideTile.getFluidHandler().fill(water, true) == 1000, "A side barrel exposed the upright bulk mode");
@@ -149,7 +150,7 @@ final class BulkBarrelProbe {
 		LogManager.getLogger().info("IAF BULK BARREL PROBE PASSED: hand, live hoppers, fluid exclusion, NBT, withdrawals and drops");
 	}
 
-	private static void verifyHoppers(WorldServer world, BlockPos pos, TileEntityBarrel tile, ItemStack fish) {
+	private static void verifyHoppers(WorldServer world, BlockPos pos, StorageBarrelTile tile, ItemStack fish) {
 		// Exercise Forge's vanilla hopper hooks, in addition to direct capability calls.
 		world.setBlockState(pos.up(), Blocks.HOPPER.getDefaultState().withProperty(BlockHopper.FACING, EnumFacing.DOWN));
 		TileEntityHopper above = (TileEntityHopper)world.getTileEntity(pos.up());

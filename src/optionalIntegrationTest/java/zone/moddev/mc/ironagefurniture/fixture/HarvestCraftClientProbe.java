@@ -1,15 +1,20 @@
 package zone.moddev.mc.ironagefurniture.fixture;
 
-import org.apache.logging.log4j.LogManager;
-
-import zone.moddev.mc.ironagefurniture.api.Blocks.ProduceFurniture;
-import zone.moddev.mc.ironagefurniture.api.Blocks.RackBlock;
-import zone.moddev.mc.ironagefurniture.api.tile.ProduceTray;
-import zone.moddev.mc.ironagefurniture.api.tile.TileEntityBarrel;
-import zone.moddev.mc.ironagefurniture.api.tile.TileEntityProduceFurniture;
-import zone.moddev.mc.ironagefurniture.api.tile.TileEntityShelvingUnit;
+import zone.moddev.mc.skysfurniturecore.api.block.ConnectedRackBlock;
+import zone.moddev.mc.skysfurniturecore.api.block.ProduceFurnitureBlock;
+import zone.moddev.mc.skysfurniturecore.api.block.TableBlock;
+import zone.moddev.mc.skysfurniturecore.api.storage.ProduceFurnitureTile;
+import zone.moddev.mc.skysfurniturecore.api.storage.ProduceTray;
+import zone.moddev.mc.skysfurniturecore.api.storage.ShelvingUnitTile;
+import zone.moddev.mc.skysfurniturecore.api.storage.StorageBarrelTile;
 import zone.moddev.mc.skysfurniturecore.api.surface.SurfaceContentRegistry;
+import zone.moddev.mc.skysfurniturecore.api.surface.SurfaceSetting;
+import zone.moddev.mc.skysfurniturecore.api.surface.SurfaceSettingHost;
+import zone.moddev.mc.skysfurniturecore.api.vessel.BarrelBulkStorage;
 import zone.moddev.mc.skysfurniturecore.client.render.SurfaceRenderRegistry;
+import zone.moddev.mc.skysfurniturecore.client.render.SurfaceRenderer;
+
+import org.apache.logging.log4j.LogManager;
 
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
@@ -17,6 +22,7 @@ import net.minecraft.init.Blocks;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.EnumFacing;
 import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -25,6 +31,7 @@ import net.minecraftforge.fml.relauncher.Side;
 
 @Mod.EventBusSubscriber(Side.CLIENT)
 public final class HarvestCraftClientProbe {
+
 	private static final String[][] PAGES = {
 		{"pear", "orange", "tomato", "strawberry", "grape", "banana", "pineapple", "cantaloupe"},
 		{"parsnip", "cucumber", "corn", "onion", "garlic", "broccoli", "cabbage", "whitemushroom"},
@@ -35,7 +42,10 @@ public final class HarvestCraftClientProbe {
 		{"blueberrymuffin", "pumpkinmuffin", "frosteddonut", "chocolatedonut", "brownie", "croissant", "cinnamonroll", "softpretzel"},
 		{"waffles", "blueberrypancakes", "spagetti", "lasagna", "sushi", "beefwellington", "friedegg", "omelet"},
 		{"boiledegg", "cheese", "firmtofu", "rawtofacon", "chocolatecherry", "chocolatestrawberry", "cottoncandy", "scrambledegg"},
-		{"guacamole", "salsa", "gravy", "custard", "mangochutney", "nutella", "pickles", "saltedsunflowerseeds"}
+		{"guacamole", "salsa", "gravy", "custard", "mangochutney", "nutella", "pickles", "saltedsunflowerseeds"},
+		{"pavlova", "lamington", "holidaycake", "pumpkincheesecake", "freshmilk", "freshwater", "coconutmilk", "soymilk"},
+		{"vanilla", "toastedsesameseeds", "pasta", "noodles", "butter", "bubblywater", "soysauce", "hoisinsauce"},
+		{"sweetandsoursauce", "hotsauce", "royaljelly", "pavlova", "lamington", "cheesecake", "grapejuice", "applejuice"}
 	};
 	private static BlockPos origin;
 	private static int page;
@@ -53,14 +63,27 @@ public final class HarvestCraftClientProbe {
 		client.guiAchievement.clearAchievements();
 		require(!client.getTextureMapBlocks().getAtlasSprite("iafphcaddon:blocks/food_white").getIconName().contains("missing"),
 			"Prepared-food material was not stitched into the atlas");
-		int covered = 0;
+		int covered = 0, foods = 0;
+		java.util.List<String> missingFoods = new java.util.ArrayList<>();
+		java.util.List<String> coverage = new java.util.ArrayList<>();
+		coverage.add("item\tclass\tfood_or_cake\tlayout\trenderer");
 		java.util.List<String> textures = new java.util.ArrayList<>();
 		textures.add("item\ttexture\taverage_rgb");
 		for (Item item : Item.REGISTRY) {
 			if (!item.getRegistryName().getResourceDomain().equals("harvestcraft")) continue;
 			ItemStack stack = new ItemStack(item);
+			boolean food = HarvestCraftDisplayProbe.isFood(item);
+			coverage.add(item.getRegistryName() + "\t" + item.getClass().getName() + "\t" + food + "\t"
+				+ SurfaceContentRegistry.describe(stack).getShelfLayout() + "\t" + (SurfaceRenderRegistry.get(stack) != null));
+			if (food) {
+				foods++;
+				if (SurfaceContentRegistry.describe(stack).getShelfLayout().getCapacity() == 0
+						|| SurfaceRenderRegistry.get(stack) == null) missingFoods.add(item.getRegistryName().toString());
+			}
 			if (SurfaceContentRegistry.describe(stack).getShelfLayout().getCapacity() == 0) continue;
 			require(SurfaceRenderRegistry.get(stack) != null, "Unregistered client renderer " + item.getRegistryName());
+			require(SurfaceRenderer.getRenderer(stack) == SurfaceRenderRegistry.get(stack),
+				"Ordinary surfaces bypass the addon renderer " + item.getRegistryName());
 			require(!client.getRenderItem().getItemModelWithOverrides(stack, null, null).getParticleTexture()
 				.getIconName().contains("missing"), "Missing HarvestCraft texture " + item.getRegistryName());
 			net.minecraft.client.renderer.texture.TextureAtlasSprite sprite = client.getRenderItem()
@@ -74,10 +97,12 @@ public final class HarvestCraftClientProbe {
 				+ (count == 0 ? "empty" : String.format("%02X%02X%02X", r / count, g / count, b / count)));
 			covered++;
 		}
+		require(missingFoods.isEmpty(), "Food/drink items without a 3D surface renderer: " + missingFoods);
 		require(covered > 600, "Unexpectedly small client display coverage");
-		LogManager.getLogger().info("IAF HARVESTCRAFT RENDER REGISTRY PASSED: {} items with runtime textures", covered);
+		LogManager.getLogger().info("IAF HARVESTCRAFT RENDER REGISTRY PASSED: {} items with runtime textures, including all {} food/drink and cake items", covered, foods);
 		try {
 			java.nio.file.Files.write(java.nio.file.Paths.get("harvestcraft-render-textures.tsv"), textures, java.nio.charset.StandardCharsets.UTF_8);
+			java.nio.file.Files.write(java.nio.file.Paths.get("harvestcraft-food-coverage.tsv"), coverage, java.nio.charset.StandardCharsets.UTF_8);
 		} catch (java.io.IOException failure) { throw new IllegalStateException(failure); }
 		origin = client.player.getPosition().north(6).west(2).up(3);
 		showPage(client);
@@ -128,16 +153,29 @@ public final class HarvestCraftClientProbe {
 			for (int column = 0; column < 4; column++) {
 				BlockPos pos = origin.add(column, 0, 2);
 				client.world.setBlockState(pos.down(), Blocks.STONEBRICK.getDefaultState(), 2);
-				client.world.setBlockState(pos, shelf.getDefaultState().withProperty(RackBlock.STANDING, true)
-					.withProperty(RackBlock.DATA, true), 2);
-				TileEntityShelvingUnit tile = (TileEntityShelvingUnit)client.world.getTileEntity(pos);
+				client.world.setBlockState(pos, shelf.getDefaultState().withProperty(ConnectedRackBlock.STANDING, true)
+					.withProperty(ConnectedRackBlock.DATA, true), 2);
+				ShelvingUnitTile tile = (ShelvingUnitTile)client.world.getTileEntity(pos);
 				for (int tier = 0; tier < 2; tier++) {
 					ItemStack sample = sample(PAGES[page][column * 2 + tier]);
 					int capacity = SurfaceContentRegistry.describe(sample).getCategory()
-						== zone.moddev.mc.skysfurniturecore.api.surface.SurfaceSetting.Category.BOTTLE ? 8
+						== SurfaceSetting.Category.BOTTLE ? 8
 						: SurfaceContentRegistry.describe(sample).getShelfLayout().getCapacity();
 					require(SurfaceRenderRegistry.get(sample) != null && capacity > 0, "Missing HarvestCraft renderer/layout " + sample);
-					for (int i = 0; i < capacity; i++) require(tile.getLevel(tier == 1).addMedia(sample), "Could not fill shelf");
+					for (int i = 0; i < capacity; i++) require(tile.getLevel(tier).addMedia(sample), "Could not fill shelf");
+				}
+			}
+			if (page == PAGES.length - 1) {
+				String[] cakes = {"pavlovaitem", "lamingtonitem", "pavlovacake", "lamingtoncake"};
+				Block table = Block.getBlockFromName("ironagefurniture:table_dining_oak");
+				for (int column = 0; column < cakes.length; column++) {
+					BlockPos pos = origin.add(column, 0, 0);
+					client.world.setBlockState(pos, table.getDefaultState().withProperty(TableBlock.DATA, true), 2);
+					client.world.setBlockState(pos, client.world.getBlockState(pos).withProperty(TableBlock.DATA, true), 2);
+					SurfaceSettingHost host = (SurfaceSettingHost)client.world.getTileEntity(pos);
+					Item item = Item.getByNameOrId("harvestcraft:" + cakes[column]);
+					require(item != null && host != null, "Missing cake/table fixture " + cakes[column]);
+					host.getSurfaceSetting().setSingleItem(new ItemStack(item), EnumFacing.NORTH);
 				}
 			}
 		} else if (page == PAGES.length) {
@@ -147,8 +185,8 @@ public final class HarvestCraftClientProbe {
 				BlockPos pos = origin.add(column, 0, 2);
 				client.world.setBlockState(pos.down(), Blocks.STONEBRICK.getDefaultState(), 2);
 				client.world.setBlockState(pos, rack.getDefaultState(), 2);
-				client.world.setBlockState(pos.up(), rack.getDefaultState().withProperty(ProduceFurniture.SECOND, true), 2);
-				TileEntityProduceFurniture tile = (TileEntityProduceFurniture)client.world.getTileEntity(pos);
+				client.world.setBlockState(pos.up(), rack.getDefaultState().withProperty(ProduceFurnitureBlock.SECOND, true), 2);
+				ProduceFurnitureTile tile = (ProduceFurnitureTile)client.world.getTileEntity(pos);
 				tile.setWood("oak");
 				for (int tier = 0; tier < 3; tier++) {
 					ProduceTray tray = new ProduceTray("oak");
@@ -162,12 +200,12 @@ public final class HarvestCraftClientProbe {
 				BlockPos pos = origin.add(3 + i % 2, 0, 1 + i / 2);
 				client.world.setBlockState(pos.down(), Blocks.STONEBRICK.getDefaultState(), 2);
 				client.world.setBlockState(pos, barrel.getDefaultState(), 2);
-				TileEntityBarrel tile = (TileEntityBarrel)client.world.getTileEntity(pos);
+				StorageBarrelTile tile = (StorageBarrelTile)client.world.getTileEntity(pos);
 				ItemStack item = sample(new String[] {"parsnip", "tomato", "cucumber", "pear"}[i]);
 				net.minecraft.nbt.NBTTagCompound saved = tile.writeToNBT(new net.minecraft.nbt.NBTTagCompound());
 				net.minecraft.nbt.NBTTagCompound bulk = new net.minecraft.nbt.NBTTagCompound();
 				bulk.setTag("Stack", item.writeToNBT(new net.minecraft.nbt.NBTTagCompound()));
-				bulk.setInteger("Amount", zone.moddev.mc.skysfurniturecore.api.vessel.BarrelBulkStorage.capacityFor(item));
+				bulk.setInteger("Amount", BarrelBulkStorage.capacityFor(item));
 				saved.setTag("BulkContents", bulk);
 				tile.readFromNBT(saved);
 			}
@@ -179,9 +217,9 @@ public final class HarvestCraftClientProbe {
 				BlockPos pos = origin.add(1 + i % 3, 0, 1 + i / 3);
 				client.world.setBlockState(pos.down(), Blocks.STONEBRICK.getDefaultState(), 2);
 				client.world.setBlockState(pos, barrel.getDefaultState(), 2);
-				TileEntityBarrel tile = (TileEntityBarrel)client.world.getTileEntity(pos);
+				StorageBarrelTile tile = (StorageBarrelTile)client.world.getTileEntity(pos);
 				ItemStack item = sample(names[i]);
-				require(zone.moddev.mc.skysfurniturecore.api.vessel.BarrelBulkStorage.getGranularColour(item) != null,
+				require(BarrelBulkStorage.getGranularColour(item) != null,
 					"Missing granular material for " + names[i]);
 				net.minecraft.nbt.NBTTagCompound saved = tile.writeToNBT(new net.minecraft.nbt.NBTTagCompound());
 				net.minecraft.nbt.NBTTagCompound bulk = new net.minecraft.nbt.NBTTagCompound();

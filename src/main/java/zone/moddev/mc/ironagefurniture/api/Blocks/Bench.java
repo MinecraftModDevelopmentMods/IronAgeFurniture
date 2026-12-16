@@ -1,40 +1,40 @@
 package zone.moddev.mc.ironagefurniture.api.Blocks;
 
-import java.util.List;
-
-import zone.moddev.mc.skysfurniturecore.api.seating.BenchType;
 import zone.moddev.mc.ironagefurniture.api.entity.Seat;
+import zone.moddev.mc.ironagefurniture.Ironagefurniture;
+import zone.moddev.mc.skysfurniturecore.api.seating.BenchBlock;
+import zone.moddev.mc.skysfurniturecore.api.seating.SeatDefinition;
+import zone.moddev.mc.skysfurniturecore.api.seating.SeatFrameDefinition;
 
 import net.minecraft.block.material.Material;
-import net.minecraft.block.properties.PropertyEnum;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.entity.Entity;
-import net.minecraft.util.math.AxisAlignedBB;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.IBlockAccess;
-import net.minecraft.world.World;
 
-public class Bench extends BackBench {
-	public Bench(Material materialIn, String name, float resistance, boolean tall, double yOffset, float hardness) {
-		super(materialIn, name, resistance, tall, yOffset, hardness);
+/**
+ * Backless wooden bench with a slatted seat.
+ * {@link #FRAME} supplies both the generated model dimensions and the seating geometry.
+ */
+public class Bench extends BenchBlock {
+
+	public static final SeatFrameDefinition FRAME = SeatFrameDefinition.builder()
+		.seatWidthPixels(16)
+		.seatDepthPixels(14)
+		.seatTopHeightPixels(7)
+		.crossRailBottomPixels(2)
+		.seatSlats(3)
+		.slatGapPixels(1)
+		.build();
+
+	public static final SeatDefinition DESIGN = SeatDefinition.builder()
+		.frame(FRAME)
+		.entityFactory(Seat::new)
+		.build();
+
+	public Bench(Material material, float resistance, float hardness) {
+		super(material, resistance, hardness);
+		this.setCreativeTab(Ironagefurniture.ironagefurnitureTab);
 	}
 
-	private static final AxisAlignedBB BBSHORT = new AxisAlignedBB(0.2, 0.0, 0.2, 0.9, 0.45, 0.9);
-	public static final PropertyEnum<BenchType> TYPE = PropertyEnum.<BenchType>create("type", BenchType.class);
-
-
 	@Override
-	public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess source, BlockPos pos)
-	{
-		return BBSHORT;
-	}
-
-	@Override
-	public void addCollisionBoxToList(IBlockState state, World worldIn, BlockPos pos, AxisAlignedBB entityBox,
-			List<AxisAlignedBB> collidingBoxes, Entity entityIn) {
-
-		if (!(entityIn instanceof Seat)) {
-			super.addCollisionBoxToList(pos, entityBox, collidingBoxes, BBSHORT);
-		}
+	public SeatDefinition getSeatDefinition() {
+		return DESIGN;
 	}
 }

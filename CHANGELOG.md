@@ -1,11 +1,32 @@
 # IronAgeFurniture 0.5.0.110021 (unreleased)
 
+- Craft two matching half-depth drawer units from one full-depth drawer unit,
+  replacing the separate plank-and-stick recipe.
+- Keep full-depth and half-depth drawer units horizontally separate when
+  placed while sneaking, retaining that choice after save/reload and allowing
+  vertical stacking.
+- Keep dropped sconce frames from burning in a shattered lava lamp's fire.
+  The lamp still shatters and starts fire; the metal frame remains recoverable.
+- Allow sconces to be mined by hand at the normal harvestable-block speed,
+  retaining their metal and contents. Pickaxes remain faster.
+- Relight extinguished candles and torch sconces with a torch, another candle,
+  flint and steel or redstone power. Check existing power when placing or
+  extinguishing a light, retaining its facing, metal and candle/torch count.
 - Make drawer-unit drawers visibly pull out, with matching collision bounds
   for full-depth and half-depth units.
 - Place two glass vases together on a shelf, with separate flower insertion,
   removal and saved item data for each vase.
-- Require Skys Furniture Core for shared seating, drawers, item displays and
-  barrel behaviour. Existing furniture keeps its saved IDs and inventory data.
+- Require Skys Furniture Core for shared seating, multipart beds, tables,
+  cabinets, drawers, shelves, racks, portable storage, produce displays,
+  vases, lighting and barrel behaviour. Existing furniture keeps its saved
+  IDs, metadata and inventory data.
+- Keep IAF's furniture definitions small: register its content and assets,
+  supply style choices and legacy tile factories, and inherit common
+  interactions, automation, screens and rendering from Core. Shield chairs
+  and lava-lamp traps retain their IAF-specific behaviour.
+- Register vanilla display providers once in Core and resolve invisible
+  surface reservations per content namespace. Other furniture mods can use
+  the same library without depending on IAF or replacing its reservations.
 - Add-on mods can opt into sealed barrel recipes with fluid and solid
   ingredients and outputs. By default the barrel uses its compact fluid screen,
   and Iron Age Brewing only adds drink ageing to ordinary barrels.

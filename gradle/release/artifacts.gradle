@@ -37,7 +37,9 @@ tasks.register('verifyReleaseArtifacts') {
                 'src/test/', 'src/integrationTest/', 'agent-notes/', '.github/',
                 '.classpath', '.project', 'GradleStart', 'org/junit/', 'org/mockito/',
                 'net/bytebuddy/', 'build/', 'run/', 'cyano/poweradvantage/',
-                'com/mcmoddev/poweradvantage/', 'zone/moddev/mc/poweradvantage/'
+                'com/mcmoddev/poweradvantage/', 'zone/moddev/mc/poweradvantage/',
+                'generated/simple_model_resources.json', 'generated/phase5_model_resources.json',
+                'GeneratedModelResourcePack'
         ]
         jars.each { File candidate ->
             new ZipFile(candidate).withCloseable { ZipFile zip ->
@@ -64,7 +66,13 @@ tasks.register('verifyReleaseArtifacts') {
 
         File mainJar = new File(libs, expectedReleaseFiles.get()[0])
         new ZipFile(mainJar).withCloseable { ZipFile zip ->
-            ['mcmod.info', 'zone/moddev/mc/ironagefurniture/Ironagefurniture.class'].each { required ->
+            ['mcmod.info', 'zone/moddev/mc/ironagefurniture/Ironagefurniture.class',
+             'assets/ironagefurniture/models/item/tallow.json',
+             'assets/ironagefurniture/models/item/shield_chair_filled/chair_wood_ironage_shield_oak.json',
+             'assets/ironagefurniture/models/block/template_bedside_cabinet_wood_ironage_closed.json',
+             'assets/ironagefurniture/models/block/template_bedside_cabinet_wood_ironage_lower_open.json',
+             'assets/ironagefurniture/models/block/template_bedside_cabinet_wood_ironage_upper_open.json',
+             'assets/ironagefurniture/models/block/template_bedside_cabinet_wood_ironage_both_open.json'].each { required ->
                 if (zip.getEntry(required) == null) {
                     throw new GradleException("Release jar is missing ${required}")
                 }

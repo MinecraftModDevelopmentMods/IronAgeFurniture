@@ -1,0 +1,10 @@
+{
+  "credit": "By FoxNekitsune",
+  "parent": "ironagefurniture:block/template_table_low_straight_rock_salt",
+  "textures": {
+    "contents": "ironagefurniture:blocks/rocksalt_lamp",
+    "log": "biomesoplenty:blocks/pine_log",
+    "particle": "biomesoplenty:blocks/pine_log",
+    "planks": "biomesoplenty:blocks/pine_planks"
+  }
+}

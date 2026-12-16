@@ -1,57 +1,61 @@
 package zone.moddev.mc.ironagefurniture.api.Blocks;
 
-import java.util.Random;
+import static zone.moddev.mc.ironagefurniture.api.lighting.IafLighting.block;
 
-import zone.moddev.mc.ironagefurniture.BlockObjectHolder;
+import zone.moddev.mc.ironagefurniture.api.lighting.IafLightAppearance;
+import zone.moddev.mc.ironagefurniture.api.lighting.IafLighting;
+import zone.moddev.mc.ironagefurniture.api.lighting.LightVariant;
+import zone.moddev.mc.ironagefurniture.Ironagefurniture;
+import zone.moddev.mc.skysfurniturecore.api.lighting.LightAppearance;
+import zone.moddev.mc.skysfurniturecore.api.lighting.LightDefinition;
+import zone.moddev.mc.skysfurniturecore.api.lighting.LightDefinition.Link;
+import zone.moddev.mc.skysfurniturecore.api.lighting.SconceRedTorchWallUnlitBlock;
 
-import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.EnumFacing;
-import net.minecraft.util.EnumHand;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.block.SoundType;
+import net.minecraft.init.Items;
+import net.minecraft.init.Blocks;
+import net.minecraft.util.ResourceLocation;
 
-public class LightSourceSconceRedTorchWallUnlit extends LightSourceSconceRedTorchWall {
-    public LightSourceSconceRedTorchWallUnlit(Material materialIn, String name, float resistance, float hardness) {
-        super(materialIn, name, resistance, hardness);
-        this.setLightLevel(0.0F);
-    }
+/** Off state of the wall-mounted redstone-torch inverter; circuit ticks control relighting and burnout recovery. */
+public class LightSourceSconceRedTorchWallUnlit extends SconceRedTorchWallUnlitBlock {
 
-    @Override
-    public void randomDisplayTick(IBlockState state, World world, BlockPos pos, Random rand) {
-    }
+	private final LightDefinition lightDefinition;
 
-    @Override
-    public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state,
-                                    EntityPlayer playerIn, EnumHand hand, ItemStack heldItem,
-                                    EnumFacing side, float hitX, float hitY, float hitZ) {
-        return super.onBlockActivated(worldIn, pos, state, playerIn, hand, heldItem, side, hitX, hitY, hitZ);
-    }
+	public LightSourceSconceRedTorchWallUnlit(Material materialIn, String name, float resistance, float hardness) {
+		super(materialIn, name, resistance, Math.max(4.0F, hardness));
+		this.setSoundType(SoundType.METAL);
+		this.setHarvestLevel("pickaxe", 1);
+		this.lightDefinition = this.createLightDefinition();
+		this.setLightLevel(this.lightDefinition.getBrightness() / 15F);
+		this.setCreativeTab(Ironagefurniture.ironagefurnitureTab);
+	}
 
-    protected Block GetLitVariant() {
-        return BlockObjectHolder.light_metal_ironage_sconce_wall_redtorch_iron;
-    }
+	private LightDefinition createLightDefinition() {
+		return LightDefinition.builder().geometry(LightSourceSconceTorchWall.GEOMETRY)
+			.effectKey(new ResourceLocation("ironagefurniture", "sconce_wall_redtorch_unlit"))
+			.brightness(0)
+			.link(Link.ITEM, () -> block(LightVariant.SCONCE_FLOOR_EMPTY))
+			.link(Link.HOLDER_ITEM, () -> block(LightVariant.SCONCE_FLOOR_EMPTY))
+			.link(Link.EMPTY, () -> block(LightVariant.SCONCE_WALL_EMPTY))
+			.link(Link.CONTENT, () -> Blocks.REDSTONE_TORCH)
+			.link(Link.WALL, () -> block(LightVariant.SCONCE_WALL_REDTORCH_UNLIT))
+			.link(Link.LIT, () -> block(LightVariant.SCONCE_WALL_REDTORCH))
+			.link(Link.UNLIT, () -> block(LightVariant.SCONCE_WALL_REDTORCH_UNLIT))
+			.link(Link.EXTRA, () -> block(LightVariant.SCONCE_WALL_TORCH_TWIN_UNLIT))
+			.holderItems(IafLighting::isHolder)
+			.sourceItems(IafLighting::isLightSource)
+			.useItem(stack -> stack.getItem() == Items.WATER_BUCKET, Link.UNLIT)
+			.build();
+	}
 
-    @Override
-    protected boolean IsLit() {
-        return false;
-    }
+	@Override
+	protected LightDefinition getLightDefinition() {
+		return this.lightDefinition;
+	}
 
-    @Override
-    protected Block GetWallVariant() {
-        return BlockObjectHolder.light_metal_ironage_sconce_wall_redtorch_iron_unlit;
-    }
-
-    @Override
-    protected Block GetRedTorchVariant() {
-        return BlockObjectHolder.light_metal_ironage_sconce_wall_redtorch_iron_unlit;
-    }
-
-    @Override
-    protected Block GetUnlitTorchVariant() {
-        return BlockObjectHolder.light_metal_ironage_sconce_wall_redtorch_iron_unlit;
-    }
+	@Override
+	protected LightAppearance getLightAppearance() {
+		return IafLightAppearance.INSTANCE;
+	}
 }

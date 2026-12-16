@@ -1,0 +1,12 @@
+{
+  "credit": "By FoxNekitsune",
+  "parent": "ironagefurniture:block/template_shelf_wall_straight_support_candle",
+  "textures": {
+    "log": "biomesoplenty:blocks/ethereal_log",
+    "metal": "minecraft:blocks/iron_block",
+    "particle": "biomesoplenty:blocks/ethereal_log",
+    "planks": "biomesoplenty:blocks/ethereal_planks",
+    "wax": "ironagefurniture:blocks/candle_wax",
+    "wick": "minecraft:blocks/coal_block"
+  }
+}

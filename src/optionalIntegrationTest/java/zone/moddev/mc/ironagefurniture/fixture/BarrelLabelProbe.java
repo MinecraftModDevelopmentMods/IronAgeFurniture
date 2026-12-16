@@ -1,12 +1,12 @@
 package zone.moddev.mc.ironagefurniture.fixture;
 
-import org.apache.logging.log4j.LogManager;
+import zone.moddev.mc.skysfurniturecore.api.block.HorizontalVesselBlock;
+import zone.moddev.mc.skysfurniturecore.api.block.StorageBarrelBlock;
+import zone.moddev.mc.skysfurniturecore.api.container.ContainerFurnitureLabel;
+import zone.moddev.mc.skysfurniturecore.api.storage.StorageBarrelTile;
+import zone.moddev.mc.skysfurniturecore.api.storage.StorageGuiHandler;
 
-import zone.moddev.mc.ironagefurniture.api.Blocks.SideBarrel;
-import zone.moddev.mc.ironagefurniture.api.Blocks.StorageBarrel;
-import zone.moddev.mc.ironagefurniture.api.StorageGuiHandler;
-import zone.moddev.mc.ironagefurniture.api.container.ContainerFurnitureLabel;
-import zone.moddev.mc.ironagefurniture.api.tile.TileEntityBarrel;
+import org.apache.logging.log4j.LogManager;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
@@ -27,6 +27,7 @@ import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
 final class BarrelLabelProbe {
+
 	private BarrelLabelProbe() { }
 
 	static void verify(WorldServer world, FakePlayer player, BlockPos origin) {
@@ -36,7 +37,7 @@ final class BarrelLabelProbe {
 			int index = face.getHorizontalIndex();
 			verifyLabel(world, player, origin.east(5 * index), upright.getDefaultState(), face, true);
 			EnumFacing axis = index % 2 == 0 ? face : face.rotateY();
-			verifyLabel(world, player, origin.south(5).east(5 * index), side.getDefaultState().withProperty(SideBarrel.FACING, axis),
+			verifyLabel(world, player, origin.south(5).east(5 * index), side.getDefaultState().withProperty(HorizontalVesselBlock.FACING, axis),
 				face, false);
 		}
 		player.inventory.clear();
@@ -47,7 +48,7 @@ final class BarrelLabelProbe {
 			EnumFacing face, boolean solid) {
 		Block block = state.getBlock();
 		world.setBlockState(pos, state);
-		TileEntityBarrel barrel = (TileEntityBarrel)world.getTileEntity(pos);
+		StorageBarrelTile barrel = (StorageBarrelTile)world.getTileEntity(pos);
 		if (solid) {
 			require(barrel.getBulkStorage().deposit(new ItemStack(Items.POTATO, 42), false) == 42, "Could not fill bulk fixture");
 		} else {
@@ -57,7 +58,7 @@ final class BarrelLabelProbe {
 
 		ItemStack signs = new ItemStack(Items.SIGN, 2).setStackDisplayName("Market sign");
 		player.setHeldItem(EnumHand.OFF_HAND, signs);
-		Vec3d centre = new Vec3d(pos).add(((StorageBarrel)block).getLabelAnchor(state, face)).addVector(0, 0.04D, 0);
+		Vec3d centre = new Vec3d(pos).add(((StorageBarrelBlock)block).getLabelAnchor(state, face)).addVector(0, 0.04D, 0);
 		Vec3d eye = centre.addVector(1.5D * face.getFrontOffsetX(), 0, 1.5D * face.getFrontOffsetZ());
 		float yaw = (float)Math.toDegrees(Math.atan2(face.getFrontOffsetX(), -face.getFrontOffsetZ()));
 		player.setPositionAndRotation(eye.xCoord, eye.yCoord - player.getEyeHeight(), eye.zCoord, yaw, 0);
@@ -87,7 +88,7 @@ final class BarrelLabelProbe {
 
 		player.setHeldItem(EnumHand.MAIN_HAND, new ItemStack(Items.DIAMOND_AXE));
 		player.interactionManager.tryHarvestBlock(pos);
-		TileEntityBarrel after = (TileEntityBarrel)world.getTileEntity(pos);
+		StorageBarrelTile after = (StorageBarrelTile)world.getTileEntity(pos);
 		require(after == restored && after.getBarrelLabel().getSign() == null && world.getBlockState(pos).equals(state),
 			"Breaking the label removed the barrel or left the sign behind");
 		require(solid ? after.getBulkStorage().getCount() == 42 : after.getFluidAmount() == 1000 && after.isSealed(),
@@ -104,7 +105,7 @@ final class BarrelLabelProbe {
 	private static ContainerFurnitureLabel menu(WorldServer world, FakePlayer player, BlockPos pos, EnumFacing face) {
 		Object menu = new StorageGuiHandler().getServerGuiElement(StorageGuiHandler.barrelLabelId(face, EnumHand.OFF_HAND),
 			player, world, pos.getX(), pos.getY(), pos.getZ());
-		require(menu instanceof ContainerFurnitureLabel, "Barrel did not supply the shared label editor");
+		require(menu instanceof ContainerFurnitureLabel, "FurnitureBarrelBlock did not supply the shared label editor");
 		return (ContainerFurnitureLabel)menu;
 	}
 

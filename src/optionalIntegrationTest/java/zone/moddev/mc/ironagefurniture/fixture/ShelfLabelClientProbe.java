@@ -2,13 +2,13 @@ package zone.moddev.mc.ironagefurniture.fixture;
 
 import java.util.concurrent.Future;
 
-import org.apache.logging.log4j.LogManager;
+import zone.moddev.mc.skysfurniturecore.api.block.ConnectedRackBlock;
+import zone.moddev.mc.skysfurniturecore.api.storage.ShelvingUnitTile;
+import zone.moddev.mc.skysfurniturecore.api.storage.ShelvingUnitTile.ShelfLevel;
+import zone.moddev.mc.skysfurniturecore.client.gui.GuiFurnitureLabel;
+import zone.moddev.mc.skysfurniturecore.client.gui.ShelfLabelInputProbe;
 
-import zone.moddev.mc.ironagefurniture.api.Blocks.RackBlock;
-import zone.moddev.mc.ironagefurniture.api.tile.TileEntityShelvingUnit;
-import zone.moddev.mc.ironagefurniture.api.tile.TileEntityShelvingUnit.ShelfLevel;
-import zone.moddev.mc.ironagefurniture.client.gui.GuiFurnitureLabel;
-import zone.moddev.mc.ironagefurniture.client.gui.ShelfLabelInputProbe;
+import org.apache.logging.log4j.LogManager;
 
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
@@ -31,6 +31,7 @@ import net.minecraftforge.fml.relauncher.Side;
 
 @Mod.EventBusSubscriber(Side.CLIENT)
 public final class ShelfLabelClientProbe {
+
 	private static final String LABEL = "Boat fittings";
 	private static BlockPos pos;
 	private static ItemStack sign;
@@ -50,9 +51,9 @@ public final class ShelfLabelClientProbe {
 			WorldServer world = player.getServerWorld();
 			Block shelf = Block.getBlockFromName("ironagefurniture:shelving_unit_wood_ironage_oak");
 			world.setBlockState(pos.down(), Blocks.STONE.getDefaultState());
-			world.setBlockState(pos, shelf.getDefaultState().withProperty(RackBlock.STANDING, true)
-				.withProperty(RackBlock.DATA, true));
-			ShelfLevel level = ((TileEntityShelvingUnit)world.getTileEntity(pos)).getLevel(true);
+			world.setBlockState(pos, shelf.getDefaultState().withProperty(ConnectedRackBlock.STANDING, true)
+				.withProperty(ConnectedRackBlock.DATA, true));
+			ShelfLevel level = ((ShelvingUnitTile)world.getTileEntity(pos)).getLevel(1);
 			level.addMedia(new ItemStack(Items.BOAT));
 			level.markSurfaceSettingChanged();
 
@@ -80,7 +81,7 @@ public final class ShelfLabelClientProbe {
 			ItemStack held = client.player.getHeldItemMainhand();
 			GuiFurnitureLabel editor = client.currentScreen instanceof GuiFurnitureLabel ? (GuiFurnitureLabel)client.currentScreen : null;
 			TileEntity tile = client.world.getTileEntity(pos);
-			ShelfLevel level = tile instanceof TileEntityShelvingUnit ? ((TileEntityShelvingUnit)tile).getLevel(true) : null;
+			ShelfLevel level = tile instanceof ShelvingUnitTile ? ((ShelvingUnitTile)tile).getLevel(1) : null;
 
 			switch (step) {
 			case 0:

@@ -1,0 +1,13 @@
+{
+  "credit": "By FoxNekitsune",
+  "parent": "ironagefurniture:block/template_barrel_wood_ironage",
+  "textures": {
+    "0": "biomesoplenty:blocks/eucalyptus_log",
+    "1": "biomesoplenty:blocks/eucalyptus_planks",
+    "inside": "minecraft:blocks/coal_block",
+    "iron": "minecraft:blocks/iron_block",
+    "particle": "biomesoplenty:blocks/eucalyptus_log",
+    "log": "biomesoplenty:blocks/eucalyptus_log",
+    "planks": "biomesoplenty:blocks/eucalyptus_planks"
+  }
+}

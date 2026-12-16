@@ -2,27 +2,26 @@ package zone.moddev.mc.ironagefurniture.init;
 
 import java.util.Map;
 
+import zone.moddev.mc.skysfurniturecore.api.block.JoinedStorageBlock;
+import zone.moddev.mc.ironagefurniture.client.model.UpholsteryModels;
 import zone.moddev.mc.ironagefurniture.Ironagefurniture;
-import zone.moddev.mc.ironagefurniture.api.Blocks.DrawerUnit;
-import zone.moddev.mc.ironagefurniture.api.Enumerations.PaddedBenchColour;
-import zone.moddev.mc.ironagefurniture.api.Items.ItemBlockPaddedBench;
-import zone.moddev.mc.ironagefurniture.api.Items.ItemBlockStorageBench;
-import zone.moddev.mc.ironagefurniture.client.model.PaddedBenchModelLoader;
-import zone.moddev.mc.ironagefurniture.client.model.UpholsteryModelLoader;
-import zone.moddev.mc.ironagefurniture.api.Enumerations.UpholsteryColour;
-import zone.moddev.mc.ironagefurniture.api.Items.ItemBlockUpholsteredFurniture;
+import zone.moddev.mc.skysfurniturecore.api.item.ItemBlockPaddedBench;
+import zone.moddev.mc.skysfurniturecore.api.item.ItemBlockStorageBench;
+import zone.moddev.mc.skysfurniturecore.api.item.ItemBlockUpholsteredFurniture;
+import zone.moddev.mc.skysfurniturecore.api.upholstery.PaddedBenchColour;
+import zone.moddev.mc.skysfurniturecore.api.upholstery.UpholsteryColour;
+import zone.moddev.mc.skysfurniturecore.client.FurnitureClient;
 
 import net.minecraft.block.Block;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
-import net.minecraft.client.renderer.block.statemap.StateMap;
 import net.minecraft.item.Item;
 import net.minecraftforge.client.model.ModelLoader;
-import net.minecraftforge.client.model.ModelLoaderRegistry;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 @SideOnly(Side.CLIENT)
 public final class ClientModelInitialiser {
+
 	private static boolean registered;
 
 	private ClientModelInitialiser() {
@@ -34,18 +33,13 @@ public final class ClientModelInitialiser {
 			return;
 		}
 		registered = true;
-		ModelLoaderRegistry.registerLoader(PaddedBenchModelLoader.INSTANCE);
-		ModelLoaderRegistry.registerLoader(UpholsteryModelLoader.INSTANCE);
+		UpholsteryModels.register();
 	}
 
 	public static void registerDrawerModels() {
-		// Multipart selects quads from the actual state, so it needs only one baked model per block.
-		StateMap mapper = new StateMap.Builder().ignore(DrawerUnit.FACING, DrawerUnit.PAIR, DrawerUnit.ABOVE,
-			DrawerUnit.BELOW, DrawerUnit.LOWER_OPEN, DrawerUnit.UPPER_OPEN).build();
-
 		for (Block block : Ironagefurniture.BlockRegistry.values()) {
-			if (block instanceof DrawerUnit) {
-				ModelLoader.setCustomStateMapper(block, mapper);
+			if (block instanceof JoinedStorageBlock) {
+				FurnitureClient.registerMultipartModel(block);
 			}
 		}
 	}

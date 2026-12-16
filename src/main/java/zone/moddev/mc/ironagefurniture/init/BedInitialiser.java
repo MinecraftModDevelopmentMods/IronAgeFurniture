@@ -1,13 +1,14 @@
 package zone.moddev.mc.ironagefurniture.init;
 
+import zone.moddev.mc.ironagefurniture.api.BedFactory;
 import zone.moddev.mc.ironagefurniture.BlockObjectHolder;
 import zone.moddev.mc.ironagefurniture.IronAgeFurnitureConfiguration;
-import zone.moddev.mc.ironagefurniture.api.BedFactory;
 
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
 
 final class BedInitialiser {
+
 	private BedInitialiser() {
 	}
 

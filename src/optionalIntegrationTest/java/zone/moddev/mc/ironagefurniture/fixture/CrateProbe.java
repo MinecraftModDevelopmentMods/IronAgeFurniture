@@ -1,13 +1,13 @@
 package zone.moddev.mc.ironagefurniture.fixture;
 
-import org.apache.logging.log4j.LogManager;
+import zone.moddev.mc.skysfurniturecore.api.block.CrateBlock;
+import zone.moddev.mc.skysfurniturecore.api.container.ContainerCrate;
+import zone.moddev.mc.skysfurniturecore.api.container.ContainerFurnitureLabel;
+import zone.moddev.mc.skysfurniturecore.api.item.ItemBlockCrate;
+import zone.moddev.mc.skysfurniturecore.api.storage.CrateTile;
+import zone.moddev.mc.skysfurniturecore.api.storage.StorageGuiHandler;
 
-import zone.moddev.mc.ironagefurniture.api.Blocks.StorageCrate;
-import zone.moddev.mc.ironagefurniture.api.Items.ItemBlockCrate;
-import zone.moddev.mc.ironagefurniture.api.StorageGuiHandler;
-import zone.moddev.mc.ironagefurniture.api.container.ContainerCrate;
-import zone.moddev.mc.ironagefurniture.api.container.ContainerFurnitureLabel;
-import zone.moddev.mc.ironagefurniture.api.tile.TileEntityCrate;
+import org.apache.logging.log4j.LogManager;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockHopper;
@@ -33,17 +33,18 @@ import net.minecraftforge.items.CapabilityItemHandler;
 import net.minecraftforge.items.IItemHandler;
 
 final class CrateProbe {
+
 	private CrateProbe() { }
 
 	static void verify(WorldServer world, FakePlayer player, BlockPos origin) {
 		Block block = Block.getBlockFromName("ironagefurniture:crate_wood_ironage_oak");
 		for (EnumFacing face : EnumFacing.Plane.HORIZONTAL) {
 			BlockPos pos = origin.east(5 * face.getHorizontalIndex());
-			IBlockState state = block.getDefaultState().withProperty(StorageCrate.FACING, face);
+			IBlockState state = block.getDefaultState().withProperty(CrateBlock.FACING, face);
 			world.setBlockState(pos.down(), Blocks.STONE.getDefaultState(), 3);
 			world.setBlockState(pos, state, 3);
 			TileEntity tile = world.getTileEntity(pos);
-			TileEntityCrate crate = (TileEntityCrate)tile;
+			CrateTile crate = (CrateTile)tile;
 			testCrate(world, player, pos, state, crate, tile, face);
 		}
 		player.inventory.clear();
@@ -51,7 +52,7 @@ final class CrateProbe {
 	}
 
 	private static void testCrate(WorldServer world, FakePlayer player, BlockPos pos, IBlockState state,
-			TileEntityCrate crate, TileEntity tile, EnumFacing face) {
+			CrateTile crate, TileEntity tile, EnumFacing face) {
 		ItemStack sample = new ItemStack(Items.BOOK, 3).setStackDisplayName("Seafreight inventory");
 		ItemStack sign = new ItemStack(Items.SIGN).setStackDisplayName("Market sign");
 		IItemHandler openPort = tile.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, EnumFacing.UP);
@@ -59,7 +60,7 @@ final class CrateProbe {
 		verifyHopper(world, pos, openPort);
 		crate.getInventory().setInventorySlotContents(15, sample.copy());
 
-		Vec3d centre = new Vec3d(pos).add(StorageCrate.labelAnchor(face)).addVector(0, 0.04D, 0);
+		Vec3d centre = new Vec3d(pos).add(((CrateBlock)world.getBlockState(pos).getBlock()).labelAnchor(face)).addVector(0, 0.04D, 0);
 		Vec3d eye = centre.addVector(face.getFrontOffsetX() * 1.5D, 0, face.getFrontOffsetZ() * 1.5D);
 		float yaw = (float)Math.toDegrees(Math.atan2(face.getFrontOffsetX(), -face.getFrontOffsetZ()));
 		player.setPositionAndRotation(eye.xCoord, eye.yCoord - player.getEyeHeight(), eye.zCoord, yaw, 0);
@@ -105,14 +106,14 @@ final class CrateProbe {
 		require(packed.onItemUse(player, world, pos.down(), EnumHand.MAIN_HAND, EnumFacing.UP, 0.5F, 1, 0.5F)
 			== EnumActionResult.SUCCESS, "Could not place packed crate");
 		TileEntity restored = world.getTileEntity(pos);
-		TileEntityCrate unpacked = (TileEntityCrate)restored;
+		CrateTile unpacked = (CrateTile)restored;
 		require(unpacked.isSealed() && ItemStack.areItemStacksEqual(sample, unpacked.getInventory().getStackInSlot(15))
 			&& ItemStack.areItemStacksEqual(sign, unpacked.getCrateLabel().getSign())
 			&& "Market stock".equals(unpacked.getCrateLabel().getText()), "Placement lost crate contents or label");
 
 		IBlockState placed = world.getBlockState(pos);
 		player.setHeldItem(EnumHand.MAIN_HAND, null);
-		latch(world, player, pos, placed, placed.getValue(StorageCrate.FACING));
+		latch(world, player, pos, placed, placed.getValue(CrateBlock.FACING));
 		require(!unpacked.isSealed(), "Latch did not reopen the crate");
 		IItemHandler unpackedPort = restored.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, null);
 		packed.stackSize = 1;

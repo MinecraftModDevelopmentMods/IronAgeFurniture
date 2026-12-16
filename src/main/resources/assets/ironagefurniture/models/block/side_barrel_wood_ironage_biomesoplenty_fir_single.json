@@ -1,0 +1,13 @@
+{
+  "credit": "By FoxNekitsune",
+  "parent": "ironagefurniture:block/template_side_barrel_wood_ironage",
+  "textures": {
+    "0": "biomesoplenty:blocks/fir_log",
+    "1": "biomesoplenty:blocks/fir_planks",
+    "inside": "minecraft:blocks/coal_block",
+    "iron": "minecraft:blocks/iron_block",
+    "particle": "biomesoplenty:blocks/fir_log",
+    "log": "biomesoplenty:blocks/fir_log",
+    "planks": "biomesoplenty:blocks/fir_planks"
+  }
+}

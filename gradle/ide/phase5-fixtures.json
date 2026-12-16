@@ -27,7 +27,7 @@
     "furniture-only": [],
     "furniture-brewing": ["ironagebrewing"],
     "furniture-harvestcraft": ["iafphcaddon", "harvestcraft"],
-    "furniture-brewing-harvestcraft": ["ironagebrewing", "iafphcaddon", "harvestcraft"],
+    "furniture-brewing-harvestcraft": ["ironagebrewing", "iafphcaddon", "harvestcraft", "basepower", "basesteam", "basemetals", "orespawn"],
     "furniture-modern-metals": ["basemetalsCurrent", "modernmetals", "orespawnModernMetals"],
     "furniture-base-gems": ["basemetalsCurrent", "basegems", "orespawnModernMetals"],
     "furniture-base-minerals": ["basemetalsCurrent", "baseminerals", "orespawnModernMetals"],
@@ -36,6 +36,6 @@
     "brewing-legacy-advantage": ["ironagebrewing", "poweradvantage", "steamadvantage", "electricadvantage", "basemetals", "orespawn"],
     "optional-woods": ["BiomesOPlenty", "natura", "mantle", "forestry", "immersiveengineering"]
   },
-  "clientExtras": {"full-modern-advantage":["jei"], "brewing-modern-advantage":["jei"]},
+  "clientExtras": {"furniture-brewing-harvestcraft":["jei"], "full-modern-advantage":["jei"], "brewing-modern-advantage":["jei"]},
   "clientHeap": {"default":"2G", "optional-woods":"8G"}
 }

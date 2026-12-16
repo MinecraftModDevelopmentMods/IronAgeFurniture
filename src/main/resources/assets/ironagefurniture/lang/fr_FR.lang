@@ -4975,3 +4975,5 @@ tile.ironagefurniture.side_barrel_wood_ironage_spruce.name=Tonneau couché (Sapi
 tile.ironagefurniture.bottle_rack_wood_ironage_spruce.name=Casier à bouteilles (Sapin)
 tile.ironagefurniture.produce_tray.spruce.name=Plateau de fruits et légumes (Sapin)
 tile.ironagefurniture.produce_rack.spruce.name=Présentoir de marché (Sapin)
+
+tile.ironagefurniture.cabinet_storage_example_wardrobe.name=Storage API Example Wardrobe

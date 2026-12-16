@@ -1,0 +1,8 @@
+{
+  "parent": "ironagefurniture:block/template_drawer_unit_right_joined_top",
+  "textures": {
+    "log": "immersiveengineering:blocks/treatedWood_packaged",
+    "planks": "immersiveengineering:blocks/treatedWood_vertical",
+    "particle": "immersiveengineering:blocks/treatedWood_packaged"
+  }
+}

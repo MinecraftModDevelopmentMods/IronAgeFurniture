@@ -5,9 +5,10 @@ import java.util.Collections;
 import java.util.List;
 
 import com.google.common.base.Predicate;
-import zone.moddev.mc.ironagefurniture.IronAgeFurnitureConfiguration;
-import zone.moddev.mc.ironagefurniture.api.Blocks.LightHolderSconceFloor;
+
 import zone.moddev.mc.ironagefurniture.api.tile.TileEntityMetalVariant;
+import zone.moddev.mc.ironagefurniture.IronAgeFurnitureConfiguration;
+import zone.moddev.mc.skysfurniturecore.api.lighting.LightMountBlock;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.properties.PropertyEnum;
@@ -18,14 +19,15 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.IStringSerializable;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.Explosion;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
-import net.minecraft.world.Explosion;
 import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.ModContainer;
 import net.minecraftforge.oredict.OreDictionary;
 
 public final class MetalVariantHelper {
+
 	public static final PropertyEnum<MetalVariant> METAL = PropertyEnum.create("metal",
 		MetalVariant.class, new Predicate<MetalVariant>() {
 			@Override
@@ -166,7 +168,7 @@ public final class MetalVariantHelper {
 	}
 
 	public static boolean isMetalVariantBlock(Block block) {
-		return block instanceof LightHolderSconceFloor;
+		return block instanceof LightMountBlock;
 	}
 
 	public enum MetalVariant implements IStringSerializable {

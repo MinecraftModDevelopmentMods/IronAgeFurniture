@@ -1,0 +1,10 @@
+{
+  "credit": "By FoxNekitsune",
+  "parent": "ironagefurniture:block/template_table_low_corner_lava",
+  "textures": {
+    "contents": "minecraft:blocks/lava_still",
+    "log": "forestry:blocks/wood/bark.kapok",
+    "particle": "forestry:blocks/wood/bark.kapok",
+    "planks": "forestry:blocks/wood/planks.kapok"
+  }
+}

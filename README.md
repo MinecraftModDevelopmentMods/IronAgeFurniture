@@ -4,19 +4,16 @@
 
 # IronAgeFurniture
 
-IronAgeFurniture adds functional chairs, stools, benches, beds, lamps, and
-sconces to Minecraft. The published `0.4.0.110021` release adds Phase 4
-furniture and lighting for Minecraft 1.10.2 with Forge 12.18.3.2511.
-The unreleased `0.5.0.110021` candidate adds dining tables, low tables, wall
-shelves and cabinets, surface extension APIs, and fixes to Phase 4 crafting
-and sconce drops. These four furniture families cover the same 65 woods as
-the chairs: six vanilla woods plus the enabled Biomes O' Plenty, Natura,
-Forestry and Immersive Engineering variants.
+IronAgeFurniture adds functional seating, beds, lighting and storage to
+Minecraft 1.10.2 with Forge 12.18.3.2511. The current development version is
+`0.5.0.110021`. It includes tables, shelves, cabinets and other storage, with
+shared item displays and support for the same enabled vanilla and optional
+wood variants as the chairs.
 
-The Phase 5 candidate requires the separate
+This version requires the separate
 [Skys Furniture Core](docs/FURNITURE_CORE.md) mod on the client and server.
 
-The remaining storage set includes half-depth cabinets, upright fluid barrels,
+Storage furniture includes half-depth cabinets, upright fluid barrels,
 side barrels and bottle racks in those same woods. Half cabinets hold 18
 stacks and pair into 36 slots. Barrels hold 16,000 mB and preserve their
 contents and seal when mined or converted between orientations. Bottle racks
@@ -212,11 +209,10 @@ Right-click either vase with a flower or other supported
 potted plant to add it; an empty-hand click removes the plant first.
 Breaking a planted vase returns the vase and plant separately in Survival.
 
-Phase 3 contains the established seating collection plus empty, torch,
-redstone-torch, glow, lava, and redstone lighting, including throwable lava
-lamps and obsidian chunks.
+Lighting includes empty sconces and torch, redstone-torch, glow, lava and
+redstone-lamp variants, along with throwable lava lamps and obsidian chunks.
 
-Phase 4 adds multiblock wooden and canopy beds, wingback and throne chairs,
+Furniture includes multiblock wooden and canopy beds, wingback and throne chairs,
 removable shield chairs, twin-torch sconces, candles, Mineralogy rock-salt
 sconces, and gold/Base Metals sconce materials. Wall lava-lamp sconces can
 release their lamp on redstone, landing intact in Creative but shattering and
@@ -283,7 +279,7 @@ loaded:
 - Mineralogy (rock-salt lamps)
 - MrCrayfish's Furniture Mod (chair conversion recipes and saved-furniture migration)
 
-Phase 5 migrates the six wooden variants of CFM chairs, cabinets, bedside
+IAF converts the six wooden variants of CFM chairs, cabinets, bedside
 cabinets, dining tables and coffee tables when CFM is absent. Placed
 and packed CFM crates convert to dark oak shipping crates with their slots
 and seal preserved. To convert this furniture
@@ -305,20 +301,21 @@ mining hardness and blast resistance also vary with the chosen metal.
 ## Compatibility
 
 The persistent mod ID, registry names, resource paths, configuration names,
-entities, and saved-world identity remain under `ironagefurniture`. Existing
-Phase 2 and Phase 3 worlds therefore retain their surviving furniture
+entities, and saved-world identity remain under `ironagefurniture`.
+Older worlds therefore retain their existing furniture
 identities. Untagged older furniture uses red upholstery or a plain shield;
 older sconces with no metal data remain iron. When CFM is absent, its six
 wooden chair block and saved item identities are recovered as classic chairs;
 IAF records the old numeric IDs in the world so unopened chunks still migrate
 after a restart. Forced conversion while CFM remains installed is a separate,
-default-off option. Back up older worlds before first opening them in Phase 4.
+default-off option. Back up a world before updating or changing its mod set.
 
 The supported Java namespace is `zone.moddev.mc.ironagefurniture`. Add-ons
 compiled against the former `com.mcmoddev.ironagefurniture` packages must
 update their imports. The Maven coordinate is
 `zone.moddev.mc:iron-age-furniture:0.5.0.110021`.
 
+See the [documentation index](docs/README.md) for developer and compatibility guides.
 See [CHANGELOG.md](CHANGELOG.md) for release notes and
 [docs/VERSIONS.md](docs/VERSIONS.md) for the versioning scheme. Report bugs
 through the [MMD issue tracker](https://github.com/MinecraftModDevelopmentMods/IronAgeFurniture/issues).
@@ -337,8 +334,8 @@ gradlew.bat prepareEclipse verifyEclipseProductionClasspath
 
 The build tasks and their scripts are described in [gradle/README.md](gradle/README.md).
 
-For the Phase 5 addon development stack, run `gradlew.bat preparePhase5Eclipse`
-and refresh the Eclipse project. See the [profile setup and smoke tests](gradle/README.md#phase-5-eclipse-profiles).
+For the addon development stack, run `gradlew.bat preparePhase5Eclipse`
+and refresh the Eclipse project. See the [profile setup and smoke tests](gradle/README.md#eclipse-integration-profiles).
 
 The release process only publishes commits that have passed the hosted build,
 test, artifact, and security checks. Running the Gradle commands above creates

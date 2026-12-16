@@ -2,11 +2,11 @@ package zone.moddev.mc.ironagefurniture.fixture;
 
 import java.util.concurrent.Future;
 
-import org.apache.logging.log4j.LogManager;
+import zone.moddev.mc.skysfurniturecore.api.block.ConnectedRackBlock;
+import zone.moddev.mc.skysfurniturecore.api.storage.ShelvingUnitTile;
+import zone.moddev.mc.skysfurniturecore.client.render.TravelInstrumentProbe;
 
-import zone.moddev.mc.ironagefurniture.api.Blocks.RackBlock;
-import zone.moddev.mc.ironagefurniture.api.tile.TileEntityShelvingUnit;
-import zone.moddev.mc.ironagefurniture.client.render.TravelInstrumentProbe;
+import org.apache.logging.log4j.LogManager;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
@@ -31,6 +31,7 @@ import net.minecraftforge.fml.relauncher.Side;
 /** Follows a real client's first view, map update and pickup without using a held map for sync. */
 @Mod.EventBusSubscriber(Side.CLIENT)
 public final class TravelGearClientProbe {
+
 	private static final int CHANGED_PIXEL = 35;
 	private static final byte UPDATED_COLOUR = 18;
 	private static BlockPos shelfPos;
@@ -142,12 +143,12 @@ public final class TravelGearClientProbe {
 		data.markDirty();
 
 		Block block = Block.getBlockFromName("ironagefurniture:shelving_unit_wood_ironage_oak");
-		IBlockState state = block.getDefaultState().withProperty(RackBlock.STANDING, true).withProperty(RackBlock.DATA, true);
+		IBlockState state = block.getDefaultState().withProperty(ConnectedRackBlock.STANDING, true).withProperty(ConnectedRackBlock.DATA, true);
 		world.setBlockState(shelfPos.down(), Blocks.STONE.getDefaultState());
 		world.setBlockState(shelfPos, state);
-		TileEntityShelvingUnit shelf = (TileEntityShelvingUnit)world.getTileEntity(shelfPos);
-		require(shelf.getLevel(false).addMedia(map), "Could not display a filled map in the fixture");
-		shelf.getLevel(false).markSurfaceSettingChanged();
+		ShelvingUnitTile shelf = (ShelvingUnitTile)world.getTileEntity(shelfPos);
+		require(shelf.getLevel(0).addMedia(map), "Could not display a filled map in the fixture");
+		shelf.getLevel(0).markSurfaceSettingChanged();
 
 		player.inventory.clear();
 		player.sendContainerToPlayer(player.inventoryContainer);
@@ -169,7 +170,7 @@ public final class TravelGearClientProbe {
 
 	private static ItemStack displayed(Minecraft client) {
 		TileEntity tile = client.world.getTileEntity(shelfPos);
-		return tile instanceof TileEntityShelvingUnit ? ((TileEntityShelvingUnit)tile).getLevel(false).getMediaItem(0) : null;
+		return tile instanceof ShelvingUnitTile ? ((ShelvingUnitTile)tile).getLevel(0).getMediaItem(0) : null;
 	}
 
 	private static EntityPlayerMP player(Minecraft client) {

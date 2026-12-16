@@ -2,10 +2,10 @@ package zone.moddev.mc.ironagefurniture.fixture;
 
 import java.util.concurrent.Future;
 
-import org.apache.logging.log4j.LogManager;
+import zone.moddev.mc.skysfurniturecore.api.block.ConnectedRackBlock;
+import zone.moddev.mc.skysfurniturecore.api.storage.ShelvingUnitTile;
 
-import zone.moddev.mc.ironagefurniture.api.Blocks.RackBlock;
-import zone.moddev.mc.ironagefurniture.api.tile.TileEntityShelvingUnit;
+import org.apache.logging.log4j.LogManager;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockHopper;
@@ -27,6 +27,7 @@ import net.minecraftforge.fml.relauncher.Side;
 
 @Mod.EventBusSubscriber(Side.CLIENT)
 public final class StorageHopperClientProbe {
+
 	private static BlockPos pos;
 	private static Future<?> prepared;
 	private static int ticks;
@@ -40,7 +41,7 @@ public final class StorageHopperClientProbe {
 			WorldServer world = player.getServerWorld();
 			Block shelf = Block.getBlockFromName("ironagefurniture:shelving_unit_wood_ironage_oak");
 			world.setBlockState(target.down(), Blocks.STONE.getDefaultState());
-			world.setBlockState(target, shelf.getDefaultState().withProperty(RackBlock.STANDING, true));
+			world.setBlockState(target, shelf.getDefaultState().withProperty(ConnectedRackBlock.STANDING, true));
 			world.setBlockState(target.up(), Blocks.HOPPER.getDefaultState().withProperty(BlockHopper.FACING, EnumFacing.DOWN));
 			TileEntityHopper hopper = (TileEntityHopper)world.getTileEntity(target.up());
 			hopper.setInventorySlotContents(0, new ItemStack(Items.BREAD, 6).setStackDisplayName("Baker's delivery"));
@@ -56,10 +57,10 @@ public final class StorageHopperClientProbe {
 			if (!prepared.isDone()) return;
 			prepared.get();
 			TileEntity tile = client.world.getTileEntity(pos);
-			if (!(tile instanceof TileEntityShelvingUnit)) return;
-			TileEntityShelvingUnit shelf = (TileEntityShelvingUnit)tile;
-			if (shelf.getLevel(true).getMediaCount() != 5 || shelf.getLevel(false).getMediaCount() != 1) return;
-			if (!"Baker's delivery".equals(shelf.getLevel(false).getMediaItem(0).getDisplayName())) {
+			if (!(tile instanceof ShelvingUnitTile)) return;
+			ShelvingUnitTile shelf = (ShelvingUnitTile)tile;
+			if (shelf.getLevel(1).getMediaCount() != 5 || shelf.getLevel(0).getMediaCount() != 1) return;
+			if (!"Baker's delivery".equals(shelf.getLevel(0).getMediaItem(0).getDisplayName())) {
 				throw new IllegalStateException("Hopper-fed shelf item lost its custom name");
 			}
 			client.playerController.setGameType(GameType.CREATIVE);

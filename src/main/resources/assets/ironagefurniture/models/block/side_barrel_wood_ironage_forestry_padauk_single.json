@@ -1,0 +1,13 @@
+{
+  "credit": "By FoxNekitsune",
+  "parent": "ironagefurniture:block/template_side_barrel_wood_ironage",
+  "textures": {
+    "0": "forestry:blocks/wood/bark.padauk",
+    "1": "forestry:blocks/wood/planks.padauk",
+    "inside": "minecraft:blocks/coal_block",
+    "iron": "minecraft:blocks/iron_block",
+    "particle": "forestry:blocks/wood/bark.padauk",
+    "log": "forestry:blocks/wood/bark.padauk",
+    "planks": "forestry:blocks/wood/planks.padauk"
+  }
+}

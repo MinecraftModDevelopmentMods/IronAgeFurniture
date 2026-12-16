@@ -4,10 +4,15 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import zone.moddev.mc.skysfurniturecore.client.model.UpholsteryModelLoader;
+
+import org.junit.BeforeClass;
 import org.junit.Test;
+
 import net.minecraft.util.ResourceLocation;
 
 public class UpholsteryModelLoaderTest {
+	@BeforeClass public static void registerModels() { UpholsteryModels.register(); }
 	@Test public void acceptsThePathsForgeActuallyUses() {
 		assertTrue(UpholsteryModelLoader.INSTANCE.accepts(new ResourceLocation(
 				"ironagefurniture", "models/block/upholstered/bed_canopy_foot_lower_oak")));
@@ -21,14 +26,14 @@ public class UpholsteryModelLoaderTest {
 
 	@Test public void resolvesEveryInventoryShapeWithoutInventingModelNames() {
 		assertEquals("bed_wood_single_inventory_oak",
-				UpholsteryModelLoader.inventoryModelName("bed_wood_foot_oak"));
+				UpholsteryModels.inventoryModelName("bed_wood_foot_oak"));
 		assertEquals("bed_wood_double_inventory_oak",
-				UpholsteryModelLoader.inventoryModelName("bed_wood_foot_left_oak"));
+				UpholsteryModels.inventoryModelName("bed_wood_foot_left_oak"));
 		assertEquals("bed_canopy_single_inventory_oak",
-				UpholsteryModelLoader.inventoryModelName("bed_canopy_foot_lower_oak"));
+				UpholsteryModels.inventoryModelName("bed_canopy_foot_lower_oak"));
 		assertEquals("bed_canopy_double_inventory_oak",
-				UpholsteryModelLoader.inventoryModelName("bed_canopy_foot_left_lower_oak"));
+				UpholsteryModels.inventoryModelName("bed_canopy_foot_left_lower_oak"));
 		assertEquals("chair_wood_ironage_throne_oak_inventory",
-				UpholsteryModelLoader.inventoryModelName("chair_wood_ironage_throne_oak"));
+				UpholsteryModels.inventoryModelName("chair_wood_ironage_throne_oak"));
 	}
 }

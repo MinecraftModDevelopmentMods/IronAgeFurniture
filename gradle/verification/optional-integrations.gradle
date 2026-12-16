@@ -192,7 +192,7 @@ tasks.register('generateOptionalIntegrationFixtureData') {
             }
         }
         Map furnitureCatalog = new JsonSlurper().parse(file('gradle/furniture-catalog.json')) as Map
-        (furnitureCatalog.phaseFour.lighting as List<String>).each { String id ->
+        (furnitureCatalog.sconcesAndCandles as List<String>).each { String id ->
             // The baseline probe runs without Mineralogy. Of the other new
             // lights, only the standalone candle has an item registration.
             if (!id.contains('rocksalt') && id != 'light_metal_ironage_candle_floor') {

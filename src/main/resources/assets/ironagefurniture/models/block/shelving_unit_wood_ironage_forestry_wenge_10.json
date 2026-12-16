@@ -1,0 +1,8 @@
+{
+  "parent": "ironagefurniture:block/template_shelving_unit_10",
+  "textures": {
+    "log": "forestry:blocks/wood/bark.wenge",
+    "planks": "forestry:blocks/wood/planks.wenge",
+    "particle": "forestry:blocks/wood/bark.wenge"
+  }
+}

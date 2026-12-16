@@ -1,0 +1,8 @@
+{
+  "parent": "ironagefurniture:block/template_shelving_unit_4",
+  "textures": {
+    "log": "biomesoplenty:blocks/ebony_log",
+    "planks": "biomesoplenty:blocks/ebony_planks",
+    "particle": "biomesoplenty:blocks/ebony_log"
+  }
+}

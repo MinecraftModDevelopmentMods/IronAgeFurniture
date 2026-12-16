@@ -2,33 +2,33 @@ package zone.moddev.mc.ironagefurniture.init;
 
 import java.util.List;
 
-import zone.moddev.mc.ironagefurniture.Ironagefurniture;
-import zone.moddev.mc.ironagefurniture.api.Items.ItemBlockGlassVase;
-import zone.moddev.mc.ironagefurniture.api.Items.ItemBlockPaddedBench;
-import zone.moddev.mc.ironagefurniture.api.Items.ItemBlockMetalVariant;
-import zone.moddev.mc.ironagefurniture.api.Items.ItemBlockProduceFurniture;
-import zone.moddev.mc.ironagefurniture.api.Items.ItemBlockUpholsteredFurniture;
+import zone.moddev.mc.skysfurniturecore.api.block.ProduceFurnitureBlock;
 import zone.moddev.mc.ironagefurniture.api.Blocks.ShieldChair;
-import zone.moddev.mc.ironagefurniture.api.Blocks.ProduceFurniture;
+import zone.moddev.mc.ironagefurniture.api.Items.ItemBlockGlassVase;
+import zone.moddev.mc.ironagefurniture.api.Items.ItemBlockMetalVariant;
 import zone.moddev.mc.ironagefurniture.api.ShieldChairItemData;
-import zone.moddev.mc.ironagefurniture.api.Enumerations.UpholsteryColour;
+import zone.moddev.mc.ironagefurniture.Ironagefurniture;
+import zone.moddev.mc.skysfurniturecore.api.item.ItemBlockPaddedBench;
+import zone.moddev.mc.skysfurniturecore.api.item.ItemBlockProduceFurniture;
+import zone.moddev.mc.skysfurniturecore.api.item.ItemBlockUpholsteredFurniture;
+import zone.moddev.mc.skysfurniturecore.api.upholstery.UpholsteryColour;
 
 import net.minecraft.block.BlockHorizontal;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.block.model.ModelBakery;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
 import net.minecraft.client.renderer.block.statemap.StateMap;
-import net.minecraft.client.renderer.ItemModelMesher;
 import net.minecraft.client.renderer.ItemMeshDefinition;
+import net.minecraft.client.renderer.ItemModelMesher;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.client.model.ModelLoader;
-import net.minecraft.client.renderer.block.model.ModelBakery;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-/** Client-only item model registration for legacy Forge. */
+/** Associates registered furniture items with inventory models, including metal and upholstery variants. */
 @SideOnly(Side.CLIENT)
 public final class ClientItemInitialiser {
 
@@ -47,7 +47,7 @@ public final class ClientItemInitialiser {
 			}
 
 			if (item instanceof ItemBlockPaddedBench) {
-				// The colour-aware loader already registers one model per padded bench colour.
+				// A generic model here would override the colour-specific models installed by PaddedBenchModelLoader.
 				continue;
 			}
 
@@ -102,7 +102,7 @@ public final class ClientItemInitialiser {
 				}
 			} else if (item instanceof ItemBlockProduceFurniture) {
 				ModelLoader.setCustomStateMapper(((ItemBlockProduceFurniture)item).getBlock(),
-					new StateMap.Builder().ignore(BlockHorizontal.FACING, ProduceFurniture.SECOND).build());
+					new StateMap.Builder().ignore(BlockHorizontal.FACING, ProduceFurnitureBlock.SECOND).build());
 				ResourceLocation[] models = WoodVariantHelper.getEnabledWoodSuffixes().stream()
 					.map(wood -> new ResourceLocation(Ironagefurniture.MODID, name + "_" + wood))
 					.toArray(ResourceLocation[]::new);

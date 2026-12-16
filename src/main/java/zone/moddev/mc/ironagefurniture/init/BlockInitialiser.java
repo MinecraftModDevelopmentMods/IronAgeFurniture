@@ -1,30 +1,26 @@
 package zone.moddev.mc.ironagefurniture.init;
 
-import zone.moddev.mc.ironagefurniture.BlockObjectHolder;
-import zone.moddev.mc.ironagefurniture.IronAgeFurnitureConfiguration;
-import zone.moddev.mc.ironagefurniture.Ironagefurniture;
 import zone.moddev.mc.ironagefurniture.api.LightingFactory;
 import zone.moddev.mc.ironagefurniture.api.MineralogyCompat;
 import zone.moddev.mc.ironagefurniture.api.SeatingFactory;
-import zone.moddev.mc.ironagefurniture.api.SurfaceDisplayFactory;
-import zone.moddev.mc.skysfurniturecore.api.surface.VanillaSurfaceBottles;
-import zone.moddev.mc.ironagefurniture.api.surface.FlowerPotSurface;
 import zone.moddev.mc.ironagefurniture.api.surface.FurnitureSurfaceDisplay;
-import zone.moddev.mc.ironagefurniture.api.surface.VanillaShelfDisplay;
-import zone.moddev.mc.skysfurniturecore.api.surface.VanillaSurfaceFoods;
+import zone.moddev.mc.ironagefurniture.api.SurfaceDisplayFactory;
 import zone.moddev.mc.ironagefurniture.api.tile.TileEntityBarrel;
+import zone.moddev.mc.ironagefurniture.api.tile.TileEntityBedsideCabinet;
 import zone.moddev.mc.ironagefurniture.api.tile.TileEntityBottleRack;
 import zone.moddev.mc.ironagefurniture.api.tile.TileEntityCabinet;
-import zone.moddev.mc.ironagefurniture.api.tile.TileEntityBedsideCabinet;
-import zone.moddev.mc.ironagefurniture.api.tile.TileEntityDrawerUnit;
 import zone.moddev.mc.ironagefurniture.api.tile.TileEntityCrate;
 import zone.moddev.mc.ironagefurniture.api.tile.TileEntityDiningTable;
+import zone.moddev.mc.ironagefurniture.api.tile.TileEntityDrawerUnit;
 import zone.moddev.mc.ironagefurniture.api.tile.TileEntityHalfCabinet;
 import zone.moddev.mc.ironagefurniture.api.tile.TileEntityShelvingUnit;
 import zone.moddev.mc.ironagefurniture.api.tile.TileEntityStorageBench;
 import zone.moddev.mc.ironagefurniture.api.tile.TileEntityToolRack;
 import zone.moddev.mc.ironagefurniture.api.tile.TileEntityVanillaFoodDisplay;
 import zone.moddev.mc.ironagefurniture.api.tile.TileEntityWallShelf;
+import zone.moddev.mc.ironagefurniture.BlockObjectHolder;
+import zone.moddev.mc.ironagefurniture.Ironagefurniture;
+import zone.moddev.mc.ironagefurniture.IronAgeFurnitureConfiguration;
 
 import net.minecraft.block.Block;
 import net.minecraftforge.fml.common.Loader;
@@ -37,7 +33,6 @@ import net.minecraftforge.fml.common.registry.GameRegistry;
  */
 public class BlockInitialiser {
 
-
 	protected BlockInitialiser() {
 		throw new IllegalAccessError("This class cannot be instansiated");
 	}
@@ -46,11 +41,13 @@ public class BlockInitialiser {
 		generateChairs();
 		generateLights();
 		generateBedsAndChairUpgrades();
+		FurnitureCoreBindings.register();
 		generateSurfaceFurniture();
 		DiningChairInitialiser.registerBlocks();
 		GameRegistry.registerTileEntity(TileEntityShelvingUnit.class, Ironagefurniture.MODID + ":shelving_unit_wood_ironage");
 		StorageInitialiser.registerShelvingUnits();
 		ProduceInitialiser.registerBlocks();
+		StorageExampleInitialiser.register();
 	}
 
 	private static void generateBedsAndChairUpgrades() {
@@ -61,16 +58,9 @@ public class BlockInitialiser {
 	}
 
 	private static void generateSurfaceFurniture() {
-		VanillaShelfDisplay.register();
-		FlowerPotSurface.register();
 		FurnitureSurfaceDisplay.register();
-		VanillaShelfTools.register();
-		zone.moddev.mc.skysfurniturecore.api.surface.SurfaceContentRegistry.registerFallback(stack -> {
-			zone.moddev.mc.ironagefurniture.api.surface.MaterialShelfDisplay display =
-				zone.moddev.mc.ironagefurniture.api.surface.MaterialShelfDisplay.find(stack);
-			return display == null ? null : display.getDescriptor();
-		});
 
+		// The IAF tile subclasses bind furniture definitions to these saved IDs; Core supplies their storage behaviour.
 		GameRegistry.registerTileEntity(TileEntityDiningTable.class, Ironagefurniture.MODID + ":table_dining");
 		GameRegistry.registerTileEntity(TileEntityCabinet.class, Ironagefurniture.MODID + ":cabinet_wood_ironage");
 		GameRegistry.registerTileEntity(TileEntityVanillaFoodDisplay.class, Ironagefurniture.MODID + ":vanilla_food_display");
@@ -167,7 +157,6 @@ public class BlockInitialiser {
 			BlockObjectHolder.chair_wood_ironage_bench_back_padded_single_jungle = SeatingFactory.CreateWoodPaddedBackBench("chair_wood_ironage_bench_back_padded_single_jungle");
 			BlockObjectHolder.chair_wood_ironage_bench_back_padded_single_spruce = SeatingFactory.CreateWoodPaddedBackBench("chair_wood_ironage_bench_back_padded_single_spruce");
 		}
-
 
 		if (IronAgeFurnitureConfiguration.INTEGRATION_IMMERSIVEENGINEERING && Loader.isModLoaded("immersiveengineering")) {
 			if (IronAgeFurnitureConfiguration.GENERATE_CLASSIC_CHAIRS) {

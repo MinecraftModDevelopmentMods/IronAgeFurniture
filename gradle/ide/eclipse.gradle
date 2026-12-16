@@ -1,3 +1,7 @@
+import groovy.xml.XmlParser
+import groovy.xml.XmlUtil
+import java.util.zip.ZipFile
+
 // ForgeGradle generates Eclipse launches with a broad Buildship classpath.
 // The normal client/server launches need only runtime jars, not test probes.
 
@@ -39,22 +43,32 @@ def eclipseXmlEscape = { String value ->
             .replace('>', '&gt;')
 }
 
-def eclipseArchiveLaunchEntry = { File archive ->
-    String memento = '<?xml version="1.0" encoding="UTF-8" standalone="no"?>' \
-            + '<runtimeClasspathEntry externalArchive="' + archive.canonicalPath \
+def eclipseArchiveMemento = { File archive ->
+    '<?xml version="1.0" encoding="UTF-8" standalone="no"?>' \
+            + '<runtimeClasspathEntry externalArchive="' + eclipseXmlEscape(archive.canonicalPath) \
             + '" type="2" path="5" />'
-    '    <listEntry value="' + eclipseXmlEscape(memento) + '"/>'
+}
+
+// ForgeGradle adds its launcher outside the mod's runtime dependency configuration.
+def runtimeArchivesForLaunch = { File launch ->
+    tasks.named(launch.name - '.launch', JavaExec).get().classpath.minus(sourceSets.main.output).files
 }
 
 def replaceBuildshipLaunchClasspath = { String contents, Collection<File> archives ->
-    // One generated Buildship entry is replaced with the actual runtime jars;
-    // duplicate entries can hide missing dependencies and break Eclipse sync.
-    List<String> lines = contents.replace('\r\n', '\n').split('\n', -1) as List<String>
-    List<Integer> buildshipLines = (0..<lines.size()).findAll {
-        lines[it].contains('org.eclipse.buildship.core.gradleclasspathcontainer')
+    XmlParser parser = new XmlParser()
+    parser.setTrimWhitespace(true)
+    Node launch = parser.parseText(contents)
+    Node classpath = launch.listAttribute.find { it.@key == 'org.eclipse.jdt.launching.CLASSPATH' }
+    if (classpath == null) {
+        throw new GradleException('Eclipse launch has no runtime classpath')
     }
-    if (buildshipLines.size() != 1) {
-        throw new GradleException("Expected one Buildship launch classpath entry, found ${buildshipLines.size()}")
+    // Buildship may reuse launches that were already isolated by an earlier sync.
+    List<Node> managedEntries = classpath.listEntry.findAll { Node entry ->
+        Node runtime = new XmlParser().parseText(entry.@value.toString())
+        runtime.@containerPath == 'org.eclipse.buildship.core.gradleclasspathcontainer' || runtime.attributes().containsKey('externalArchive')
+    }
+    if (managedEntries.isEmpty()) {
+        throw new GradleException('Eclipse launch has neither a Buildship container nor runtime archives')
     }
     List<File> uniqueArchives = archives.collect { it.canonicalFile }
             .unique { File archive -> archive.path.toLowerCase(Locale.ROOT) }
@@ -63,8 +77,9 @@ def replaceBuildshipLaunchClasspath = { String contents, Collection<File> archiv
     if (!missingArchives.isEmpty()) {
         throw new GradleException("Eclipse launch archives are missing: ${missingArchives}")
     }
-    lines[buildshipLines[0]] = uniqueArchives.collect(eclipseArchiveLaunchEntry).join('\n')
-    lines.join('\n')
+    managedEntries.each { classpath.remove(it) }
+    uniqueArchives.each { classpath.appendNode('listEntry', [value: eclipseArchiveMemento(it)]) }
+    XmlUtil.serialize(launch).replace('\r\n', '\n')
 }
 
 eclipse {
@@ -75,6 +90,21 @@ eclipse {
     classpath {
         downloadSources = true
         downloadJavadoc = true
+        file.whenMerged { classpath ->
+            Set<File> coreLibraries = furnitureCoreDevFiles.files.collect { it.canonicalFile } as Set
+            classpath.entries.findAll {
+                it instanceof org.gradle.plugins.ide.eclipse.model.AbstractLibrary
+                        && coreLibraries.contains(it.library.file.canonicalFile)
+            }.each { library ->
+                if (!furnitureCoreSourceFiles.isEmpty()) {
+                    File sources = furnitureCoreSourceFiles.singleFile
+                    if (!sources.exists()) {
+                        throw new GradleException("Core source attachment is missing: ${sources}")
+                    }
+                    library.sourcePath = classpath.fileReference(sources)
+                }
+            }
+        }
         file.withXml { provider ->
             Node classpath = provider.asNode()
             classpath.classpathentry.findAll { it.@kind == 'lib' }.each {
@@ -159,7 +189,6 @@ tasks.register('isolateEclipseProductionRuns') {
         if (runLaunches.size() < 2) {
             throw new GradleException('ForgeGradle did not generate ordinary client/server Eclipse launches')
         }
-        List<File> runtimeArchives = configurations.runtimeClasspath.files as List<File>
         runLaunches.each { File launch ->
             String contents = launch.getText('UTF-8')
             if (!contents.contains('org.eclipse.jdt.launching.ATTR_EXCLUDE_TEST_CODE')) {
@@ -168,7 +197,7 @@ tasks.register('isolateEclipseProductionRuns') {
                         '  <booleanAttribute key="org.eclipse.jdt.launching.ATTR_EXCLUDE_TEST_CODE" value="true"/>'
                 contents = contents.replace(marker, attribute + '\n' + marker)
             }
-            String isolatedContents = replaceBuildshipLaunchClasspath(contents, runtimeArchives)
+            String isolatedContents = replaceBuildshipLaunchClasspath(contents, runtimeArchivesForLaunch(launch))
             launch.setText(isolatedContents.replace('\r\n', '\n'), 'UTF-8')
         }
     }
@@ -231,6 +260,25 @@ tasks.register('verifyEclipseProductionClasspath') {
             String text = launch.getText('UTF-8')
             if (text.contains('org.eclipse.buildship.core.gradleclasspathcontainer')) {
                 throw new GradleException("${launch.name} still uses the Buildship classpath container")
+            }
+            Node configuration = new XmlParser().parseText(text)
+            Node classpath = configuration.listAttribute.find { it.@key == 'org.eclipse.jdt.launching.CLASSPATH' }
+            List<File> actualArchives = classpath.listEntry.collect {
+                new XmlParser().parseText(it.@value.toString())
+            }.findAll { it.attributes().containsKey('externalArchive') }
+                    .collect { new File(it.@externalArchive.toString()).canonicalFile }
+            Set<File> expectedArchives = runtimeArchivesForLaunch(launch).collect { it.canonicalFile } as Set
+            if (actualArchives.size() != expectedArchives.size() || actualArchives.toSet() != expectedArchives) {
+                throw new GradleException("${launch.name} runtime archives do not match the production classpath")
+            }
+            String mainClass = configuration.stringAttribute.find {
+                it.@key == 'org.eclipse.jdt.launching.MAIN_TYPE'
+            }.@value
+            String mainEntry = mainClass.replace('.', '/') + '.class'
+            if (!actualArchives.any { File archive ->
+                new ZipFile(archive).withCloseable { it.getEntry(mainEntry) != null }
+            }) {
+                throw new GradleException("${launch.name} cannot load its main class ${mainClass}")
             }
         }
         List<File> allLaunchFiles = [

@@ -1,0 +1,12 @@
+{
+  "credit": "By FoxNekitsune",
+  "parent": "ironagefurniture:block/template_shelf_wall_outer_corner_candle",
+  "textures": {
+    "log": "natura:blocks/logs/nether/bloodwood_bark",
+    "metal": "minecraft:blocks/iron_block",
+    "particle": "natura:blocks/logs/nether/bloodwood_bark",
+    "planks": "natura:blocks/planks/nether/bloodwood_planks",
+    "wax": "ironagefurniture:blocks/candle_wax",
+    "wick": "minecraft:blocks/coal_block"
+  }
+}

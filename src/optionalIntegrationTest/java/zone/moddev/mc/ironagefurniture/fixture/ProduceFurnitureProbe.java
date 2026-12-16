@@ -2,15 +2,14 @@ package zone.moddev.mc.ironagefurniture.fixture;
 
 import java.util.List;
 
+import zone.moddev.mc.ironagefurniture.Ironagefurniture;
+import zone.moddev.mc.skysfurniturecore.api.block.ProduceFurnitureBlock;
+import zone.moddev.mc.skysfurniturecore.api.item.ItemBlockProduceFurniture;
+import zone.moddev.mc.skysfurniturecore.api.storage.ProduceFurnitureTile;
+import zone.moddev.mc.skysfurniturecore.api.storage.ProduceTray;
+
 import org.apache.logging.log4j.LogManager;
 
-import zone.moddev.mc.ironagefurniture.Ironagefurniture;
-import zone.moddev.mc.ironagefurniture.api.Blocks.ProduceFurniture;
-import zone.moddev.mc.ironagefurniture.api.Items.ItemBlockProduceFurniture;
-import zone.moddev.mc.ironagefurniture.api.tile.ProduceTray;
-import zone.moddev.mc.ironagefurniture.api.tile.TileEntityProduceFurniture;
-
-import net.minecraft.block.Block;
 import net.minecraft.block.BlockHopper;
 import net.minecraft.block.BlockHorizontal;
 import net.minecraft.block.state.IBlockState;
@@ -35,6 +34,7 @@ import net.minecraftforge.items.CapabilityItemHandler;
 import net.minecraftforge.items.IItemHandler;
 
 final class ProduceFurnitureProbe {
+
 	private static final BlockPos SAVE = new BlockPos(128, 120, 416);
 
 	private ProduceFurnitureProbe() { }
@@ -65,7 +65,7 @@ final class ProduceFurnitureProbe {
 	private static void verifyStack(WorldServer world, FakePlayer player, BlockPos pos, EnumFacing front) {
 		player.inventory.clear();
 		place(world, player, pos, front, ItemBlockProduceFurniture.empty(tray(), "oak", 1));
-		require(tile(world, pos).getTray(0).getWood().equals("oak") && !world.getBlockState(pos).getValue(ProduceFurniture.SECOND),
+		require(tile(world, pos).getTray(0).getWood().equals("oak") && !world.getBlockState(pos).getValue(ProduceFurnitureBlock.SECOND),
 			"Single floor tray did not initialize");
 		ItemStack held = apples();
 		held.stackSize = 10;
@@ -77,7 +77,7 @@ final class ProduceFurnitureProbe {
 		click(world, player, pos, mismatch, front, 0.2F);
 		require(mismatch.stackSize == 1, "Tray mixed named and plain apples");
 		stack(world, player, pos, ItemBlockProduceFurniture.pack(tray(), sample("birch", new ItemStack(Items.CARROT), 4)));
-		require(world.getBlockState(pos).getValue(ProduceFurniture.SECOND)
+		require(world.getBlockState(pos).getValue(ProduceFurnitureBlock.SECOND)
 			&& tile(world, pos).getTray(0).getContents().stackSize == 9 && tile(world, pos).getTray(1).getContents().stackSize == 4,
 			"Stacking lost or mixed tray contents");
 
@@ -183,8 +183,8 @@ final class ProduceFurnitureProbe {
 		if (world.getBlockState(SAVE).getBlock() != tray()) {
 			return;
 		}
-		TileEntityProduceFurniture stack = tile(world, SAVE);
-		TileEntityProduceFurniture display = tile(world, SAVE.east(3));
+		ProduceFurnitureTile stack = tile(world, SAVE);
+		ProduceFurnitureTile display = tile(world, SAVE.east(3));
 		require(stack.getTray(0).write().equals(sample("birch", apples(), 9).write())
 			&& stack.getTray(1).write().equals(sample("spruce", new ItemStack(Items.CARROT), 15).write())
 			&& display.getWood().equals("birch")
@@ -216,16 +216,16 @@ final class ProduceFurnitureProbe {
 		return tray;
 	}
 
-	private static ProduceFurniture tray() {
-		return (ProduceFurniture)Ironagefurniture.BlockRegistry.get(ProduceFurniture.TRAY_ID);
+	private static ProduceFurnitureBlock tray() {
+		return (ProduceFurnitureBlock)Ironagefurniture.BlockRegistry.get(zone.moddev.mc.ironagefurniture.api.Blocks.ProduceTray.ID);
 	}
 
-	private static ProduceFurniture rack() {
-		return (ProduceFurniture)Ironagefurniture.BlockRegistry.get(ProduceFurniture.RACK_ID);
+	private static ProduceFurnitureBlock rack() {
+		return (ProduceFurnitureBlock)Ironagefurniture.BlockRegistry.get(zone.moddev.mc.ironagefurniture.api.Blocks.ProduceRack.ID);
 	}
 
-	private static TileEntityProduceFurniture tile(WorldServer world, BlockPos pos) {
-		return (TileEntityProduceFurniture)world.getTileEntity(pos);
+	private static ProduceFurnitureTile tile(WorldServer world, BlockPos pos) {
+		return (ProduceFurnitureTile)world.getTileEntity(pos);
 	}
 
 	private static void place(WorldServer world, FakePlayer player, BlockPos pos, EnumFacing front, ItemStack stack) {

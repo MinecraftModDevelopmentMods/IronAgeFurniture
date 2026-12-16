@@ -1,9 +1,15 @@
 package zone.moddev.mc.ironagefurniture.fixture;
 
-import zone.moddev.mc.ironagefurniture.api.Blocks.WallShelf;
-import zone.moddev.mc.ironagefurniture.api.VasePlantHelper;
-import zone.moddev.mc.skysfurniturecore.api.surface.SurfaceSettingHost;
 import zone.moddev.mc.ironagefurniture.api.tile.TileEntityGlassVase;
+import zone.moddev.mc.skysfurniturecore.api.block.CabinetBlock;
+import zone.moddev.mc.skysfurniturecore.api.block.WallShelfBlock;
+import zone.moddev.mc.skysfurniturecore.api.surface.SurfaceItemHit;
+import zone.moddev.mc.skysfurniturecore.api.surface.SurfaceSetting;
+import zone.moddev.mc.skysfurniturecore.api.surface.SurfaceSettingHost;
+import zone.moddev.mc.skysfurniturecore.api.surface.VasePlantHelper;
+
+import org.apache.logging.log4j.LogManager;
+
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.item.EntityItem;
@@ -27,7 +33,6 @@ import net.minecraft.world.GameType;
 import net.minecraft.world.WorldServer;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.common.util.FakePlayerFactory;
-import org.apache.logging.log4j.LogManager;
 
 final class Phase5VaseProbe {
 	static void verify(WorldServer world) {
@@ -72,9 +77,9 @@ final class Phase5VaseProbe {
 					world.setBlockToAir(pos.up()); world.setBlockToAir(pos);
 					Block hostBlock = Block.getBlockFromName("ironagefurniture:" + id);
 					IBlockState state = hostBlock.getDefaultState();
-					if (hostBlock instanceof zone.moddev.mc.ironagefurniture.api.Blocks.Cabinet)
+					if (hostBlock instanceof CabinetBlock)
 						state = state.withProperty(net.minecraft.block.BlockHorizontal.FACING, facing);
-					if (hostBlock instanceof WallShelf) {
+					if (hostBlock instanceof WallShelfBlock) {
 						world.setBlockState(pos.offset(facing.getOpposite()), Blocks.STONE.getDefaultState());
 						state = state.withProperty(net.minecraft.block.BlockHorizontal.FACING, facing);
 					}
@@ -148,8 +153,8 @@ final class Phase5VaseProbe {
 	}
 	private static void rayClick(WorldServer world, FakePlayer player, BlockPos pos, EnumFacing side, ItemStack held) {
 		SurfaceSettingHost host = (SurfaceSettingHost)world.getTileEntity(pos);
-		AxisAlignedBB bounds = zone.moddev.mc.ironagefurniture.api.Blocks.SurfaceItemHit.bounds(host,
-			zone.moddev.mc.skysfurniturecore.api.surface.SurfaceSetting.Slot.CENTER, false).offset(pos);
+		AxisAlignedBB bounds = SurfaceItemHit.bounds(host,
+			SurfaceSetting.Slot.CENTER, false).offset(pos);
 		Vec3d centre = new Vec3d((bounds.minX + bounds.maxX) / 2, (bounds.minY + bounds.maxY) / 2, (bounds.minZ + bounds.maxZ) / 2);
 		double reach = (side.getAxis() == EnumFacing.Axis.X ? bounds.maxX - bounds.minX : bounds.maxZ - bounds.minZ) / 2 + 0.01D;
 		RayTraceResult hit = world.rayTraceBlocks(centre.addVector(side.getFrontOffsetX() * reach, 0, side.getFrontOffsetZ() * reach), centre);

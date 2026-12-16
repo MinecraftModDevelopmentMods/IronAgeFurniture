@@ -9,6 +9,7 @@ import net.minecraft.item.Item;
 
 /** Creative categories with fallback icons for disabled furniture. */
 public final class FurnitureCreativeTabs {
+
 	public static final CreativeTabs CHAIRS = tab("chairs", "chair_wood_ironage_classic_oak");
 	public static final CreativeTabs BENCHES = tab("benches", "chair_wood_ironage_bench_single_oak");
 	public static final CreativeTabs BEDS = tab("beds", "bed_canopy_foot_lower_oak");

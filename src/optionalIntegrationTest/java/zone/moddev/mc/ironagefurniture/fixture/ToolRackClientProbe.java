@@ -2,10 +2,10 @@ package zone.moddev.mc.ironagefurniture.fixture;
 
 import java.util.concurrent.Future;
 
-import org.apache.logging.log4j.LogManager;
+import zone.moddev.mc.skysfurniturecore.api.block.ToolRackBlock;
+import zone.moddev.mc.skysfurniturecore.api.storage.ToolRackTile;
 
-import zone.moddev.mc.ironagefurniture.api.Blocks.ToolRack;
-import zone.moddev.mc.ironagefurniture.api.tile.TileEntityToolRack;
+import org.apache.logging.log4j.LogManager;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
@@ -29,6 +29,7 @@ import net.minecraftforge.fml.relauncher.Side;
 
 @Mod.EventBusSubscriber(Side.CLIENT)
 public final class ToolRackClientProbe {
+
 	private static BlockPos first;
 	private static Future<?> prepared;
 	private static int step;
@@ -58,7 +59,7 @@ public final class ToolRackClientProbe {
 			for (int i = 0; i < 4; i++) {
 				BlockPos pos = origin.east(i);
 				world.setBlockState(pos, rack.getDefaultState());
-				TileEntityToolRack tile = (TileEntityToolRack)world.getTileEntity(pos);
+				ToolRackTile tile = (ToolRackTile)world.getTileEntity(pos);
 				tile.insertTool(0, tools[i * 2]);
 				tile.insertTool(1, tools[i * 2 + 1]);
 			}
@@ -86,11 +87,11 @@ public final class ToolRackClientProbe {
 			}
 			prepared.get();
 			TileEntity tile = client.world.getTileEntity(first);
-			if (!(tile instanceof TileEntityToolRack)) {
+			if (!(tile instanceof ToolRackTile)) {
 				return;
 			}
 
-			ItemStack stored = ((TileEntityToolRack)tile).getTool(0);
+			ItemStack stored = ((ToolRackTile)tile).getTool(0);
 			ItemStack held = client.player.getHeldItemMainhand();
 			switch (step) {
 			case 0:
@@ -131,7 +132,7 @@ public final class ToolRackClientProbe {
 				client.playerController.setGameType(GameType.CREATIVE);
 				client.getIntegratedServer().addScheduledTask(() -> client.getIntegratedServer().getPlayerList()
 					.getPlayerByUUID(client.player.getUniqueID()).interactionManager.setGameType(GameType.CREATIVE));
-				VanillaFoodClientProbe.prepareGallery(client);
+				StorageExampleClientProbe.start(client, client.player.getPosition().east(12));
 				return;
 			default:
 				throw new IllegalStateException("Unexpected tool rack step " + step);
@@ -145,7 +146,7 @@ public final class ToolRackClientProbe {
 
 	private static int mask(Minecraft client, BlockPos pos) {
 		IBlockState state = client.world.getBlockState(pos);
-		return state.getActualState(client.world, pos).getValue(ToolRack.CONNECTIONS);
+		return state.getActualState(client.world, pos).getValue(ToolRackBlock.CONNECTIONS);
 	}
 
 	private static void click(Minecraft client) {

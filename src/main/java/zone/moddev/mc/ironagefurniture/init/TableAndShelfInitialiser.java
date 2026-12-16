@@ -3,8 +3,8 @@ package zone.moddev.mc.ironagefurniture.init;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import zone.moddev.mc.ironagefurniture.IronAgeFurnitureConfiguration;
 import zone.moddev.mc.ironagefurniture.api.TableAndShelfFactory;
+import zone.moddev.mc.ironagefurniture.IronAgeFurnitureConfiguration;
 
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
@@ -12,6 +12,7 @@ import net.minecraftforge.fml.common.registry.GameRegistry;
 import net.minecraftforge.oredict.ShapedOreRecipe;
 
 final class TableAndShelfInitialiser {
+
 	private static final Map<String, Block> TABLES = new LinkedHashMap<>();
 	private static final Map<String, Block> LOW_TABLES = new LinkedHashMap<>();
 	private static final Map<String, Block> SHELVES = new LinkedHashMap<>();

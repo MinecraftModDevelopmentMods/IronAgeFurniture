@@ -1,14 +1,12 @@
 package zone.moddev.mc.ironagefurniture.api.surface;
 
-import zone.moddev.mc.skysfurniturecore.api.surface.SurfaceContentRegistry;
-import zone.moddev.mc.skysfurniturecore.api.surface.SurfaceSetting;
-import zone.moddev.mc.skysfurniturecore.api.surface.ShelfLayout;
-
 import java.util.IdentityHashMap;
 import java.util.Map;
 
 import zone.moddev.mc.ironagefurniture.BlockObjectHolder;
 import zone.moddev.mc.ironagefurniture.ItemObjectHolder;
+import zone.moddev.mc.skysfurniturecore.api.surface.ShelfLayout;
+import zone.moddev.mc.skysfurniturecore.api.surface.SurfaceContentRegistry;
 import zone.moddev.mc.skysfurniturecore.api.surface.SurfaceSetting.Category;
 
 import net.minecraft.block.Block;
@@ -20,25 +18,20 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.AxisAlignedBB;
 
 public enum FurnitureSurfaceDisplay {
-	GLOW_LAMP(6, 6, 10, 6, 10, ShelfLayout.LAMP_PAIR),
-	LAVA_LAMP(6, 6, 10, 6, 10, ShelfLayout.LAMP_PAIR),
-	RED_LAMP(6, 6, 10, 6, 10, ShelfLayout.LAMP_PAIR),
-	CANDLE(4, 4, 9, 6.7D, 11, ShelfLayout.CANDLE_PAIR),
-	EMPTY_SCONCE(5.5D, 5.5D, 10.5D, 9, 10.5D),
-	OBSIDIAN_CHUNK(7, 6, 10, 3, 9),
-	TALLOW(4.2D, 5.4D, 11.8D, 2.8D, 10.6D);
+	GLOW_LAMP(bounds(6, 6, 10, 6, 10).withShelfLayout(ShelfLayout.SIDE_BY_SIDE)), LAVA_LAMP(bounds(6, 6, 10, 6, 10).withShelfLayout(ShelfLayout.SIDE_BY_SIDE)), RED_LAMP(
+			bounds(6, 6, 10, 6, 10).withShelfLayout(ShelfLayout.SIDE_BY_SIDE)), CANDLE(
+					bounds(4, 4, 9, 6.7D, 11).withShelfLayout(ShelfLayout.SIDE_BY_SIDE).withShelfHeightScale(0.70D)), EMPTY_SCONCE(
+							bounds(5.5D, 5.5D, 10.5D, 9, 10.5D)), OBSIDIAN_CHUNK(bounds(7, 6, 10, 3, 9)), TALLOW(bounds(4.2D, 5.4D, 11.8D, 2.8D, 10.6D));
 
 	private static final Map<Item, FurnitureSurfaceDisplay> DISPLAYS = new IdentityHashMap<>();
 	private final SurfaceContentRegistry.Descriptor descriptor;
 
-	FurnitureSurfaceDisplay(double minX, double minZ, double maxX, double height, double maxZ) {
-		this(minX, minZ, maxX, height, maxZ, ShelfLayout.NONE);
+	FurnitureSurfaceDisplay(SurfaceContentRegistry.Descriptor descriptor) {
+		this.descriptor = descriptor.withFittedShelfModel();
 	}
 
-	FurnitureSurfaceDisplay(double minX, double minZ, double maxX, double height, double maxZ, ShelfLayout layout) {
-		this.descriptor = new SurfaceContentRegistry.Descriptor(Category.SINGLETON,
-			new AxisAlignedBB(minX / 16 - 0.5D, 0, minZ / 16 - 0.5D,
-				maxX / 16 - 0.5D, height / 16, maxZ / 16 - 0.5D)).withShelfLayout(layout);
+	private static SurfaceContentRegistry.Descriptor bounds(double minX, double minZ, double maxX, double height, double maxZ) {
+		return new SurfaceContentRegistry.Descriptor(Category.SINGLETON, new AxisAlignedBB(minX / 16 - 0.5D, 0, minZ / 16 - 0.5D, maxX / 16 - 0.5D, height / 16, maxZ / 16 - 0.5D));
 	}
 
 	public static void register() {
@@ -78,6 +71,6 @@ public enum FurnitureSurfaceDisplay {
 			return Blocks.LAVA.getDefaultState().getLightValue();
 		}
 
-		return item instanceof ItemBlock ? ((ItemBlock)item).getBlock().getDefaultState().getLightValue() : 0;
+		return item instanceof ItemBlock ? ((ItemBlock) item).getBlock().getDefaultState().getLightValue() : 0;
 	}
 }

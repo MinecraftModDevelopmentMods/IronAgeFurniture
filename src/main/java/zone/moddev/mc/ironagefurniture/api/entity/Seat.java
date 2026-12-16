@@ -7,8 +7,9 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
-/** The original registered Iron Age seat entity. */
+/** Invisible riding entity used to position a player on chairs and benches. */
 public class Seat extends FurnitureSeat {
+
 	public Coordinates SeatCoordinates = new Coordinates();
 
 	public Seat(World world) {
@@ -18,6 +19,10 @@ public class Seat extends FurnitureSeat {
 	public Seat(World world, double x, double y, double z, double seatHeight) {
 		super(world, new BlockPos(x, y, z), seatHeight);
 		this.SeatCoordinates = new Coordinates(x, y, z);
+	}
+
+	public Seat(World world, BlockPos position, double seatHeight) {
+		this(world, position.getX(), position.getY(), position.getZ(), seatHeight);
 	}
 
 	@Override

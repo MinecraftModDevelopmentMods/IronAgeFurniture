@@ -1,0 +1,34 @@
+import groovy.json.JsonSlurper
+
+def exampleIcon = layout.buildDirectory.file('generated/storage-examples/wardrobe-item.json')
+def checkedIcon = layout.projectDirectory.file('src/main/resources/assets/ironagefurniture/models/item/cabinet_storage_example_wardrobe.json')
+
+def generateIcon = tasks.register('generateStorageExampleModel', JavaExec) {
+    group = 'build'
+    description = 'Generates the example inventory icon from its actual panel geometry.'
+    classpath = sourceSets.modelGenerator.runtimeClasspath
+    javaLauncher = javaToolchains.launcherFor(java.toolchain)
+    mainClass = 'zone.moddev.mc.ironagefurniture.tools.StorageExampleModelExporter'
+    outputs.file exampleIcon
+    args exampleIcon.get().asFile.absolutePath
+}
+
+tasks.register('updateStorageExampleModel') {
+    group = 'generation'
+    dependsOn generateIcon
+    doLast { checkedIcon.asFile.setText(exampleIcon.get().asFile.getText('UTF-8') + '\n', 'UTF-8') }
+}
+
+tasks.register('verifyStorageExamples') {
+    group = 'verification'
+    dependsOn generateIcon
+    inputs.file checkedIcon
+    inputs.file exampleIcon
+    doLast {
+        def parser = new JsonSlurper()
+        if (!checkedIcon.asFile.isFile() || parser.parse(checkedIcon.asFile) != parser.parse(exampleIcon.get().asFile))
+            throw new GradleException('Storage example icon is stale; run updateStorageExampleModel')
+    }
+}
+
+tasks.named('check') { dependsOn tasks.named('verifyStorageExamples') }

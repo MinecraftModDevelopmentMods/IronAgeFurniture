@@ -1,0 +1,11 @@
+{
+  "credit": "By FoxNekitsune",
+  "parent": "ironagefurniture:block/template_shelf_wall_inner_corner_flower_pot",
+  "textures": {
+    "dirt": "minecraft:blocks/dirt",
+    "log": "natura:blocks/logs/nether/darkwood_log",
+    "particle": "natura:blocks/logs/nether/darkwood_log",
+    "planks": "natura:blocks/planks/nether/darkwood_planks",
+    "pot": "ironagefurniture:blocks/ornament_clay_red"
+  }
+}

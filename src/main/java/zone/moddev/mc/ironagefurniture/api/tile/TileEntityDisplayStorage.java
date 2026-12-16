@@ -8,7 +8,10 @@ import net.minecraftforge.items.CapabilityItemHandler;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemHandlerHelper;
 
-/** A feed accepts one displayed item per insertion. Players remove the displayed items. */
+/**
+ * Insertion-only item capability for display furniture.
+ * Hoppers can feed one item at a time through the top or sides; extraction is handled by player interactions.
+ */
 abstract class TileEntityDisplayStorage extends TileEntity {
 	private final IItemHandler feed = new IItemHandler() {
 		@Override

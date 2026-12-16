@@ -1,0 +1,9 @@
+{
+  "parent": "ironagefurniture:block/template_storage_bench_padded_left",
+  "textures": {
+    "upholstery": "minecraft:blocks/wool_colored_red",
+    "log": "forestry:blocks/wood/bark.citrus",
+    "planks": "forestry:blocks/wood/planks.citrus",
+    "particle": "forestry:blocks/wood/bark.citrus"
+  }
+}

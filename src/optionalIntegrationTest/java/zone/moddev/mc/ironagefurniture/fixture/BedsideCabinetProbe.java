@@ -3,14 +3,14 @@ package zone.moddev.mc.ironagefurniture.fixture;
 import java.util.List;
 import java.util.UUID;
 
-import com.mojang.authlib.GameProfile;
-import org.apache.logging.log4j.LogManager;
-
 import zone.moddev.mc.ironagefurniture.BlockObjectHolder;
 import zone.moddev.mc.ironagefurniture.Ironagefurniture;
-import zone.moddev.mc.ironagefurniture.api.Blocks.BedsideCabinet;
 import zone.moddev.mc.ironagefurniture.api.surface.FurnitureSurfaceDisplay;
+import zone.moddev.mc.ironagefurniture.api.Blocks.BedsideCabinet;
 import zone.moddev.mc.ironagefurniture.api.tile.TileEntityBedsideCabinet;
+
+import com.mojang.authlib.GameProfile;
+import org.apache.logging.log4j.LogManager;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockHopper;
@@ -38,6 +38,7 @@ import net.minecraftforge.items.CapabilityItemHandler;
 import net.minecraftforge.items.IItemHandler;
 
 final class BedsideCabinetProbe {
+
 	private static final BlockPos SAVED_POS = new BlockPos(80, 120, 305);
 
 	private BedsideCabinetProbe() { }
@@ -60,8 +61,8 @@ final class BedsideCabinetProbe {
 
 		world.setBlockState(SAVED_POS, cabinet.getDefaultState().withProperty(BedsideCabinet.FACING, EnumFacing.EAST));
 		TileEntityBedsideCabinet saved = (TileEntityBedsideCabinet)world.getTileEntity(SAVED_POS);
-		saved.getDrawer(true).setInventorySlotContents(8, savedBook());
-		saved.getDrawer(false).setInventorySlotContents(0, savedApple());
+		saved.getDrawer("upper").setInventorySlotContents(8, savedBook());
+		saved.getDrawer("lower").setInventorySlotContents(0, savedApple());
 		saved.getSurfaceSetting().setSingleItem(savedDisplay(), EnumFacing.EAST);
 		saved.markSurfaceSettingChanged();
 
@@ -77,9 +78,9 @@ final class BedsideCabinetProbe {
 
 		TileEntityBedsideCabinet cabinet = (TileEntityBedsideCabinet)loaded;
 		require(world.getBlockState(SAVED_POS).getValue(BedsideCabinet.FACING) == EnumFacing.EAST
-			&& ItemStack.areItemStacksEqual(cabinet.getDrawer(true).getStackInSlot(8), savedBook())
-			&& ItemStack.areItemStacksEqual(cabinet.getDrawer(false).getStackInSlot(0), savedApple())
-			&& stored(cabinet, savedDisplay()) && !cabinet.isDrawerOpen(true) && !cabinet.isDrawerOpen(false),
+			&& ItemStack.areItemStacksEqual(cabinet.getDrawer("upper").getStackInSlot(8), savedBook())
+			&& ItemStack.areItemStacksEqual(cabinet.getDrawer("lower").getStackInSlot(0), savedApple())
+			&& stored(cabinet, savedDisplay()) && !cabinet.isDrawerOpen("upper") && !cabinet.isDrawerOpen("lower"),
 			"Saved bedside cabinet lost its facing, independent inventories or display");
 		LogManager.getLogger().info("IAF BEDSIDE CABINET WORLD RELOAD PASSED: distinct drawer inventories, tabletop and facing");
 	}
@@ -103,8 +104,8 @@ final class BedsideCabinetProbe {
 		player.inventory.clear();
 		TileEntity tile = world.getTileEntity(pos);
 		TileEntityBedsideCabinet cabinet = (TileEntityBedsideCabinet)tile;
-		IInventory upper = cabinet.getDrawer(true);
-		IInventory lower = cabinet.getDrawer(false);
+		IInventory upper = cabinet.getDrawer("upper");
+		IInventory lower = cabinet.getDrawer("lower");
 		verifyHoppers(world, pos, tile, face);
 
 		ItemStack first = new ItemStack(Items.BOOK, 3).setStackDisplayName("Bedside reading");
@@ -113,21 +114,21 @@ final class BedsideCabinetProbe {
 		lower.setInventorySlotContents(8, second.copy());
 
 		openDrawer(world, player, pos, face, true, upper);
-		require(cabinet.isDrawerOpen(true) && !cabinet.isDrawerOpen(false), "Upper drawer opened the wrong model");
+		require(cabinet.isDrawerOpen("upper") && !cabinet.isDrawerOpen("lower"), "Upper drawer opened the wrong model");
 		Container upperView = new ContainerChest(other.inventory, upper, other);
 		Container lowerView = new ContainerChest(other.inventory, lower, other);
-		require(cabinet.isDrawerOpen(true) && cabinet.isDrawerOpen(false), "Two drawers could not open independently");
+		require(cabinet.isDrawerOpen("upper") && cabinet.isDrawerOpen("lower"), "Two drawers could not open independently");
 		Container active = player.openContainer;
 		require(ItemStack.areItemStacksEqual(active.transferStackInSlot(player, 8), first)
 			&& upper.getStackInSlot(8) == null && ItemStack.areItemStacksEqual(lower.getStackInSlot(8), second),
 			"Shift-click touched the wrong drawer or lost NBT");
 		player.closeScreen();
-		require(cabinet.isDrawerOpen(true), "Closing one viewer closed another player's drawer");
+		require(cabinet.isDrawerOpen("upper"), "Closing one viewer closed another player's drawer");
 		upperView.onContainerClosed(other);
-		require(!cabinet.isDrawerOpen(true) && cabinet.isDrawerOpen(false), "Closing upper drawer closed the lower drawer");
+		require(!cabinet.isDrawerOpen("upper") && cabinet.isDrawerOpen("lower"), "Closing upper drawer closed the lower drawer");
 		lowerView.onContainerClosed(other);
 		openDrawer(world, player, pos, face, false, lower);
-		require(!cabinet.isDrawerOpen(true) && cabinet.isDrawerOpen(false), "Lower drawer opened the wrong model");
+		require(!cabinet.isDrawerOpen("upper") && cabinet.isDrawerOpen("lower"), "Lower drawer opened the wrong model");
 		player.closeScreen();
 		upper.setInventorySlotContents(8, first.copy());
 
@@ -144,7 +145,8 @@ final class BedsideCabinetProbe {
 		world.setTileEntity(pos, loaded);
 		cabinet = (TileEntityBedsideCabinet)loaded;
 		NBTTagCompound update = loaded.getUpdateTag();
-		require(!update.hasKey("UpperItems") && !update.hasKey("LowerItems"), "Drawer contents leaked in the visual update packet");
+		require(!update.hasKey(BedsideCabinet.DEFINITION.getDrawer("upper").getSavedItemsTag())
+			&& !update.hasKey(BedsideCabinet.DEFINITION.getDrawer("lower").getSavedItemsTag()), "Drawer contents leaked in the visual update packet");
 
 		click(world, player, pos, EnumFacing.UP, top, null);
 		require(!cabinet.getSurfaceSetting().hasAnyItem() && world.isAirBlock(pos.up()), "Tabletop could not be retrieved");
@@ -158,7 +160,7 @@ final class BedsideCabinetProbe {
 		require(player.interactionManager.tryHarvestBlock(pos), "Could not mine bedside cabinet");
 		require(world.isAirBlock(pos) && world.isAirBlock(pos.up()), "Breaking cabinet left a ghost display");
 		require(count(world, pos, first) == 3 && count(world, pos, second) == 7 && count(world, pos, decoration) == 1
-			&& count(world, pos, new ItemStack(block)) == 1, "Cabinet drops did not match the two drawers and the display");
+			&& count(world, pos, new ItemStack(block)) == 1, "CabinetBlock drops did not match the two drawers and the display");
 	}
 
 	private static void verifyHoppers(WorldServer world, BlockPos pos, TileEntity cabinet, EnumFacing facing) {

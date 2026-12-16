@@ -1,37 +1,20 @@
 package zone.moddev.mc.ironagefurniture.api.tile;
 
 import zone.moddev.mc.ironagefurniture.api.Blocks.StorageBarrel;
-import zone.moddev.mc.skysfurniturecore.api.vessel.BarrelTile;
+import zone.moddev.mc.skysfurniturecore.api.storage.StorageBarrelTile;
+import zone.moddev.mc.skysfurniturecore.api.vessel.VesselDefinition;
 
-import net.minecraft.block.Block;
-import net.minecraft.util.ResourceLocation;
+public class TileEntityBarrel extends StorageBarrelTile {
 
-/** Keeps the original Iron Age tile identity and bulk-storage rules. */
-public class TileEntityBarrel extends BarrelTile {
-	public TileEntityBarrel() { }
+	public TileEntityBarrel() {
+		super(StorageBarrel.DESIGN);
+	}
 
 	protected TileEntityBarrel(int capacity) {
-		super(capacity);
-	}
-
-	@Override
-	public boolean isBulkBarrel() {
-		if (this.isInvalid() || this.world == null || !this.world.isBlockLoaded(this.pos)
-				|| this.world.getTileEntity(this.pos) != this) {
-			return false;
-		}
-
-		Block block = this.world.getBlockState(this.pos).getBlock();
-		return block instanceof StorageBarrel && ((StorageBarrel)block).supportsBulkStorage();
-	}
-
-	@Override
-	public String getContainerNameKey() {
-		return "container.ironagefurniture.barrel";
-	}
-
-	@Override
-	public ResourceLocation getAgingVesselType() {
-		return this.getClass() == TileEntityBarrel.class ? super.getAgingVesselType() : null;
+		super(VesselDefinition.builder()
+			.fluidCapacityMb(capacity)
+			.titleKey("container.ironagefurniture.barrel")
+			.bulkStorageTitleKey("gui.ironagefurniture.bulk_barrel.title")
+			.build());
 	}
 }

@@ -1,195 +1,67 @@
 package zone.moddev.mc.ironagefurniture.api.Blocks;
 
-import java.util.List;
+import static zone.moddev.mc.ironagefurniture.api.lighting.IafLighting.block;
 
-import zone.moddev.mc.ironagefurniture.BlockObjectHolder;
-import net.minecraft.block.Block;
+import zone.moddev.mc.ironagefurniture.api.lighting.IafLightAppearance;
+import zone.moddev.mc.ironagefurniture.api.lighting.IafLighting;
+import zone.moddev.mc.ironagefurniture.api.lighting.LightVariant;
+import zone.moddev.mc.ironagefurniture.Ironagefurniture;
+import zone.moddev.mc.skysfurniturecore.api.geometry.FurnitureBounds;
+import zone.moddev.mc.skysfurniturecore.api.lighting.LightAppearance;
+import zone.moddev.mc.skysfurniturecore.api.lighting.LightDefinition;
+import zone.moddev.mc.skysfurniturecore.api.lighting.LightDefinition.Link;
+import zone.moddev.mc.skysfurniturecore.api.lighting.LightGeometry;
+import zone.moddev.mc.skysfurniturecore.api.lighting.WallRemovableLightMountBlock;
+
 import net.minecraft.block.material.Material;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.entity.Entity;
-import net.minecraft.util.EnumParticleTypes;
+import net.minecraft.block.SoundType;
+import net.minecraft.init.Items;
+import net.minecraft.init.Blocks;
 import net.minecraft.util.EnumFacing;
-import net.minecraft.util.math.AxisAlignedBB;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.RayTraceResult;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.IBlockAccess;
-import net.minecraft.world.World;
+import net.minecraft.util.ResourceLocation;
 
-import javax.annotation.Nullable;
+/** Wall-mounted holder containing one torch; inserting another selects the twin-torch wall block. */
+public class LightSourceSconceTorchWall extends WallRemovableLightMountBlock {
 
-public class LightSourceSconceTorchWall extends LightSourceSconceTorchFloor {
-    private static final AxisAlignedBB AABB_EAST = new AxisAlignedBB(
-        0.0 / 16.0, 2.0 / 16.0, 5.5 / 16.0,
-        6.5 / 16.0, 13.0 / 16.0, 10.5 / 16.0
-    );
+	static final LightGeometry GEOMETRY = LightGeometry.rotated(EnumFacing.EAST,
+		FurnitureBounds.builder().widthPixels(6.5).centreXPixels(3.25).depthPixels(5).bottomPixels(2).heightPixels(11).build());
 
-    private static final AxisAlignedBB AABB_NORTH = rotateCounterClockwise(AABB_EAST);
-    private static final AxisAlignedBB AABB_SOUTH = rotateClockwise(AABB_EAST);
-    private static final AxisAlignedBB AABB_WEST = rotateHalfTurn(AABB_EAST);
+	private final LightDefinition lightDefinition;
 
-    public LightSourceSconceTorchWall(Material materialIn, String name, float resistance, float hardness) {
-        super(materialIn, name, resistance, hardness);
-    }
-
-    private static AxisAlignedBB rotateClockwise(AxisAlignedBB bb) {
-        return new AxisAlignedBB(
-            1.0D - bb.maxZ,
-            bb.minY,
-            bb.minX,
-            1.0D - bb.minZ,
-            bb.maxY,
-            bb.maxX
-        );
-    }
-
-    private static AxisAlignedBB rotateHalfTurn(AxisAlignedBB bb) {
-        return new AxisAlignedBB(
-            1.0D - bb.maxX,
-            bb.minY,
-            1.0D - bb.maxZ,
-            1.0D - bb.minX,
-            bb.maxY,
-            1.0D - bb.minZ
-        );
-    }
-
-    private static AxisAlignedBB rotateCounterClockwise(AxisAlignedBB bb) {
-        return new AxisAlignedBB(
-            bb.minZ,
-            bb.minY,
-            1.0D - bb.maxX,
-            bb.maxZ,
-            bb.maxY,
-            1.0D - bb.minX
-        );
-    }
-
-    private AxisAlignedBB getShape(IBlockState state) {
-        switch (state.getValue(FACING)) {
-            case NORTH:
-                return AABB_NORTH;
-            case SOUTH:
-                return AABB_SOUTH;
-            case WEST:
-                return AABB_WEST;
-            default:
-                return AABB_EAST;
-        }
-    }
-
-    @Override
-    public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess source, BlockPos pos) {
-        return getShape(state);
-    }
-
-    @Override
-    public void addCollisionBoxToList(IBlockState state, World worldIn, BlockPos pos,
-            AxisAlignedBB entityBox, List<AxisAlignedBB> collidingBoxes, Entity entityIn) {
-        super.addCollisionBoxToList(pos, entityBox, collidingBoxes, getShape(state));
-    }
-
-    @Override
-    public AxisAlignedBB getSelectedBoundingBox(IBlockState state, World worldIn, BlockPos pos) {
-        return getShape(state).offset(pos);
-    }
-
-    @Nullable
-    @Override
-    public RayTraceResult collisionRayTrace(IBlockState state, World worldIn, BlockPos pos, Vec3d start, Vec3d end) {
-        return this.rayTrace(pos, start, end, getShape(state));
-    }
-
-    @Override
-    public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn) {
-        EnumFacing facing = state.getValue(FACING);
-        BlockPos behind = pos.offset(facing.getOpposite());
-        if (!worldIn.getBlockState(behind).isSideSolid(worldIn, behind, facing)) {
-            if (!worldIn.isRemote) {
-                this.dropBlockAsItem(worldIn, pos, state, 0);
-            }
-            worldIn.setBlockToAir(pos);
-        }
-    }
-
-    @Override
-    public void randomDisplayTick(IBlockState state, World world, BlockPos pos, java.util.Random rand) {
-        if (HasFlame()) {
-            EnumFacing facing = state.getValue(FACING);
-            double baseX;
-            double baseZ;
-
-            switch (facing) {
-                case WEST:
-                    baseX = 0.4D;
-                    baseZ = 0.5D;
-                    break;
-                case NORTH:
-                    baseX = 0.5D;
-                    baseZ = 0.4D;
-                    break;
-                case SOUTH:
-                    baseX = 0.5D;
-                    baseZ = 0.6D;
-                    break;
-                default:
-                    baseX = 0.6D;
-                    baseZ = 0.5D;
-                    break;
-            }
-
-            EnumFacing opposite = facing.getOpposite();
-            double x = pos.getX() + baseX + (0.27D * opposite.getFrontOffsetX());
-            double y = pos.getY() + 1.02D;
-            double z = pos.getZ() + baseZ + (0.27D * opposite.getFrontOffsetZ());
-
-            world.spawnParticle(EnumParticleTypes.SMOKE_NORMAL, x, y, z, 0.0D, 0.0D, 0.0D);
-            world.spawnParticle(EnumParticleTypes.FLAME, x, y, z, 0.0D, 0.0D, 0.0D);
-        }
-    }
-
-    @Override
-    protected Block DropVariant() {
-        return BlockObjectHolder.light_metal_ironage_sconce_wall_empty_iron;
-    }
-
-    @Override
-    protected Block GetWallVariant() {
-        return BlockObjectHolder.light_metal_ironage_sconce_wall_torch_iron;
-    }
-
-    @Override
-    protected Block GetGlowVariant() {
-        return BlockObjectHolder.light_metal_ironage_sconce_wall_glow_iron;
-    }
-
-    @Override
-    protected Block GetTorchVariant() {
-        return BlockObjectHolder.light_metal_ironage_sconce_wall_torch_iron;
-    }
-
-	@Override
-	protected Block GetTwinTorchVariant() {
-		return BlockObjectHolder.light_metal_ironage_sconce_wall_torch_iron_twin;
+	public LightSourceSconceTorchWall(Material materialIn, String name, float resistance, float hardness) {
+		super(materialIn, name, resistance, Math.max(4.0F, hardness));
+		this.setSoundType(SoundType.METAL);
+		this.setHarvestLevel("pickaxe", 1);
+		this.lightDefinition = this.createLightDefinition();
+		this.setLightLevel(this.lightDefinition.getBrightness() / 15F);
+		this.setCreativeTab(Ironagefurniture.ironagefurnitureTab);
 	}
 
-    @Override
-    protected Block GetLavaVariant() {
-        return BlockObjectHolder.light_metal_ironage_sconce_wall_lava_iron;
-    }
+	private LightDefinition createLightDefinition() {
+		return LightDefinition.builder().geometry(GEOMETRY)
+			.effectKey(new ResourceLocation("ironagefurniture", "sconce_wall_torch"))
+			.brightness(14)
+			.link(Link.ITEM, () -> block(LightVariant.SCONCE_FLOOR_EMPTY))
+			.link(Link.HOLDER_ITEM, () -> block(LightVariant.SCONCE_FLOOR_EMPTY))
+			.link(Link.EMPTY, () -> block(LightVariant.SCONCE_WALL_EMPTY))
+			.link(Link.CONTENT, () -> Blocks.TORCH)
+			.link(Link.WALL, () -> block(LightVariant.SCONCE_WALL_TORCH))
+			.link(Link.LIT, () -> block(LightVariant.SCONCE_WALL_TORCH))
+			.link(Link.UNLIT, () -> block(LightVariant.SCONCE_WALL_TORCH_UNLIT))
+			.link(Link.EXTRA, () -> block(LightVariant.SCONCE_WALL_TORCH_TWIN))
+			.holderItems(IafLighting::isHolder)
+			.sourceItems(IafLighting::isLightSource)
+			.useItem(stack -> stack.getItem() == Items.WATER_BUCKET, Link.UNLIT)
+			.build();
+	}
 
-    @Override
-    protected Block GetRedTorchVariant() {
-        return BlockObjectHolder.light_metal_ironage_sconce_wall_redtorch_iron;
-    }
+	@Override
+	protected LightDefinition getLightDefinition() {
+		return this.lightDefinition;
+	}
 
-    @Override
-    protected Block GetRedVariant() {
-        return BlockObjectHolder.light_metal_ironage_sconce_wall_red_iron;
-    }
-
-    @Override
-    protected Block GetUnlitTorchVariant() {
-        return BlockObjectHolder.light_metal_ironage_sconce_wall_torch_iron_unlit;
-    }
+	@Override
+	protected LightAppearance getLightAppearance() {
+		return IafLightAppearance.INSTANCE;
+	}
 }

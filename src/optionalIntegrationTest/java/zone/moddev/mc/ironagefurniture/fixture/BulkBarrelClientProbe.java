@@ -2,12 +2,12 @@ package zone.moddev.mc.ironagefurniture.fixture;
 
 import java.util.concurrent.Future;
 
-import org.apache.logging.log4j.LogManager;
+import zone.moddev.mc.skysfurniturecore.api.block.StorageBarrelBlock;
+import zone.moddev.mc.skysfurniturecore.api.container.ContainerBulkBarrel;
+import zone.moddev.mc.skysfurniturecore.api.storage.StorageBarrelTile;
+import zone.moddev.mc.skysfurniturecore.client.gui.GuiBulkBarrel;
 
-import zone.moddev.mc.ironagefurniture.api.Blocks.StorageBarrel;
-import zone.moddev.mc.ironagefurniture.api.container.ContainerBulkBarrel;
-import zone.moddev.mc.ironagefurniture.api.tile.TileEntityBarrel;
-import zone.moddev.mc.ironagefurniture.client.gui.GuiBulkBarrel;
+import org.apache.logging.log4j.LogManager;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
@@ -29,6 +29,7 @@ import net.minecraftforge.fml.relauncher.Side;
 
 @Mod.EventBusSubscriber(Side.CLIENT)
 public final class BulkBarrelClientProbe {
+
 	private static BlockPos pos;
 	private static Future<?> pending;
 	private static int step;
@@ -71,11 +72,11 @@ public final class BulkBarrelClientProbe {
 			}
 
 			TileEntity found = client.world.getTileEntity(pos);
-			if (!(found instanceof TileEntityBarrel)) {
+			if (!(found instanceof StorageBarrelTile)) {
 				return;
 			}
 
-			TileEntityBarrel tile = (TileEntityBarrel)found;
+			StorageBarrelTile tile = (StorageBarrelTile)found;
 			int count = tile.getBulkStorage().getCount();
 			if (step == 0 && count == 0 && ItemStack.areItemStacksEqual(client.player.getHeldItemMainhand(), potatoes(64))) {
 				require(!open(client), "Empty barrel rendered open");
@@ -146,7 +147,7 @@ public final class BulkBarrelClientProbe {
 
 	private static boolean open(Minecraft client) {
 		IBlockState state = client.world.getBlockState(pos);
-		return state.getBlock().getActualState(state, client.world, pos).getValue(StorageBarrel.OPEN);
+		return state.getBlock().getActualState(state, client.world, pos).getValue(StorageBarrelBlock.OPEN);
 	}
 
 	private static void click(Minecraft client, EnumFacing side) {

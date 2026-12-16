@@ -4975,3 +4975,5 @@ tile.ironagefurniture.side_barrel_wood_ironage_spruce.name=Liegendes Fass (Ficht
 tile.ironagefurniture.bottle_rack_wood_ironage_spruce.name=Flaschenregal (Fichte)
 tile.ironagefurniture.produce_tray.spruce.name=Obstkiste (Fichte)
 tile.ironagefurniture.produce_rack.spruce.name=Marktregal (Fichte)
+
+tile.ironagefurniture.cabinet_storage_example_wardrobe.name=Storage API Example Wardrobe

@@ -1,37 +1,38 @@
 package zone.moddev.mc.ironagefurniture.api;
 
-import zone.moddev.mc.ironagefurniture.Ironagefurniture;
 import zone.moddev.mc.ironagefurniture.api.Blocks.BedsideCabinet;
 import zone.moddev.mc.ironagefurniture.api.Blocks.BottleRack;
-import zone.moddev.mc.ironagefurniture.api.Blocks.Cabinet;
-import zone.moddev.mc.ironagefurniture.api.Blocks.DiningTable;
-import zone.moddev.mc.ironagefurniture.api.Blocks.DrawerUnit;
+import zone.moddev.mc.skysfurniturecore.api.block.JoinedStorageBlock;
 import zone.moddev.mc.ironagefurniture.api.Blocks.GlassVaseBlock;
 import zone.moddev.mc.ironagefurniture.api.Blocks.LightSourceLava;
-import zone.moddev.mc.ironagefurniture.api.Blocks.MultiBlockBed;
-import zone.moddev.mc.ironagefurniture.api.Blocks.MultiBlockChair;
-import zone.moddev.mc.ironagefurniture.api.Blocks.MultiBlockWoodBed;
+import zone.moddev.mc.ironagefurniture.api.Blocks.LightHolderSconceFloor;
+import zone.moddev.mc.skysfurniturecore.api.bedding.MultipartBedBlock;
+import zone.moddev.mc.skysfurniturecore.api.block.ProduceFurnitureBlock;
 import zone.moddev.mc.ironagefurniture.api.Blocks.ShelvingUnit;
-import zone.moddev.mc.ironagefurniture.api.Blocks.StorageBarrel;
 import zone.moddev.mc.ironagefurniture.api.Blocks.StorageBench;
 import zone.moddev.mc.ironagefurniture.api.Blocks.StorageCrate;
 import zone.moddev.mc.ironagefurniture.api.Blocks.ToolRack;
-import zone.moddev.mc.ironagefurniture.api.Blocks.ProduceFurniture;
 import zone.moddev.mc.ironagefurniture.api.Blocks.WallShelf;
-import zone.moddev.mc.ironagefurniture.api.Items.ItemBlockBarrel;
-import zone.moddev.mc.ironagefurniture.api.Items.ItemBlockCrate;
 import zone.moddev.mc.ironagefurniture.api.Items.ItemBlockBottleRack;
 import zone.moddev.mc.ironagefurniture.api.Items.ItemBlockGlassVase;
 import zone.moddev.mc.ironagefurniture.api.Items.ItemBlockMetalVariant;
-import zone.moddev.mc.ironagefurniture.api.Items.ItemBlockPaddedBench;
-import zone.moddev.mc.ironagefurniture.api.Items.ItemBlockProduceFurniture;
-import zone.moddev.mc.ironagefurniture.api.Items.ItemBlockRack;
-import zone.moddev.mc.ironagefurniture.api.Items.ItemBlockStorageBench;
+import zone.moddev.mc.ironagefurniture.api.Items.ItemBlockSconce;
 import zone.moddev.mc.ironagefurniture.api.Items.ItemBlockThrowableLavaLamp;
-import zone.moddev.mc.ironagefurniture.api.Items.ItemBlockUpholsteredFurniture;
-import zone.moddev.mc.ironagefurniture.api.Items.ItemBlockWallShelf;
 import zone.moddev.mc.ironagefurniture.init.FurnitureCreativeTabs;
 import zone.moddev.mc.ironagefurniture.init.ItemInitialiser;
+import zone.moddev.mc.ironagefurniture.Ironagefurniture;
+import zone.moddev.mc.skysfurniturecore.api.block.CabinetBlock;
+import zone.moddev.mc.skysfurniturecore.api.block.StorageBarrelBlock;
+import zone.moddev.mc.skysfurniturecore.api.block.TableBlock;
+import zone.moddev.mc.skysfurniturecore.api.item.ItemBlockBarrel;
+import zone.moddev.mc.skysfurniturecore.api.item.ItemBlockCrate;
+import zone.moddev.mc.skysfurniturecore.api.item.ItemBlockPaddedBench;
+import zone.moddev.mc.skysfurniturecore.api.item.ItemBlockProduceFurniture;
+import zone.moddev.mc.skysfurniturecore.api.item.ItemBlockRack;
+import zone.moddev.mc.skysfurniturecore.api.item.ItemBlockStorageBench;
+import zone.moddev.mc.skysfurniturecore.api.item.ItemBlockUpholsteredFurniture;
+import zone.moddev.mc.skysfurniturecore.api.item.ItemBlockWallShelf;
+import zone.moddev.mc.skysfurniturecore.api.seating.MultiPartChairBlock;
 
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
@@ -56,10 +57,10 @@ final class FurnitureRegistration {
 
 		Ironagefurniture.BlockRegistry.put(name, block);
 
-		if (block instanceof DiningTable || block instanceof Cabinet || block instanceof BedsideCabinet || block instanceof WallShelf
-				|| block instanceof StorageBarrel || block instanceof StorageCrate || block instanceof BottleRack
-				|| block instanceof ShelvingUnit || block instanceof DrawerUnit || block instanceof StorageBench
-				|| block instanceof ToolRack || block instanceof ProduceFurniture) {
+		if (block instanceof TableBlock || block instanceof CabinetBlock || block instanceof BedsideCabinet || block instanceof WallShelf
+				|| block instanceof StorageBarrelBlock || block instanceof StorageCrate || block instanceof BottleRack
+				|| block instanceof ShelvingUnit || block instanceof JoinedStorageBlock || block instanceof StorageBench
+				|| block instanceof ToolRack || block instanceof ProduceFurnitureBlock) {
 			Blocks.FIRE.setFireInfo(block, 5, 20);
 		}
 
@@ -67,20 +68,24 @@ final class FurnitureRegistration {
 	}
 
 	private static ItemBlock createItemBlock(Block block) {
-		if (block instanceof ProduceFurniture) {
-			return new ItemBlockProduceFurniture((ProduceFurniture)block);
+		if (block instanceof ProduceFurnitureBlock) {
+			return new ItemBlockProduceFurniture((ProduceFurnitureBlock)block)
+				.unavailableContentsTooltipKey("item.ironagefurniture.produce_tray.unavailable");
 		}
 
 		if (block instanceof StorageBench) {
-			return new ItemBlockStorageBench(block);
+			return new ItemBlockStorageBench(block)
+				.colourNamePrefix("item.ironagefurniture.upholstery.")
+				.paddedNameKey("item.ironagefurniture.padded_storage_bench");
 		}
 
-		if (block instanceof StorageBarrel) {
+		if (block instanceof StorageBarrelBlock) {
 			return new ItemBlockBarrel(block);
 		}
 
 		if (block instanceof StorageCrate) {
-			return new ItemBlockCrate(block);
+			return new ItemBlockCrate(block)
+				.packedTooltipKey("item.ironagefurniture.crate.packed");
 		}
 
 		if (block instanceof BottleRack) {
@@ -95,8 +100,13 @@ final class FurnitureRegistration {
 			return new ItemBlockGlassVase(block);
 		}
 
-		if (block instanceof MultiBlockBed || block instanceof MultiBlockWoodBed || block instanceof MultiBlockChair) {
-			return new ItemBlockUpholsteredFurniture(block);
+		if (block instanceof MultipartBedBlock || block instanceof MultiPartChairBlock) {
+			return new ItemBlockUpholsteredFurniture(block)
+				.colourNamePrefix("item.ironagefurniture.upholstery.");
+		}
+
+		if (block instanceof LightHolderSconceFloor) {
+			return new ItemBlockSconce(block);
 		}
 
 		if (MetalVariantHelper.isMetalVariantBlock(block)) {

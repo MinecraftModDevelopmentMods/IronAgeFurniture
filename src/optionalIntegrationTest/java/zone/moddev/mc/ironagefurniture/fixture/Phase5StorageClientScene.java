@@ -1,25 +1,41 @@
 package zone.moddev.mc.ironagefurniture.fixture;
 
-import zone.moddev.mc.ironagefurniture.api.Blocks.ProduceFurniture;
-import zone.moddev.mc.ironagefurniture.api.Items.ItemBlockProduceFurniture;
-import zone.moddev.mc.ironagefurniture.api.tile.ProduceTray;
-import zone.moddev.mc.ironagefurniture.api.tile.TileEntityProduceFurniture;
-import zone.moddev.mc.ironagefurniture.api.Blocks.*;
-import zone.moddev.mc.ironagefurniture.api.tile.*;
+import java.util.List;
+
 import zone.moddev.mc.ironagefurniture.BlockObjectHolder;
 import zone.moddev.mc.ironagefurniture.Ironagefurniture;
-import zone.moddev.mc.ironagefurniture.api.VasePlantHelper;
-import zone.moddev.mc.ironagefurniture.api.Enumerations.PaddedBenchColour;
-import zone.moddev.mc.ironagefurniture.api.Items.ItemBlockStorageBench;
-import zone.moddev.mc.ironagefurniture.api.PaddedBenchColourHelper;
-import java.util.List;
+import zone.moddev.mc.ironagefurniture.api.Blocks.*;
+import zone.moddev.mc.ironagefurniture.api.tile.*;
+import zone.moddev.mc.ironagefurniture.api.Blocks.BedsideCabinet;
+import zone.moddev.mc.skysfurniturecore.api.block.BottleRackBlock;
+import zone.moddev.mc.skysfurniturecore.api.block.CabinetBlock;
+import zone.moddev.mc.skysfurniturecore.api.block.ConnectedRackBlock;
+import zone.moddev.mc.skysfurniturecore.api.block.CrateBlock;
+import zone.moddev.mc.skysfurniturecore.api.block.ProduceFurnitureBlock;
+import zone.moddev.mc.skysfurniturecore.api.block.HorizontalVesselBlock;
+import zone.moddev.mc.skysfurniturecore.api.block.StorageBenchBlock;
+import zone.moddev.mc.skysfurniturecore.api.item.ItemBlockProduceFurniture;
+import zone.moddev.mc.skysfurniturecore.api.item.ItemBlockStorageBench;
+import zone.moddev.mc.ironagefurniture.api.tile.TileEntityBedsideCabinet;
+import zone.moddev.mc.skysfurniturecore.api.storage.BottleRackTile;
+import zone.moddev.mc.skysfurniturecore.api.storage.CrateTile;
+import zone.moddev.mc.skysfurniturecore.api.storage.ProduceFurnitureTile;
+import zone.moddev.mc.skysfurniturecore.api.storage.ProduceTray;
+import zone.moddev.mc.skysfurniturecore.api.storage.ShelvingUnitTile;
+import zone.moddev.mc.skysfurniturecore.api.storage.StorageBarrelTile;
+import zone.moddev.mc.skysfurniturecore.api.surface.SurfaceSetting;
+import zone.moddev.mc.skysfurniturecore.api.surface.VasePlantHelper;
+import zone.moddev.mc.skysfurniturecore.api.upholstery.PaddedBenchColour;
+import zone.moddev.mc.skysfurniturecore.api.upholstery.PaddedBenchColourHelper;
+import zone.moddev.mc.skysfurniturecore.client.gui.GuiBarrel;
+
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockHorizontal;
 import net.minecraft.block.state.IBlockState;
-import net.minecraft.client.renderer.block.model.IBakedModel;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.renderer.RenderHelper;
+import net.minecraft.client.renderer.block.model.IBakedModel;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.init.PotionTypes;
@@ -41,28 +57,28 @@ final class Phase5StorageClientScene {
 		for(int x=0;x<4;x++) for(int y=0;y<2;y++) {
 			String prefix=x<2?"cabinet_wood_ironage_":"half_cabinet_wood_ironage_";
 			Block cabinet=Block.getBlockFromName("ironagefurniture:"+prefix+"birch");
-			client.world.setBlockState(origin.add(x,y,3),cabinet.getDefaultState().withProperty(Cabinet.FACING,EnumFacing.NORTH),2);
+			client.world.setBlockState(origin.add(x,y,3),cabinet.getDefaultState().withProperty(CabinetBlock.FACING,EnumFacing.NORTH),2);
 		}
 		Block rack=Block.getBlockFromName("ironagefurniture:bottle_rack_wood_ironage_oak");
 		BlockPos rackPos=origin.add(5,0,3);
-		client.world.setBlockState(rackPos,rack.getDefaultState().withProperty(BottleRack.STANDING,true).withProperty(BottleRack.DATA,true),2);
-		TileEntityBottleRack tile=(TileEntityBottleRack)client.world.getTileEntity(rackPos);
+		client.world.setBlockState(rackPos,rack.getDefaultState().withProperty(BottleRackBlock.STANDING,true).withProperty(BottleRackBlock.DATA,true),2);
+		BottleRackTile tile=(BottleRackTile)client.world.getTileEntity(rackPos);
 		for(int slot=0;slot<9;slot++) tile.insertBottle(slot,new ItemStack(slot%2==0?Items.POTIONITEM:Items.GLASS_BOTTLE),EnumFacing.NORTH);
 		Block upright=Block.getBlockFromName("ironagefurniture:barrel_wood_ironage_oak");
 		client.world.setBlockState(origin.add(7,0,3),upright.getDefaultState(),2);
-		TileEntityBarrel barrel=(TileEntityBarrel)client.world.getTileEntity(origin.add(7,0,3));
+		StorageBarrelTile barrel=(StorageBarrelTile)client.world.getTileEntity(origin.add(7,0,3));
 		barrel.getFluidHandler().fill(new FluidStack(FluidRegistry.WATER,11000),true);
 		Block side=Block.getBlockFromName("ironagefurniture:side_barrel_wood_ironage_birch");
-		client.world.setBlockState(origin.add(8,0,3),side.getDefaultState().withProperty(SideBarrel.FACING,EnumFacing.NORTH),2);
+		client.world.setBlockState(origin.add(8,0,3),side.getDefaultState().withProperty(HorizontalVesselBlock.FACING,EnumFacing.NORTH),2);
 		return origin;
 	}
 	static void gui(Minecraft client,BlockPos origin) {
-		TileEntityBarrel barrel=(TileEntityBarrel)client.world.getTileEntity(origin.add(7,0,3));
+		StorageBarrelTile barrel=(StorageBarrelTile)client.world.getTileEntity(origin.add(7,0,3));
 		String[] woods={"oak","spruce","birch","jungle","acacia","big_oak"};
 		for(int i=0;i<woods.length;i++) client.player.inventory.setInventorySlotContents(9+i,
 			new ItemStack(Block.getBlockFromName("ironagefurniture:bottle_rack_wood_ironage_"+woods[i])));
 		client.gameSettings.hideGUI=false;
-		client.displayGuiScreen(new zone.moddev.mc.ironagefurniture.client.gui.GuiBarrel(barrel));
+		client.displayGuiScreen(new GuiBarrel(barrel));
 	}
 
 	static BlockPos bulkBarrels(Minecraft client, BlockPos origin) {
@@ -89,14 +105,14 @@ final class Phase5StorageClientScene {
 			saved.setTag("BulkContents", bulk);
 			tile.readFromNBT(saved);
 			client.world.markBlockRangeForRenderUpdate(pos, pos);
-			((TileEntityBarrel)tile).writeLabel(EnumFacing.NORTH, new ItemStack(Items.SIGN), labels[index]);
+			((StorageBarrelTile)tile).writeLabel(EnumFacing.NORTH, new ItemStack(Items.SIGN), labels[index]);
 		}
 
 		BlockPos sidePos = origin.add(4, 0, 2);
 		Block side = Block.getBlockFromName("ironagefurniture:side_barrel_wood_ironage_birch");
 		client.world.setBlockState(sidePos.down(), Blocks.STONEBRICK.getDefaultState(), 2);
-		client.world.setBlockState(sidePos, side.getDefaultState().withProperty(SideBarrel.FACING, EnumFacing.NORTH), 2);
-		((TileEntityBarrel)client.world.getTileEntity(sidePos)).writeLabel(EnumFacing.NORTH, new ItemStack(Items.SIGN), "Cider");
+		client.world.setBlockState(sidePos, side.getDefaultState().withProperty(HorizontalVesselBlock.FACING, EnumFacing.NORTH), 2);
+		((StorageBarrelTile)client.world.getTileEntity(sidePos)).writeLabel(EnumFacing.NORTH, new ItemStack(Items.SIGN), "Cider");
 		return origin;
 	}
 
@@ -120,8 +136,8 @@ final class Phase5StorageClientScene {
 			TileEntityBedsideCabinet cabinet = (TileEntityBedsideCabinet)client.world.getTileEntity(pos);
 			cabinet.getSurfaceSetting().setSingleItem(items[i], EnumFacing.NORTH);
 			NBTTagCompound tag = cabinet.getUpdateTag();
-			tag.setBoolean("UpperOpen", (i & 1) != 0);
-			tag.setBoolean("LowerOpen", (i & 2) != 0);
+			tag.setBoolean(BedsideCabinet.DEFINITION.getDrawer("upper").getOpenStateTag(), (i & 1) != 0);
+			tag.setBoolean(BedsideCabinet.DEFINITION.getDrawer("lower").getOpenStateTag(), (i & 2) != 0);
 			cabinet.handleUpdateTag(tag);
 			client.world.markBlockRangeForRenderUpdate(pos, pos);
 		}
@@ -144,7 +160,7 @@ final class Phase5StorageClientScene {
 			BlockPos pos = origin.add(index, 0, 2);
 			PaddedBenchColour colour = colours[index];
 			IBlockState state = samples[index].getDefaultState().withProperty(BlockHorizontal.FACING, EnumFacing.NORTH)
-				.withProperty(StorageBench.PADDED, colour != null);
+				.withProperty(StorageBenchBlock.PADDED, colour != null);
 			client.world.setBlockState(pos, state, 2);
 
 			if (colour != null) {
@@ -182,8 +198,8 @@ final class Phase5StorageClientScene {
 			BlockPos pos = origin.add(i == 3 ? 1 : i, i == 3 ? 1 : 0, 2);
 			Block block = Ironagefurniture.BlockRegistry.get("crate_wood_ironage_" + woods[i]);
 			if (i < 3) client.world.setBlockState(pos.down(), Blocks.STONEBRICK.getDefaultState(), 2);
-			client.world.setBlockState(pos, block.getDefaultState().withProperty(StorageCrate.FACING, EnumFacing.NORTH), 2);
-			TileEntityCrate tile = (TileEntityCrate)client.world.getTileEntity(pos);
+			client.world.setBlockState(pos, block.getDefaultState().withProperty(CrateBlock.FACING, EnumFacing.NORTH), 2);
+			CrateTile tile = (CrateTile)client.world.getTileEntity(pos);
 			tile.setSealed((i & 1) != 0);
 			tile.writeLabel(new ItemStack(Items.SIGN), labels[i]);
 			client.world.markBlockRangeForRenderUpdate(pos, pos);
@@ -204,7 +220,7 @@ final class Phase5StorageClientScene {
 				if (!standing) client.world.setBlockState(origin.add(x,y,z+1), Blocks.STONEBRICK.getDefaultState(), 2);
 				Block rack=Block.getBlockFromName("ironagefurniture:bottle_rack_wood_ironage_"+(x<2?"oak":"birch"));
 				BlockPos pos=origin.add(x,y,z);
-				client.world.setBlockState(pos,rack.getDefaultState().withProperty(BottleRack.STANDING,standing),2);
+				client.world.setBlockState(pos,rack.getDefaultState().withProperty(BottleRackBlock.STANDING,standing),2);
 			}
 		}
 		return origin;
@@ -231,20 +247,20 @@ final class Phase5StorageClientScene {
 				}
 
 				client.world.setBlockState(pos, unit.getDefaultState()
-					.withProperty(RackBlock.STANDING, standing).withProperty(RackBlock.DATA, true), 2);
-				TileEntityShelvingUnit tile = (TileEntityShelvingUnit)client.world.getTileEntity(pos);
+					.withProperty(ConnectedRackBlock.STANDING, standing).withProperty(ConnectedRackBlock.DATA, true), 2);
+				ShelvingUnitTile tile = (ShelvingUnitTile)client.world.getTileEntity(pos);
 				if (x == 0 || x == 3) {
 					for (int index = 0; index < 5; index++) {
-						tile.getLevel(false).addMedia(new ItemStack(Items.BOOK));
+						tile.getLevel(0).addMedia(new ItemStack(Items.BOOK));
 					}
 					int discCount = y == 0 ? 4 : 10;
 					for (int index = 0; index < discCount; index++) {
-						tile.getLevel(true).addMedia(new ItemStack(Items.RECORD_CAT));
+						tile.getLevel(1).addMedia(new ItemStack(Items.RECORD_CAT));
 					}
 				} else if (x == 4 && y == 1) {
 					for (boolean upper : new boolean[] { false, true }) {
-						zone.moddev.mc.skysfurniturecore.api.surface.SurfaceSetting setting =
-							tile.getLevel(upper).getSurfaceSetting();
+						SurfaceSetting setting =
+							tile.getLevel(upper ? 1 : 0).getSurfaceSetting();
 						ItemStack rose = new ItemStack(Ironagefurniture.ItemRegistry.get("ornament_glass_vase"), 1, 3);
 						ItemStack daisy = new ItemStack(Ironagefurniture.ItemRegistry.get("ornament_glass_vase"), 1, 11);
 						VasePlantHelper.addPlant(rose, new ItemStack(Blocks.RED_FLOWER, 1, upper ? 4 : 0));
@@ -253,10 +269,10 @@ final class Phase5StorageClientScene {
 						setting.insert(daisy, EnumFacing.NORTH, 0.9F, 0.5F, EnumFacing.Axis.X);
 					}
 				} else {
-					tile.getLevel(false).getSurfaceSetting().setSingleItem(new ItemStack(Items.APPLE), EnumFacing.NORTH);
+					tile.getLevel(0).getSurfaceSetting().setSingleItem(new ItemStack(Items.APPLE), EnumFacing.NORTH);
 					int bottleCount = y == 0 ? 4 : 8;
 					for (int index = 0; index < bottleCount; index++) {
-						tile.getLevel(true).addMedia(bottles.get((index + y) % bottles.size()));
+						tile.getLevel(1).addMedia(bottles.get((index + y) % bottles.size()));
 					}
 				}
 			}
@@ -507,9 +523,9 @@ final class Phase5StorageClientScene {
 			new ItemStack(Items.HOPPER_MINECART), new ItemStack(Items.COMMAND_BLOCK_MINECART)
 		};
 		fillShelves(client, origin, samples, new int[] { 1, 1, 1, 1, 1, 1, 1, 1 });
-		TileEntityShelvingUnit shelf = (TileEntityShelvingUnit)client.world.getTileEntity(origin.add(1, 0, 2));
-		shelf.getLevel(false).setLabel(new ItemStack(Items.SIGN), "Transport");
-		shelf.getLevel(true).setLabel(new ItemStack(Items.SIGN), "Chest cart");
+		ShelvingUnitTile shelf = (ShelvingUnitTile)client.world.getTileEntity(origin.add(1, 0, 2));
+		shelf.getLevel(0).setLabel(new ItemStack(Items.SIGN), "Transport");
+		shelf.getLevel(1).setLabel(new ItemStack(Items.SIGN), "Chest cart");
 		return origin;
 	}
 
@@ -519,14 +535,14 @@ final class Phase5StorageClientScene {
 			BlockPos pos = origin.add(1 + column, 0, 2);
 			client.world.setBlockState(pos.down(), Blocks.STONEBRICK.getDefaultState(), 2);
 			client.world.setBlockState(pos, shelf.getDefaultState()
-				.withProperty(RackBlock.STANDING, true).withProperty(RackBlock.DATA, true), 2);
-			TileEntityShelvingUnit tile = (TileEntityShelvingUnit)client.world.getTileEntity(pos);
-			tile.getLevel(false).getSurfaceSetting().setSingleItem(
+				.withProperty(ConnectedRackBlock.STANDING, true).withProperty(ConnectedRackBlock.DATA, true), 2);
+			ShelvingUnitTile tile = (ShelvingUnitTile)client.world.getTileEntity(pos);
+			tile.getLevel(0).getSurfaceSetting().setSingleItem(
 				galleryPot(column == 0 ? new ItemStack(Blocks.TALLGRASS, 1, 2) : null), EnumFacing.NORTH);
-			tile.getLevel(true).getSurfaceSetting().setSingleItem(
+			tile.getLevel(1).getSurfaceSetting().setSingleItem(
 				galleryPot(new ItemStack(Blocks.RED_FLOWER, 1, column)), EnumFacing.NORTH);
-			tile.getLevel(false).setLabel(new ItemStack(Items.SIGN), column == 0 ? "Fern" : "Ready to plant");
-			tile.getLevel(true).setLabel(new ItemStack(Items.SIGN), column == 0 ? "Poppy" : "Blue orchid");
+			tile.getLevel(0).setLabel(new ItemStack(Items.SIGN), column == 0 ? "Fern" : "Ready to plant");
+			tile.getLevel(1).setLabel(new ItemStack(Items.SIGN), column == 0 ? "Poppy" : "Blue orchid");
 		}
 		return origin;
 	}
@@ -576,7 +592,7 @@ final class Phase5StorageClientScene {
 		}
 		for (int column = 0; column < 3; column++) {
 			BlockPos pos = origin.add(column, 0, 2);
-			TileEntityProduceFurniture rack = placeProduceRack(client, pos, rackBlock);
+			ProduceFurnitureTile rack = placeProduceRack(client, pos, rackBlock);
 			for (int slot = 0; slot < 3; slot++) {
 				rack.setTray(slot, produceSample(woods[slot], stock[3 * column + slot]));
 			}
@@ -586,21 +602,21 @@ final class Phase5StorageClientScene {
 
 		BlockPos pair = origin.add(4, 0, 2);
 		client.world.setBlockState(pair.down(), Blocks.STONEBRICK.getDefaultState(), 2);
-		client.world.setBlockState(pair, trayBlock.getDefaultState().withProperty(ProduceFurniture.SECOND, true), 2);
-		TileEntityProduceFurniture stack = (TileEntityProduceFurniture)client.world.getTileEntity(pair);
+		client.world.setBlockState(pair, trayBlock.getDefaultState().withProperty(ProduceFurnitureBlock.SECOND, true), 2);
+		ProduceFurnitureTile stack = (ProduceFurnitureTile)client.world.getTileEntity(pair);
 		stack.setTray(0, produceSample("spruce", stock[3]));
 		stack.setTray(1, produceSample("birch", stock[2]));
 		client.world.setBlockState(pair.up(), trayBlock.getDefaultState(), 2);
-		TileEntityProduceFurniture top = (TileEntityProduceFurniture)client.world.getTileEntity(pair.up());
+		ProduceFurnitureTile top = (ProduceFurnitureTile)client.world.getTileEntity(pair.up());
 		top.setTray(0, produceSample("oak", stock[1]));
 		return origin;
 	}
 
-	private static TileEntityProduceFurniture placeProduceRack(Minecraft client, BlockPos pos, Block rackBlock) {
+	private static ProduceFurnitureTile placeProduceRack(Minecraft client, BlockPos pos, Block rackBlock) {
 		client.world.setBlockState(pos.down(), Blocks.STONEBRICK.getDefaultState(), 2);
 		client.world.setBlockState(pos, rackBlock.getDefaultState(), 2);
-		client.world.setBlockState(pos.up(), rackBlock.getDefaultState().withProperty(ProduceFurniture.SECOND, true), 2);
-		TileEntityProduceFurniture rack = (TileEntityProduceFurniture)client.world.getTileEntity(pos);
+		client.world.setBlockState(pos.up(), rackBlock.getDefaultState().withProperty(ProduceFurnitureBlock.SECOND, true), 2);
+		ProduceFurnitureTile rack = (ProduceFurnitureTile)client.world.getTileEntity(pos);
 		rack.setWood("oak");
 		return rack;
 	}
@@ -617,7 +633,7 @@ final class Phase5StorageClientScene {
 		Block tray = Block.getBlockFromName("ironagefurniture:produce_tray");
 		Block rack = Block.getBlockFromName("ironagefurniture:produce_rack");
 		Block vase = Block.getBlockFromName("ironagefurniture:ornament_glass_vase");
-		String[] categories = { "Produce Tray", "Market Rack", "Tool Rack", "Dining Chair", "Glass Vase" };
+		String[] categories = { "Produce Tray", "Market Rack", "Tool Rack", "Dining ChairBlock", "Glass Vase" };
 		String[] woods = { "oak", "birch", "big_oak" };
 		EnumDyeColor[] colours = { EnumDyeColor.WHITE, EnumDyeColor.CYAN, EnumDyeColor.PURPLE };
 		ItemStack[][] samples = new ItemStack[woods.length][categories.length];
@@ -671,18 +687,18 @@ final class Phase5StorageClientScene {
 			if (!standing) {
 				client.world.setBlockState(pos.south(), Blocks.STONEBRICK.getDefaultState(), 2);
 			}
-			client.world.setBlockState(pos, shelf.getDefaultState().withProperty(RackBlock.STANDING, standing)
-				.withProperty(RackBlock.DATA, true), 2);
-			TileEntityShelvingUnit tile = (TileEntityShelvingUnit)client.world.getTileEntity(pos);
+			client.world.setBlockState(pos, shelf.getDefaultState().withProperty(ConnectedRackBlock.STANDING, standing)
+				.withProperty(ConnectedRackBlock.DATA, true), 2);
+			ShelvingUnitTile tile = (ShelvingUnitTile)client.world.getTileEntity(pos);
 			int first = 2 * (3 - column);
-			putLightingSample(tile.getLevel(false), props[first + 1]);
-			putLightingSample(tile.getLevel(true), props[first]);
+			putLightingSample(tile.getLevel(0), props[first + 1]);
+			putLightingSample(tile.getLevel(1), props[first]);
 			client.world.checkLight(pos);
 		}
 		return origin;
 	}
 
-	private static void putLightingSample(TileEntityShelvingUnit.ShelfLevel level, ItemStack stack) {
+	private static void putLightingSample(ShelvingUnitTile.ShelfLevel level, ItemStack stack) {
 		if (level.addMedia(stack)) {
 			level.addMedia(stack);
 		} else {
@@ -774,11 +790,11 @@ final class Phase5StorageClientScene {
 				client.world.setBlockState(pos.south(), Blocks.STONEBRICK.getDefaultState(), 2);
 			}
 			client.world.setBlockState(pos, shelf.getDefaultState()
-				.withProperty(RackBlock.STANDING, standing).withProperty(RackBlock.DATA, true), 2);
-			TileEntityShelvingUnit tile = (TileEntityShelvingUnit)client.world.getTileEntity(pos);
+				.withProperty(ConnectedRackBlock.STANDING, standing).withProperty(ConnectedRackBlock.DATA, true), 2);
+			ShelvingUnitTile tile = (ShelvingUnitTile)client.world.getTileEntity(pos);
 			for (int tier = 0; tier < 2; tier++) {
 				for (String gem : collections[section * 2 + tier]) {
-					if (!tile.getLevel(tier == 1).addMedia(MetalShelfSamples.item("basegems", gem + "_ingot"))) {
+					if (!tile.getLevel(tier).addMedia(MetalShelfSamples.item("basegems", gem + "_ingot"))) {
 						throw new IllegalStateException("Could not display gemstone " + gem);
 					}
 				}
@@ -800,12 +816,12 @@ final class Phase5StorageClientScene {
 			}
 
 			client.world.setBlockState(pos, shelf.getDefaultState()
-				.withProperty(RackBlock.STANDING, standing).withProperty(RackBlock.DATA, true), 2);
-			TileEntityShelvingUnit tile = (TileEntityShelvingUnit)client.world.getTileEntity(pos);
+				.withProperty(ConnectedRackBlock.STANDING, standing).withProperty(ConnectedRackBlock.DATA, true), 2);
+			ShelvingUnitTile tile = (ShelvingUnitTile)client.world.getTileEntity(pos);
 			for (int tier = 0; tier < 2; tier++) {
 				int sample = x * 2 + tier;
 				for (int count = 0; count < amounts[sample]; count++) {
-					if (!tile.getLevel(tier == 1).addMedia(samples[sample])) {
+					if (!tile.getLevel(tier).addMedia(samples[sample])) {
 						throw new IllegalStateException("Could not fill shelving gallery with " + samples[sample]);
 					}
 				}

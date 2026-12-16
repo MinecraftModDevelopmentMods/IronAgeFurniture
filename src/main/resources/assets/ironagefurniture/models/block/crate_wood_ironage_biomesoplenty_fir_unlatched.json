@@ -1,0 +1,8 @@
+{
+  "parent": "ironagefurniture:block/template_crate_wood_ironage_unlatched",
+  "textures": {
+    "log": "biomesoplenty:blocks/fir_log",
+    "planks": "biomesoplenty:blocks/fir_planks",
+    "particle": "biomesoplenty:blocks/fir_log"
+  }
+}

@@ -4,13 +4,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Executes addon fluid registration during IAF pre-initialisation. Forge 1.10
- * embeds the active mod ID in a fluid's saved default identity; this narrow
- * hook lets an addon keep a legacy IAF-owned fluid identity without loading
- * addon classes when that addon is absent. The addon registers its callback
- * during construction, before any pre-initialisation event is dispatched.
+ * Registers legacy fluids during IAF pre-init so Forge records IAF as their owner in saves.
+ * Addons queue these callbacks during construction, before pre-init begins.
+ * Keeping the callback here avoids loading addon classes when they are absent.
  */
 public final class LegacyFluidRegistration {
+
 	private static final List<Runnable> callbacks = new ArrayList<>();
 	private static boolean executed;
 

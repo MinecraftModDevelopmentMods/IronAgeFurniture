@@ -2,12 +2,16 @@ package zone.moddev.mc.ironagefurniture.init;
 
 import java.util.Map;
 
-import zone.moddev.mc.ironagefurniture.BlockObjectHolder;
-import zone.moddev.mc.ironagefurniture.IronAgeFurnitureConfiguration;
-import zone.moddev.mc.ironagefurniture.Ironagefurniture;
 import zone.moddev.mc.ironagefurniture.api.CfmChairMigration;
 import zone.moddev.mc.ironagefurniture.api.LightingFactory;
+import zone.moddev.mc.ironagefurniture.api.recipes.ShieldChairRecipe;
 import zone.moddev.mc.ironagefurniture.api.SeatingFactory;
+import zone.moddev.mc.ironagefurniture.BlockObjectHolder;
+import zone.moddev.mc.ironagefurniture.Ironagefurniture;
+import zone.moddev.mc.ironagefurniture.IronAgeFurnitureConfiguration;
+import zone.moddev.mc.skysfurniturecore.api.recipe.BedRecolourRecipe;
+import zone.moddev.mc.skysfurniturecore.api.recipe.MatchingUpholsteryRecipe;
+import zone.moddev.mc.skysfurniturecore.api.recipe.UpholsteryUpgradeRecipe;
 
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
@@ -20,6 +24,7 @@ import net.minecraftforge.oredict.ShapedOreRecipe;
 import net.minecraftforge.oredict.ShapelessOreRecipe;
 
 public class RecipeInitialiser {
+
 	protected RecipeInitialiser() {
 		throw new IllegalAccessError("This class cannot be instansiated");
 	}
@@ -62,16 +67,16 @@ public class RecipeInitialiser {
 
 	private static void registerCustomRecipeTypes() {
 		RecipeSorter.register("ironagefurniture:shield_chair",
-			zone.moddev.mc.ironagefurniture.api.recipes.ShieldChairRecipe.class,
+			ShieldChairRecipe.class,
 			RecipeSorter.Category.SHAPELESS, "after:minecraft:shapeless");
 		RecipeSorter.register("ironagefurniture:matching_upholstery",
-			zone.moddev.mc.ironagefurniture.api.recipes.MatchingUpholsteryRecipe.class,
+			MatchingUpholsteryRecipe.class,
 			RecipeSorter.Category.SHAPELESS, "after:minecraft:shapeless");
 		RecipeSorter.register("ironagefurniture:bed_recolour",
-			zone.moddev.mc.ironagefurniture.api.recipes.BedRecolourRecipe.class,
+			BedRecolourRecipe.class,
 			RecipeSorter.Category.SHAPELESS, "after:minecraft:shapeless");
 		RecipeSorter.register("ironagefurniture:upholstery_upgrade",
-			zone.moddev.mc.ironagefurniture.api.recipes.UpholsteryUpgradeRecipe.class,
+			UpholsteryUpgradeRecipe.class,
 			RecipeSorter.Category.SHAPELESS, "after:minecraft:shapeless");
 	}
 
@@ -102,7 +107,6 @@ public class RecipeInitialiser {
 		}
 	}
 
-
 	private static void generateChairRecipes() {
 
 		if (IronAgeFurnitureConfiguration.CFM_CONVERSION_RECIPES && Loader.isModLoaded("cfm")) {
@@ -114,7 +118,6 @@ public class RecipeInitialiser {
 				}
 			}
 		}
-
 
 		if (IronAgeFurnitureConfiguration.GENERATE_CLASSIC_CHAIRS) {
 			SeatingFactory.AddClassicChairRecipe(new ItemStack(Blocks.PLANKS, 1, 0), BlockObjectHolder.chair_wood_ironage_classic_oak);
@@ -586,7 +589,6 @@ public class RecipeInitialiser {
 		if (IronAgeFurnitureConfiguration.INTEGRATION_IMMERSIVEENGINEERING && Loader.isModLoaded("immersiveengineering")) {
 			Block wood = Block.getBlockFromName("immersiveengineering:treatedWood");
 
-
 			ItemStack HORIZONTAL = new ItemStack(wood, 1, 0);
 			ItemStack VERTICAL = new ItemStack(wood, 1, 1);
 			ItemStack PACKAGED = new ItemStack(wood, 1, 2);
@@ -743,7 +745,6 @@ public class RecipeInitialiser {
 				SeatingFactory.AddClassicChairRecipe(WENGE, BlockObjectHolder.chair_wood_ironage_classic_forestry_wenge);
 				SeatingFactory.AddClassicChairRecipe(WILLOW, BlockObjectHolder.chair_wood_ironage_classic_forestry_willow);
 				SeatingFactory.AddClassicChairRecipe(ZEBRAWOOD, BlockObjectHolder.chair_wood_ironage_classic_forestry_zebrawood);
-
 
 			}
 

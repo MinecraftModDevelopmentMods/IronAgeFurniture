@@ -1,0 +1,8 @@
+{
+  "parent": "ironagefurniture:block/template_crate_wood_ironage_latched",
+  "textures": {
+    "log": "forestry:blocks/wood/bark.ebony",
+    "planks": "forestry:blocks/wood/planks.ebony",
+    "particle": "forestry:blocks/wood/bark.ebony"
+  }
+}

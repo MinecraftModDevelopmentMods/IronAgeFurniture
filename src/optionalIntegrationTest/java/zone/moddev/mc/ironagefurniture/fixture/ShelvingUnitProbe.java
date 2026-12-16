@@ -3,17 +3,19 @@ package zone.moddev.mc.ironagefurniture.fixture;
 import java.util.ArrayList;
 import java.util.List;
 
-import zone.moddev.mc.ironagefurniture.api.Blocks.RackBlock;
-import zone.moddev.mc.ironagefurniture.api.Blocks.ShelvingUnit;
-import zone.moddev.mc.ironagefurniture.api.Blocks.WallShelf.ShelfContentKind;
-import zone.moddev.mc.ironagefurniture.api.StorageGuiHandler;
-import zone.moddev.mc.ironagefurniture.api.VasePlantHelper;
+import zone.moddev.mc.skysfurniturecore.api.block.ConnectedRackBlock;
+import zone.moddev.mc.skysfurniturecore.api.block.ShelvingUnitBlock;
+import zone.moddev.mc.skysfurniturecore.api.block.WallShelfBlock.ShelfContentKind;
+import zone.moddev.mc.skysfurniturecore.api.storage.ShelvingUnitTile;
+import zone.moddev.mc.skysfurniturecore.api.storage.ShelvingUnitTile.ShelfLevel;
+import zone.moddev.mc.skysfurniturecore.api.storage.StorageGuiHandler;
 import zone.moddev.mc.skysfurniturecore.api.surface.ShelfLayout;
 import zone.moddev.mc.skysfurniturecore.api.surface.SurfaceContentRegistry;
 import zone.moddev.mc.skysfurniturecore.api.surface.SurfaceSetting;
 import zone.moddev.mc.skysfurniturecore.api.surface.SurfaceSetting.Slot;
-import zone.moddev.mc.ironagefurniture.api.tile.TileEntityShelvingUnit;
-import zone.moddev.mc.ironagefurniture.api.tile.TileEntityShelvingUnit.ShelfLevel;
+import zone.moddev.mc.skysfurniturecore.api.surface.VasePlantHelper;
+
+import org.apache.logging.log4j.LogManager;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockHorizontal;
@@ -37,14 +39,14 @@ import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.WorldServer;
 import net.minecraftforge.common.util.FakePlayer;
-import org.apache.logging.log4j.LogManager;
 
 final class ShelvingUnitProbe {
+
 	private ShelvingUnitProbe() { }
 
 	static void verify(WorldServer world, FakePlayer player, BlockPos origin) {
 		Block unit = Block.getBlockFromName("ironagefurniture:shelving_unit_wood_ironage_oak");
-		require(unit instanceof ShelvingUnit, "Missing oak shelving unit");
+		require(unit instanceof ShelvingUnitBlock, "Missing oak shelving unit");
 
 		for (EnumFacing facing : EnumFacing.Plane.HORIZONTAL) {
 			BlockPos mounted = origin.east(8 * facing.getHorizontalIndex());
@@ -76,11 +78,11 @@ final class ShelvingUnitProbe {
 		place(world, player, unit, pos.up(), right);
 
 		IBlockState state = world.getBlockState(pos);
-		require(state.getValue(BlockHorizontal.FACING) == facing && state.getValue(RackBlock.STANDING) == standing,
+		require(state.getValue(BlockHorizontal.FACING) == facing && state.getValue(ConnectedRackBlock.STANDING) == standing,
 			"Shelving placement lost its facing or mount");
-		require(unit.getActualState(state, world, pos).getValue(RackBlock.CONNECTIONS) == 3
+		require(unit.getActualState(state, world, pos).getValue(ConnectedRackBlock.CONNECTIONS) == 3
 				&& unit.getActualState(world.getBlockState(rightPos.up()), world, rightPos.up())
-					.getValue(RackBlock.CONNECTIONS) == 12,
+					.getValue(ConnectedRackBlock.CONNECTIONS) == 12,
 			"Shelving did not join into a 2x2 unit");
 
 		AxisAlignedBB bounds = unit.getBoundingBox(state, world, pos);
@@ -104,22 +106,22 @@ final class ShelvingUnitProbe {
 		TileEntity tile = world.getTileEntity(pos);
 		NBTTagCompound data = tile.writeToNBT(new NBTTagCompound());
 		TileEntity restored = TileEntity.create(world, data);
-		require(restored instanceof TileEntityShelvingUnit && data.equals(restored.writeToNBT(new NBTTagCompound())),
+		require(restored instanceof ShelvingUnitTile && data.equals(restored.writeToNBT(new NBTTagCompound())),
 			"Shelving save data changed after loading");
-		TileEntityShelvingUnit shelving = (TileEntityShelvingUnit)tile;
-		checkLevel(world, pos, facing, shelving.getLevel(false), lower);
-		checkLevel(world, pos, facing, shelving.getLevel(true), upper);
-		require(ShelvingUnit.getItemBounds(shelving.getLevel(true), Slot.GUEST_A, false) == null,
+		ShelvingUnitTile shelving = (ShelvingUnitTile)tile;
+		checkLevel(world, pos, facing, shelving.getLevel(0), lower);
+		checkLevel(world, pos, facing, shelving.getLevel(1), upper);
+		require(ShelvingUnitBlock.getItemBounds(shelving.getLevel(1), Slot.GUEST_A, false) == null,
 			"An empty shelf slot had an item hitbox");
 
 		require(click(world, player, pos, facing, null, centreX, 0.65D, centreZ), "Upper shelf item cannot be retrieved");
 		require(ItemStack.areItemStacksEqual(player.getHeldItemMainhand(), upper)
-			&& ItemStack.areItemStacksEqual(shelving.getLevel(false).getSurfaceSetting().getItem(Slot.CENTER), lower),
+			&& ItemStack.areItemStacksEqual(shelving.getLevel(0).getSurfaceSetting().getItem(Slot.CENTER), lower),
 			"Retrieval changed the item or the other shelf level");
 		require(click(world, player, pos, facing, upper.copy(), centreX, 0.65D, centreZ), "Upper shelf cannot be refilled");
 
 		world.setBlockToAir(rightPos.up());
-		require(unit.getActualState(world.getBlockState(rightPos), world, rightPos).getValue(RackBlock.CONNECTIONS) == 8,
+		require(unit.getActualState(world.getBlockState(rightPos), world, rightPos).getValue(ConnectedRackBlock.CONNECTIONS) == 8,
 			"Join mask did not refresh after shelf removal");
 		world.setBlockToAir(pos);
 		List<EntityItem> drops = world.getEntitiesWithinAABB(EntityItem.class, new AxisAlignedBB(pos).expand(1, 1, 1));
@@ -129,16 +131,16 @@ final class ShelvingUnitProbe {
 
 		verifyMedia(world, player, rightPos, facing, centreX, centreZ);
 		world.setBlockState(rightPos, unit.getDefaultState().withProperty(BlockHorizontal.FACING, facing)
-			.withProperty(RackBlock.STANDING, standing));
+			.withProperty(ConnectedRackBlock.STANDING, standing));
 		verifyBottles(world, player, rightPos, facing, centreX, centreZ);
 		world.setBlockState(rightPos, unit.getDefaultState().withProperty(BlockHorizontal.FACING, facing)
-			.withProperty(RackBlock.STANDING, standing));
+			.withProperty(ConnectedRackBlock.STANDING, standing));
 		verifyVases(world, player, rightPos, facing, centreX, centreZ);
 	}
 
 	private static void verifyVases(WorldServer world, FakePlayer player, BlockPos pos, EnumFacing facing,
 			double centreX, double centreZ) {
-		TileEntityShelvingUnit tile = (TileEntityShelvingUnit)world.getTileEntity(pos);
+		ShelvingUnitTile tile = (ShelvingUnitTile)world.getTileEntity(pos);
 		Block vase = Block.getBlockFromName("ironagefurniture:ornament_glass_vase");
 		AxisAlignedBB dropArea = new AxisAlignedBB(pos).expand(1, 1, 1);
 		for (EntityItem item : world.getEntitiesWithinAABB(EntityItem.class, dropArea)) {
@@ -147,7 +149,7 @@ final class ShelvingUnitProbe {
 
 		for (boolean upper : new boolean[] { false, true }) {
 			player.inventory.clear();
-			ShelfLevel level = tile.getLevel(upper);
+			ShelfLevel level = tile.getLevel(upper ? 1 : 0);
 			SurfaceSetting setting = level.getSurfaceSetting();
 			String prefix = upper ? "Upper " : "Lower ";
 			ItemStack first = new ItemStack(vase, 1, 3).setStackDisplayName(prefix + "rose vase");
@@ -174,8 +176,8 @@ final class ShelvingUnitProbe {
 			NBTTagCompound saved = tile.writeToNBT(new NBTTagCompound());
 			tile.readFromNBT(saved);
 			require(saved.equals(tile.writeToNBT(new NBTTagCompound())), "Paired vase save changed flowers or colours");
-			AxisAlignedBB a = ShelvingUnit.getItemBounds(level, Slot.GUEST_A, false);
-			AxisAlignedBB b = ShelvingUnit.getItemBounds(level, Slot.GUEST_B, false);
+			AxisAlignedBB a = ShelvingUnitBlock.getItemBounds(level, Slot.GUEST_A, false);
+			AxisAlignedBB b = ShelvingUnitBlock.getItemBounds(level, Slot.GUEST_B, false);
 			require(!a.intersectsWith(b), "Paired vase selection boxes overlap");
 			clickVase(world, player, pos, facing, level, Slot.GUEST_A, null);
 			require(!VasePlantHelper.hasPlant(setting.getItem(Slot.GUEST_A))
@@ -201,7 +203,7 @@ final class ShelvingUnitProbe {
 
 	private static void clickVase(WorldServer world, FakePlayer player, BlockPos pos, EnumFacing facing,
 			ShelfLevel level, Slot slot, ItemStack held) {
-		AxisAlignedBB bounds = ShelvingUnit.getItemBounds(level, slot, false);
+		AxisAlignedBB bounds = ShelvingUnitBlock.getItemBounds(level, slot, false);
 		Vec3d centre = new Vec3d((bounds.minX + bounds.maxX) / 2, (bounds.minY + bounds.maxY) / 2,
 			(bounds.minZ + bounds.maxZ) / 2);
 		Vec3d front = centre.addVector(facing.getFrontOffsetX(), 0, facing.getFrontOffsetZ());
@@ -226,7 +228,7 @@ final class ShelvingUnitProbe {
 		}
 
 		TileEntity tile = world.getTileEntity(pos);
-		ShelfLevel level = ((TileEntityShelvingUnit)tile).getLevel(true);
+		ShelfLevel level = ((ShelvingUnitTile)tile).getLevel(1);
 		require(level.getMediaKind() == ShelfContentKind.BOTTLES && level.getMediaCount() == 8,
 			"Shelving did not hold eight bottles");
 		click(world, player, pos, facing, placed.get(0).copy(), centreX, 0.65D, centreZ);
@@ -237,11 +239,11 @@ final class ShelvingUnitProbe {
 		boolean alongX = facing.getAxis() == EnumFacing.Axis.Z;
 		for (int index = 0; index < 8; index++) {
 			AxisAlignedBB bottle = level.getBottleBounds(index);
-			require(bottle.minX > opening.minX + (alongX ? ShelvingUnit.BOARD_THICKNESS : 0)
-				&& bottle.maxX < opening.maxX - (alongX ? ShelvingUnit.BOARD_THICKNESS : 0)
-				&& bottle.minZ > opening.minZ + (alongX ? 0 : ShelvingUnit.BOARD_THICKNESS)
-				&& bottle.maxZ < opening.maxZ - (alongX ? 0 : ShelvingUnit.BOARD_THICKNESS)
-				&& bottle.minY >= level.getSurfaceHeight() && bottle.maxY < 1 - ShelvingUnit.BOARD_THICKNESS,
+			require(bottle.minX > opening.minX + (alongX ? zone.moddev.mc.ironagefurniture.api.Blocks.ShelvingUnit.DESIGN.getBoardThickness() : 0)
+				&& bottle.maxX < opening.maxX - (alongX ? zone.moddev.mc.ironagefurniture.api.Blocks.ShelvingUnit.DESIGN.getBoardThickness() : 0)
+				&& bottle.minZ > opening.minZ + (alongX ? 0 : zone.moddev.mc.ironagefurniture.api.Blocks.ShelvingUnit.DESIGN.getBoardThickness())
+				&& bottle.maxZ < opening.maxZ - (alongX ? 0 : zone.moddev.mc.ironagefurniture.api.Blocks.ShelvingUnit.DESIGN.getBoardThickness())
+				&& bottle.minY >= level.getSurfaceHeight() && bottle.maxY < 1 - zone.moddev.mc.ironagefurniture.api.Blocks.ShelvingUnit.DESIGN.getBoardThickness(),
 				"Bottle hitbox crossed the shelf frame");
 			for (int previous = 0; previous < index; previous++) {
 				AxisAlignedBB other = level.getBottleBounds(previous);
@@ -252,7 +254,7 @@ final class ShelvingUnitProbe {
 
 		NBTTagCompound saved = tile.writeToNBT(new NBTTagCompound());
 		TileEntity loaded = TileEntity.create(world, saved);
-		require(loaded instanceof TileEntityShelvingUnit && saved.equals(loaded.writeToNBT(new NBTTagCompound())),
+		require(loaded instanceof ShelvingUnitTile && saved.equals(loaded.writeToNBT(new NBTTagCompound())),
 			"Shelf save lost exact potion or fluid data");
 
 		SurfaceSetting legacy = new SurfaceSetting();
@@ -261,8 +263,8 @@ final class ShelvingUnitProbe {
 		NBTTagCompound legacyTag = new NBTTagCompound();
 		legacy.writeToNBT(legacyTag);
 		saved.setTag("UpperShelf", legacyTag);
-		TileEntityShelvingUnit migrated = (TileEntityShelvingUnit)TileEntity.create(world, saved);
-		ShelfLevel migratedLevel = migrated.getLevel(true);
+		ShelvingUnitTile migrated = (ShelvingUnitTile)TileEntity.create(world, saved);
+		ShelfLevel migratedLevel = migrated.getLevel(1);
 		require(migratedLevel.getMediaCount() == 2 && !migratedLevel.getSurfaceSetting().hasAnyItem()
 			&& !ItemStack.areItemStacksEqual(migratedLevel.copyMediaItem(0), migratedLevel.copyMediaItem(1))
 			&& placed.subList(0, 2).stream().allMatch(bottle -> ItemStack.areItemStacksEqual(bottle, migratedLevel.copyMediaItem(0))
@@ -281,7 +283,7 @@ final class ShelvingUnitProbe {
 			hit.hitVec.zCoord - pos.getZ()), "A bottle hit did not open its picker");
 
 		StorageGuiHandler gui = new StorageGuiHandler();
-		int id = StorageGuiHandler.shelvingMediaId(ShelfContentKind.BOTTLES, true);
+		int id = StorageGuiHandler.shelvingMediaId(ShelfContentKind.BOTTLES, 1);
 		Container picker = (Container)gui.getServerGuiElement(id, player, world, pos.getX(), pos.getY(), pos.getZ());
 		require(picker != null && picker.inventorySlots.size() == 8 && picker.enchantItem(player, 6)
 				&& !picker.enchantItem(player, 6) && picker.enchantItem(player, 2),
@@ -322,19 +324,19 @@ final class ShelvingUnitProbe {
 			placed.add(disc);
 		}
 
-		TileEntityShelvingUnit tile = (TileEntityShelvingUnit)world.getTileEntity(pos);
-		require(tile.getLevel(false).getMediaCount() == 5 && tile.getLevel(true).getMediaCount() == 10,
+		ShelvingUnitTile tile = (ShelvingUnitTile)world.getTileEntity(pos);
+		require(tile.getLevel(0).getMediaCount() == 5 && tile.getLevel(1).getMediaCount() == 10,
 			"Books and discs did not fill their own levels");
 		click(world, player, pos, facing, new ItemStack(Items.BOOK), centreX, 0.20D, centreZ);
-		require(player.getHeldItemMainhand() != null && tile.getLevel(false).getMediaCount() == 5,
+		require(player.getHeldItemMainhand() != null && tile.getLevel(0).getMediaCount() == 5,
 			"A full shelf swallowed an extra book");
 		click(world, player, pos, facing, new ItemStack(Items.RECORD_CAT), centreX, 0.65D, centreZ);
-		require(player.getHeldItemMainhand() != null && tile.getLevel(true).getMediaCount() == 10,
+		require(player.getHeldItemMainhand() != null && tile.getLevel(1).getMediaCount() == 10,
 			"A full shelf swallowed an eleventh disc");
 
 		NBTTagCompound data = ((TileEntity)tile).writeToNBT(new NBTTagCompound());
 		TileEntity restored = TileEntity.create(world, data);
-		require(restored instanceof TileEntityShelvingUnit && data.equals(restored.writeToNBT(new NBTTagCompound())),
+		require(restored instanceof ShelvingUnitTile && data.equals(restored.writeToNBT(new NBTTagCompound())),
 			"Saved book and disc arrangements changed on reload");
 
 		EnumFacing right = facing.rotateY();
@@ -350,32 +352,32 @@ final class ShelvingUnitProbe {
 				hit.hitVec.yCoord - pos.getY(), hit.hitVec.zCoord - pos.getZ())
 			&& player.getHeldItemMainhand() == null, "Opening the picker removed a disc before selection");
 		StorageGuiHandler gui = new StorageGuiHandler();
-		int guiId = StorageGuiHandler.shelvingMediaId(ShelfContentKind.RECORDS, true);
+		int guiId = StorageGuiHandler.shelvingMediaId(ShelfContentKind.RECORDS, 1);
 		Container picker = (Container)gui.getServerGuiElement(guiId, player, world, pos.getX(), pos.getY(), pos.getZ());
 		Container stale = (Container)gui.getServerGuiElement(guiId, player, world, pos.getX(), pos.getY(), pos.getZ());
 		ItemStack chosen = placed.get(8);
 		require(picker != null && stale != null && !picker.enchantItem(player, 10),
 			"Disc selector did not open or accepted an invalid slot");
 		require(picker.enchantItem(player, 3) && ItemStack.areItemStacksEqual(player.getHeldItemMainhand(), chosen)
-				&& ItemStack.areItemStacksEqual(tile.getLevel(true).copyMediaItem(3), placed.get(9)),
+				&& ItemStack.areItemStacksEqual(tile.getLevel(1).copyMediaItem(3), placed.get(9)),
 			"Selecting a middle disc did not return the exact item and compact the shelf");
-		require(!stale.enchantItem(player, 3) && tile.getLevel(true).getMediaCount() == 9,
+		require(!stale.enchantItem(player, 3) && tile.getLevel(1).getMediaCount() == 9,
 			"A stale menu could remove a different disc after the row compacted");
 		require(picker.canInteractWith(player) && !picker.enchantItem(player, 3)
 				&& picker.enchantItem(player, 4)
 				&& ItemStack.areItemStacksEqual(player.inventory.getStackInSlot(1), placed.get(9))
-				&& tile.getLevel(true).getMediaCount() == 8,
+				&& tile.getLevel(1).getMediaCount() == 8,
 			"A repeated click took another disc or the next selection did not reach the next free slot");
 		player.inventory.setInventorySlotContents(1, null);
 		click(world, player, pos, facing, placed.get(9).copy(), centreX, 0.65D, centreZ);
 		click(world, player, pos, facing, new ItemStack(Items.BOOK), centreX, 0.65D, centreZ);
-		require(player.getHeldItemMainhand() != null && tile.getLevel(true).getMediaCount() == 9,
+		require(player.getHeldItemMainhand() != null && tile.getLevel(1).getMediaCount() == 9,
 			"A book was mixed into the disc level");
 		click(world, player, pos, facing, chosen.copy(), centreX, 0.65D, centreZ);
 
 		require(click(world, player, pos, facing, null, centreX, 0.20D, centreZ)
 				&& player.getHeldItemMainhand() == null, "Opening the book picker removed a book before selection");
-		int bookGuiId = StorageGuiHandler.shelvingMediaId(ShelfContentKind.BOOKS, false);
+		int bookGuiId = StorageGuiHandler.shelvingMediaId(ShelfContentKind.BOOKS, 0);
 		Container bookPicker = (Container)gui.getServerGuiElement(bookGuiId, player, world,
 			pos.getX(), pos.getY(), pos.getZ());
 		ItemStack chosenBook = placed.get(2);
@@ -383,13 +385,13 @@ final class ShelvingUnitProbe {
 			player.inventory.setInventorySlotContents(slot, new ItemStack(Blocks.COBBLESTONE, 64));
 		}
 		require(bookPicker != null && !bookPicker.enchantItem(player, 2) && bookPicker.canInteractWith(player)
-				&& ItemStack.areItemStacksEqual(tile.getLevel(false).copyMediaItem(2), chosenBook),
+				&& ItemStack.areItemStacksEqual(tile.getLevel(0).copyMediaItem(2), chosenBook),
 			"A full inventory lost the selected book or closed the picker");
 		player.inventory.clear();
 		require(bookPicker != null && bookPicker.inventorySlots.size() == 5 && bookPicker.enchantItem(player, 2)
 				&& ItemStack.areItemStacksEqual(player.getHeldItemMainhand(), chosenBook)
-				&& ItemStack.areItemStacksEqual(tile.getLevel(false).copyMediaItem(2), placed.get(3))
-				&& tile.getLevel(true).getMediaCount() == 10,
+				&& ItemStack.areItemStacksEqual(tile.getLevel(0).copyMediaItem(2), placed.get(3))
+				&& tile.getLevel(1).getMediaCount() == 10,
 			"Selecting a book did not preserve its pages and author or affected the other level");
 		click(world, player, pos, facing, chosenBook.copy(), centreX, 0.20D, centreZ);
 
@@ -398,9 +400,9 @@ final class ShelvingUnitProbe {
 		oldSetting.setSingleItem(placed.get(0), facing);
 		oldSetting.writeToNBT(loose);
 		data.setTag("LowerShelf", loose);
-		TileEntityShelvingUnit converted = (TileEntityShelvingUnit)TileEntity.create(world, data);
-		require(converted.getLevel(false).getMediaCount() == 1
-				&& ItemStack.areItemStacksEqual(converted.getLevel(false).removeLastMedia(), placed.get(0)),
+		ShelvingUnitTile converted = (ShelvingUnitTile)TileEntity.create(world, data);
+		require(converted.getLevel(0).getMediaCount() == 1
+				&& ItemStack.areItemStacksEqual(converted.getLevel(0).removeLastMedia(), placed.get(0)),
 			"An old loose book was lost during conversion");
 
 		IBlockState state = world.getBlockState(pos);
@@ -409,7 +411,7 @@ final class ShelvingUnitProbe {
 		long framesBeforeMining = world.getEntitiesWithinAABB(EntityItem.class, dropArea).stream()
 			.filter(entity -> entity.getEntityItem().getItem() == Item.getItemFromBlock(unit)).count();
 		require(unit.removedByPlayer(state, world, pos, player, true)
-				&& world.getBlockState(pos).getBlock() == unit && tile.getLevel(true).getMediaCount() == 9,
+				&& world.getBlockState(pos).getBlock() == unit && tile.getLevel(1).getMediaCount() == 9,
 			"Mining the disc display must remove one disc and retain the shelving unit");
 		unit.harvestBlock(world, player, pos, state, tile, new ItemStack(Items.IRON_AXE));
 		List<EntityItem> minedDrops = world.getEntitiesWithinAABB(EntityItem.class, dropArea);
@@ -431,7 +433,7 @@ final class ShelvingUnitProbe {
 			ItemStack expected) {
 		require(ItemStack.areItemStacksEqual(level.getSurfaceSetting().getItem(Slot.CENTER), expected),
 			"Shelving mixed up items between levels");
-		AxisAlignedBB bounds = ShelvingUnit.getItemBounds(level, Slot.CENTER, false).offset(pos);
+		AxisAlignedBB bounds = ShelvingUnitBlock.getItemBounds(level, Slot.CENTER, false).offset(pos);
 		Vec3d centre = new Vec3d((bounds.minX + bounds.maxX) / 2, (bounds.minY + bounds.maxY) / 2,
 			(bounds.minZ + bounds.maxZ) / 2);
 		Vec3d front = centre.addVector(2 * facing.getFrontOffsetX(), 0, 2 * facing.getFrontOffsetZ());

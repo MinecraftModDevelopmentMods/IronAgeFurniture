@@ -17,6 +17,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class ItemBlockMetalVariant extends ItemBlock {
+
 	public ItemBlockMetalVariant(Block block) {
 		super(block);
 		this.setHasSubtypes(true);

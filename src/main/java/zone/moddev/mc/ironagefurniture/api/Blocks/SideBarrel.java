@@ -1,82 +1,41 @@
 package zone.moddev.mc.ironagefurniture.api.Blocks;
 
-import net.minecraft.block.BlockHorizontal;
+import zone.moddev.mc.ironagefurniture.api.tile.TileEntityBarrel;
+import zone.moddev.mc.ironagefurniture.Ironagefurniture;
+import zone.moddev.mc.skysfurniturecore.api.appearance.FurnitureAppearance;
+import zone.moddev.mc.skysfurniturecore.api.block.HorizontalVesselBlock;
+import zone.moddev.mc.skysfurniturecore.api.geometry.FurnitureBounds;
+import zone.moddev.mc.skysfurniturecore.api.storage.FurnitureLabel;
+import zone.moddev.mc.skysfurniturecore.api.storage.LabelDefinition;
+import zone.moddev.mc.skysfurniturecore.api.vessel.VesselDefinition;
+
 import net.minecraft.block.material.Material;
-import net.minecraft.block.properties.IProperty;
-import net.minecraft.block.properties.PropertyDirection;
-import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.EnumFacing;
-import net.minecraft.util.Mirror;
-import net.minecraft.util.Rotation;
-import net.minecraft.util.math.AxisAlignedBB;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.IBlockAccess;
+import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
 
-public class SideBarrel extends StorageBarrel {
-	public static final PropertyDirection FACING = BlockHorizontal.FACING;
-	private static final AxisAlignedBB NORTH_SOUTH_AABB = new AxisAlignedBB(1.0D / 16.0D, 0.0D, 0.0D,
-		15.0D / 16.0D, 1.0D, 1.0D);
-	private static final AxisAlignedBB EAST_WEST_AABB = new AxisAlignedBB(0.0D, 0.0D, 1.0D / 16.0D,
-		1.0D, 1.0D, 15.0D / 16.0D);
+/** The sideways barrel shares the fluid tile and capacity, but does not accept loose dry goods. */
+public class SideBarrel extends HorizontalVesselBlock {
+
+	public static final VesselDefinition DESIGN = VesselDefinition.builder()
+		.titleKey("container.ironagefurniture.barrel")
+		.bulkStorageTitleKey("gui.ironagefurniture.bulk_barrel.title")
+		.label(LabelDefinition.builder().heightPixels(7.2).distanceFromCentrePixels(8).flankDistancePixels(8 - 1.92 + FurnitureLabel.BOARD.maxZ * 0.72 * 16).scale(0.72).build())
+		.fluidCapacityBuckets(16).emptyStackLimit(16)
+		.body(FurnitureBounds.builder().widthPixels(14).build())
+		.appearance(FurnitureAppearance.builder()
+			.woodTexture("#planks")
+			.frameTexture("#log")
+			.build())
+		.build();
 
 	public SideBarrel(Material materialIn, String name, float resistance, float hardness) {
-		super(materialIn, name, resistance, hardness);
-		this.setDefaultState(this.blockState.getBaseState().withProperty(FACING, EnumFacing.SOUTH));
+		super(materialIn, name, resistance, hardness, DESIGN);
+		this.setCreativeTab(Ironagefurniture.ironagefurnitureTab);
 	}
 
 	@Override
-	public boolean supportsBulkStorage() {
-		return false;
-	}
-
-	@Override
-	public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing facing, float hitX, float hitY,
-			float hitZ, int meta, EntityLivingBase placer, ItemStack stack) {
-		EnumFacing barrelFacing = placer == null ? EnumFacing.SOUTH : placer.getHorizontalFacing();
-		return this.getDefaultState().withProperty(FACING, barrelFacing);
-	}
-
-	@Override
-	public IBlockState getStateFromMeta(int meta) {
-		return this.getDefaultState().withProperty(FACING, EnumFacing.getHorizontal(meta & 3));
-	}
-
-	@Override
-	public int getMetaFromState(IBlockState state) {
-		return state.getValue(FACING).getHorizontalIndex();
-	}
-
-	@Override
-	protected BlockStateContainer createBlockState() {
-		return new BlockStateContainer(this, new IProperty[] { FACING });
-	}
-
-	@Override
-	public IBlockState withRotation(IBlockState state, Rotation rot) {
-		return state.withProperty(FACING, rot.rotate((EnumFacing)state.getValue(FACING)));
-	}
-
-	@Override
-	public IBlockState withMirror(IBlockState state, Mirror mirrorIn) {
-		return state.withRotation(mirrorIn.toRotation((EnumFacing)state.getValue(FACING)));
-	}
-
-	@Override
-	public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess source, BlockPos pos) {
-		return this.getBox(state);
-	}
-
-	@Override
-	public AxisAlignedBB getCollisionBoundingBox(IBlockState blockState, World worldIn, BlockPos pos) {
-		return this.getBox(blockState);
-	}
-
-	private AxisAlignedBB getBox(IBlockState state) {
-		EnumFacing facing = (EnumFacing)state.getValue(FACING);
-		return facing.getAxis() == EnumFacing.Axis.X ? EAST_WEST_AABB : NORTH_SOUTH_AABB;
+	public TileEntity createTileEntity(World world, IBlockState state) {
+		return new TileEntityBarrel();
 	}
 }

@@ -3,11 +3,15 @@ package zone.moddev.mc.ironagefurniture.api;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
+import zone.moddev.mc.ironagefurniture.api.Blocks.SingleWoodBed;
+import zone.moddev.mc.ironagefurniture.api.Blocks.DoubleWoodBed;
+import zone.moddev.mc.skysfurniturecore.api.bedding.MultipartBedBlock;
+import zone.moddev.mc.ironagefurniture.api.tile.TileEntityUpholstery;
+import zone.moddev.mc.skysfurniturecore.api.upholstery.UpholsteryColourProperty;
+
 import org.junit.BeforeClass;
 import org.junit.Test;
-import zone.moddev.mc.ironagefurniture.api.Blocks.MultiBlockWoodBed;
-import zone.moddev.mc.ironagefurniture.api.Properties.UpholsteryColourProperty;
-import zone.moddev.mc.ironagefurniture.api.tile.TileEntityUpholstery;
+
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Bootstrap;
@@ -18,7 +22,7 @@ public class BedUpholsteryTest {
 
 	@Test public void plainBedsHaveColourStorageWithoutChangingTheirSavedMetadata() {
 		for (boolean doubleBed : new boolean[] { false, true }) {
-			MultiBlockWoodBed bed = new MultiBlockWoodBed(Material.WOOD, "test_bed", 10, 3, doubleBed);
+			MultipartBedBlock bed = doubleBed ? new DoubleWoodBed(Material.WOOD, 10, 3) : new SingleWoodBed(Material.WOOD, 10, 3);
 			for (int metadata = 0; metadata < (doubleBed ? 16 : 8); metadata++) {
 				IBlockState state = bed.getStateFromMeta(metadata);
 				assertEquals(metadata, bed.getMetaFromState(state));

@@ -1,19 +1,19 @@
 package zone.moddev.mc.ironagefurniture.api.surface;
 
+import static org.junit.Assert.*;
+
+import zone.moddev.mc.skysfurniturecore.api.surface.GlassVaseSurface;
 import zone.moddev.mc.skysfurniturecore.api.surface.SurfaceContentRegistry;
+import zone.moddev.mc.skysfurniturecore.api.surface.SurfaceContentRegistry.Descriptor;
 import zone.moddev.mc.skysfurniturecore.api.surface.SurfaceSetting;
+import zone.moddev.mc.skysfurniturecore.api.surface.SurfaceSetting.Category;
+import zone.moddev.mc.skysfurniturecore.api.surface.SurfaceSetting.Slot;
 import zone.moddev.mc.skysfurniturecore.api.surface.SurfaceSettingHost;
 import zone.moddev.mc.skysfurniturecore.api.surface.VanillaSurfaceBottles;
-
-import static org.junit.Assert.*;
+import zone.moddev.mc.skysfurniturecore.client.render.SurfaceRenderRegistry;
 
 import org.junit.BeforeClass;
 import org.junit.Test;
-
-import zone.moddev.mc.skysfurniturecore.api.surface.SurfaceContentRegistry.Descriptor;
-import zone.moddev.mc.skysfurniturecore.api.surface.SurfaceSetting.Category;
-import zone.moddev.mc.skysfurniturecore.api.surface.SurfaceSetting.Slot;
-import zone.moddev.mc.skysfurniturecore.client.render.SurfaceRenderRegistry;
 
 import net.minecraft.init.Bootstrap;
 import net.minecraft.init.Items;
@@ -24,6 +24,7 @@ import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.AxisAlignedBB;
 
 public class SurfaceExtensionTest {
+
 	private static final class TestSurfaceHost implements SurfaceSettingHost {
 		private final SurfaceSetting setting = new SurfaceSetting();
 		private int changes;
@@ -69,7 +70,7 @@ public class SurfaceExtensionTest {
 	}
 
 	@Test public void rayHitEdgesRemainTargetableAfterClickPacketFloatConversion() {
-		for (double width : new double[]{4.5D / 16.0D * GlassVaseSurface.SCALE, 0.56D * GlassVaseSurface.SCALE}) {
+		for (double width : new double[]{4.5D / 16.0D * zone.moddev.mc.ironagefurniture.api.Blocks.GlassVaseBlock.DESIGN.getDisplayScale(), 0.56D * zone.moddev.mc.ironagefurniture.api.Blocks.GlassVaseBlock.DESIGN.getDisplayScale()}) {
 			Item item = new Item();
 			SurfaceContentRegistry.register(item, stack -> new Descriptor(Category.SINGLETON, width, 0.5D));
 			for (EnumFacing facing : EnumFacing.Plane.HORIZONTAL) {

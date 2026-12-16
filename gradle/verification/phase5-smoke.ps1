@@ -6,7 +6,9 @@ param(
     [string[]]$Profile,
     [string]$ForgeServerTemplate,
     [switch]$SurfaceBoundsProbe,
+    [switch]$LampMiningProbe,
     [switch]$HarvestCraftDisplaysOnly,
+    [switch]$LegacyFurnitureProbe,
     [string]$WorldFixture,
     [int]$TimeoutSeconds = 150
 )
@@ -14,6 +16,10 @@ param(
 $ErrorActionPreference = 'Stop'
 if ($HarvestCraftDisplaysOnly) { $SurfaceBoundsProbe = $true }
 if ($SurfaceBoundsProbe -and $Mode -ne 'Client') { throw 'Surface bounds require a client run.' }
+if ($LampMiningProbe -and $Mode -ne 'Client') { throw 'Lamp mining requires a client run.' }
+if ($LegacyFurnitureProbe -and ($Mode -ne 'PackagedServer' -or $Profile.Count -ne 1 -or $Profile[0] -ne 'furniture-only')) {
+    throw 'The legacy furniture probe uses only the packaged Furniture-only profile.'
+}
 if ($WorldFixture -and $Mode -ne 'PackagedServer' -and !($Mode -eq 'Client' -and $SurfaceBoundsProbe)) {
     throw 'Saved-world checks require packaged Forge or the surface client probe.'
 }
@@ -29,7 +35,7 @@ if (!$Profile) { $Profile = @($manifest.profiles.Keys) }
 foreach ($name in $Profile) {
     if (!$manifest.profiles.Contains($name)) { throw "Unknown profile: $name" }
 }
-$receipt = Join-Path $root ('smoke/' + [DateTime]::UtcNow.ToString('yyyyMMdd-HHmmss-fff') + '-' + $Mode)
+$receipt = Join-Path $root ('smoke/' + [DateTime]::UtcNow.ToString('yyyyMMdd-HHmmss-fff') + '-' + [Guid]::NewGuid().ToString('N').Substring(0, 8) + '-' + $Mode)
 New-Item -ItemType Directory -Path $receipt | Out-Null
 
 function Split-LaunchArguments([string]$value) {
@@ -50,7 +56,7 @@ foreach ($name in $Profile) {
         }
         Copy-Item -LiteralPath (Resolve-Path -LiteralPath $WorldFixture).Path -Destination $worldDestination -Recurse
     }
-    if ($SurfaceBoundsProbe) {
+    if ($SurfaceBoundsProbe -or $LampMiningProbe) {
         Copy-Item -LiteralPath (Join-Path $project 'build/optional-integration-fixture/ironagefurniture-optional-integration-probe-deobf.jar') -Destination (Join-Path $run 'mods')
     }
     if ($side -eq 'server') {
@@ -80,6 +86,10 @@ foreach ($name in $Profile) {
         }
         $arguments = @('-Xmx2G', "-Diaf.probe.phase5Mods=$($modIds -join ',')",
             '-jar', $forgeName, 'nogui')
+        if ($LegacyFurnitureProbe) {
+            $arguments = @('-Xmx2G', '-Diaf.probe.mods=absent', '-Diaf.probe.upholstery=true',
+                '-Diaf.probe.sconceDrops=true', '-Diaf.probe.metalRecipes=true', '-jar', $forgeName, 'nogui')
+        }
         if ($WorldFixture) {
             $arguments = @('-Xmx2G', "-Diaf.probe.legacyAuditWorld=$worldDestination",
                 '-Diaf.probe.phase5Reload=true', '-jar', $forgeName, 'nogui')
@@ -118,6 +128,9 @@ foreach ($name in $Profile) {
     if ($HarvestCraftDisplaysOnly) {
         $arguments = @('-Diaf.probe.harvestcraftDisplaysOnly=true') + $arguments
     }
+    if ($LampMiningProbe) {
+        $arguments = @('-Diaf.probe.lampMiningClient=true') + $arguments
+    }
     foreach ($argument in $arguments) { $start.ArgumentList.Add($argument) }
     $process = [Diagnostics.Process]::Start($start)
     $stdout = $process.StandardOutput.ReadToEndAsync()
@@ -132,6 +145,7 @@ foreach ($name in $Profile) {
             if ($Mode -eq 'PackagedServer') {
                 $fml = Join-Path $run 'logs/fml-server-latest.log'
                 $marker = if ($WorldFixture) { 'IAF SAVED SURFACE RELOAD PASSED' } else { 'IAF PHASE 5 STACK PROBE PASSED' }
+                if ($LegacyFurnitureProbe) { $marker = 'IRON AGE FURNITURE OPTIONAL INTEGRATION PROBE PASSED' }
                 $ready = $log -match 'Done \(' -and (Test-Path -LiteralPath $fml) -and
                     (Get-Content -LiteralPath $fml -Raw) -match $marker
             } elseif ($Mode -eq 'Server') {
@@ -139,6 +153,8 @@ foreach ($name in $Profile) {
             } elseif ($SurfaceBoundsProbe) {
                 $receiptName = if ($HarvestCraftDisplaysOnly) { 'harvestcraft-client-pass.properties' } else { 'surface-bounds-pass.properties' }
                 $ready = Test-Path -LiteralPath (Join-Path $run $receiptName)
+            } elseif ($LampMiningProbe) {
+                $ready = Test-Path -LiteralPath (Join-Path $run 'lamp-client-pass.properties')
             } else {
                 $ready = $log -match "Forge Mod Loader has successfully loaded $clientCount mods" -and
                     $log -match 'Created: (?!16x16)\d+x\d+ textures-atlas'
@@ -148,16 +164,16 @@ foreach ($name in $Profile) {
         }
         if (!$ready) { throw "$Mode / $name did not reach readiness. See $run." }
         if ($Mode -eq 'Server') { $process.StandardInput.WriteLine('stop') }
-        if ($Mode -eq 'Client' -and !$SurfaceBoundsProbe) {
+        if ($Mode -eq 'Client' -and !$SurfaceBoundsProbe -and !$LampMiningProbe) {
             Start-Sleep -Seconds 2
             if ($process.HasExited) { throw "Client exited after loading: $run" }
             if (!$process.CloseMainWindow() -or !$process.WaitForExit(5000)) {
                 if (!$process.HasExited) { $process.Kill($true) }
             }
         }
-        $exitTimeoutMs = if ($SurfaceBoundsProbe) { 55000 } else { 30000 }
+        $exitTimeoutMs = if ($SurfaceBoundsProbe -or $LampMiningProbe) { 55000 } else { 30000 }
         if (!$process.WaitForExit($exitTimeoutMs)) { throw "$Mode / $name did not exit. See $run." }
-        if ($SurfaceBoundsProbe -and $process.ExitCode -ne 0) { throw "Surface bounds client failed: $run" }
+        if (($SurfaceBoundsProbe -or $LampMiningProbe) -and $process.ExitCode -ne 0) { throw "Client probe failed: $run" }
         if ($side -eq 'server' -and ($process.ExitCode -ne 0 -or
                 (Get-Content -LiteralPath $latest -Raw) -notmatch 'Stopping server')) {
             throw "$Mode / $name did not shut down cleanly. See $run."

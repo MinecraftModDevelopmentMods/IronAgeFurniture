@@ -1,12 +1,16 @@
 package zone.moddev.mc.ironagefurniture.fixture;
 
-import zone.moddev.mc.ironagefurniture.api.Blocks.Cabinet;
-import zone.moddev.mc.ironagefurniture.api.Blocks.DiningTable;
-import zone.moddev.mc.ironagefurniture.api.Blocks.WallShelf;
+import zone.moddev.mc.skysfurniturecore.api.block.CabinetBlock;
+import zone.moddev.mc.skysfurniturecore.api.block.TableBlock;
+import zone.moddev.mc.skysfurniturecore.api.block.WallShelfBlock;
+import zone.moddev.mc.skysfurniturecore.api.storage.WallShelfTile;
 import zone.moddev.mc.skysfurniturecore.api.surface.SurfaceContentRegistry;
 import zone.moddev.mc.skysfurniturecore.api.surface.SurfaceSetting;
 import zone.moddev.mc.skysfurniturecore.api.surface.SurfaceSettingHost;
-import zone.moddev.mc.ironagefurniture.client.render.SurfaceDisplayRenderHelper;
+import zone.moddev.mc.skysfurniturecore.client.render.SurfaceDisplayRenderHelper;
+
+import org.apache.logging.log4j.LogManager;
+
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockHorizontal;
 import net.minecraft.block.state.IBlockState;
@@ -18,7 +22,6 @@ import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.Vec3d;
-import org.apache.logging.log4j.LogManager;
 
 final class SurfaceBottleClientProbe {
 	static int verify(Minecraft client, BlockPos pos) {
@@ -27,11 +30,11 @@ final class SurfaceBottleClientProbe {
 			client.world.setBlockToAir(pos.up()); client.world.setBlockToAir(pos);
 			Block block=Block.getBlockFromName("ironagefurniture:"+id);
 			IBlockState state=block.getDefaultState();
-			if(block instanceof Cabinet || block instanceof WallShelf) state=state.withProperty(BlockHorizontal.FACING,facing);
-			if(block instanceof DiningTable) state=state.withProperty(DiningTable.DATA,true);
-			if(block instanceof WallShelf) {
+			if(block instanceof CabinetBlock || block instanceof WallShelfBlock) state=state.withProperty(BlockHorizontal.FACING,facing);
+			if(block instanceof TableBlock) state=state.withProperty(TableBlock.DATA,true);
+			if(block instanceof WallShelfBlock) {
 				client.world.setBlockState(pos.offset(facing.getOpposite()),Blocks.STONE.getDefaultState(),2);
-				state=state.withProperty(WallShelf.DATA,true);
+				state=state.withProperty(WallShelfBlock.DATA,true);
 			}
 			client.world.setBlockState(pos,state,2);
 			SurfaceSettingHost host=(SurfaceSettingHost)client.world.getTileEntity(pos);
@@ -65,15 +68,15 @@ final class SurfaceBottleClientProbe {
 		for(int i=0;i<bottles.size();i++) for(boolean lower:new boolean[]{false,true}) {
 			Block table=Block.getBlockFromName("ironagefurniture:"+(lower?"table_low_oak":"table_dining_oak"));
 			BlockPos pos=origin.add(i,0,lower?0:2);
-			client.world.setBlockState(pos,table.getDefaultState().withProperty(DiningTable.DATA,true),2);
+			client.world.setBlockState(pos,table.getDefaultState().withProperty(TableBlock.DATA,true),2);
 			((SurfaceSettingHost)client.world.getTileEntity(pos)).getSurfaceSetting().setSingleItem(bottles.get(i),EnumFacing.NORTH);
 		}
 		for(int i=0;i<bottles.size();i++) {
 			Block shelf=Block.getBlockFromName("ironagefurniture:shelf_wall_oak");
 			BlockPos pos=origin.add(i,1,3);
-			client.world.setBlockState(pos,shelf.getDefaultState().withProperty(WallShelf.DATA,true),2);
-			((zone.moddev.mc.ironagefurniture.api.tile.TileEntityWallShelf)client.world.getTileEntity(pos))
-				.addEmbeddedContent(WallShelf.ShelfContentKind.BOTTLES,bottles.get(i));
+			client.world.setBlockState(pos,shelf.getDefaultState().withProperty(WallShelfBlock.DATA,true),2);
+			((WallShelfTile)client.world.getTileEntity(pos))
+				.addEmbeddedContent(WallShelfBlock.ShelfContentKind.BOTTLES,bottles.get(i));
 		}
 		return origin;
 	}

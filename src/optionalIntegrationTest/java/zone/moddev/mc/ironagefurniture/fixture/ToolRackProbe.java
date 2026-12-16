@@ -2,11 +2,11 @@ package zone.moddev.mc.ironagefurniture.fixture;
 
 import java.util.List;
 
-import org.apache.logging.log4j.LogManager;
-
 import zone.moddev.mc.ironagefurniture.Ironagefurniture;
-import zone.moddev.mc.ironagefurniture.api.Blocks.ToolRack;
-import zone.moddev.mc.ironagefurniture.api.tile.TileEntityToolRack;
+import zone.moddev.mc.skysfurniturecore.api.block.ToolRackBlock;
+import zone.moddev.mc.skysfurniturecore.api.storage.ToolRackTile;
+
+import org.apache.logging.log4j.LogManager;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockHopper;
@@ -30,6 +30,7 @@ import net.minecraft.world.WorldServer;
 import net.minecraftforge.common.util.FakePlayer;
 
 final class ToolRackProbe {
+
 	private static final BlockPos SAVE = new BlockPos(127, 120, 405);
 	private static final BlockPos WEAPONS_SAVE = SAVE.east(4);
 
@@ -71,7 +72,7 @@ final class ToolRackProbe {
 		require(across.getAxis() == EnumFacing.Axis.X ? body.minX == 0 && body.maxX == 1 : body.minZ == 0 && body.maxZ == 1,
 			"Rail selection stopped short at a seam");
 
-		TileEntityToolRack rack = rack(world, middle);
+		ToolRackTile rack = rack(world, middle);
 		ItemStack tool = pickaxe();
 		click(world, player, middle, front, 0, tool.copy(), EnumHand.MAIN_HAND);
 		require(player.getHeldItemMainhand() == null && ItemStack.areItemStacksEqual(tool, rack.getTool(0)), "Hand placement lost tool data");
@@ -120,7 +121,7 @@ final class ToolRackProbe {
 		place(world, player, block, pos, front);
 		ItemStack sword = ShelvingPantryProbe.enchantedSword();
 		ItemStack shield = shield();
-		TileEntityToolRack rack = rack(world, pos);
+		ToolRackTile rack = rack(world, pos);
 		click(world, player, pos, front, 0, sword.copy(), EnumHand.MAIN_HAND);
 		click(world, player, pos, front, 1, shield.copy(), EnumHand.MAIN_HAND);
 		require(player.getHeldItemMainhand() == null && ItemStack.areItemStacksEqual(sword, rack.getTool(0))
@@ -174,7 +175,7 @@ final class ToolRackProbe {
 		world.getChunkProvider().loadChunk(SAVE.getX() >> 4, SAVE.getZ() >> 4);
 		world.getChunkProvider().loadChunk(SAVE.east().getX() >> 4, SAVE.getZ() >> 4);
 		TileEntity tile = world.getTileEntity(SAVE);
-		if (!(tile instanceof TileEntityToolRack)) {
+		if (!(tile instanceof ToolRackTile)) {
 			return;
 		}
 
@@ -183,7 +184,7 @@ final class ToolRackProbe {
 			&& ItemStack.areItemStacksEqual(shears(), rack(world, SAVE.east()).getTool(0)),
 			"Reload lost exact tools or the across-chunk join");
 		LogManager.getLogger().info("IAF TOOL RACK RELOAD PASSED: joined wall rail and exact tool NBT");
-		TileEntityToolRack weapons = rack(world, WEAPONS_SAVE);
+		ToolRackTile weapons = rack(world, WEAPONS_SAVE);
 		if (weapons != null) {
 			require(ItemStack.areItemStacksEqual(ShelvingPantryProbe.enchantedSword(), weapons.getTool(0))
 				&& ItemStack.areItemStacksEqual(shield(), weapons.getTool(1)), "Reload lost exact sword or shield NBT");
@@ -191,12 +192,12 @@ final class ToolRackProbe {
 		}
 	}
 
-	private static TileEntityToolRack rack(WorldServer world, BlockPos pos) {
-		return (TileEntityToolRack)world.getTileEntity(pos);
+	private static ToolRackTile rack(WorldServer world, BlockPos pos) {
+		return (ToolRackTile)world.getTileEntity(pos);
 	}
 
 	private static int mask(WorldServer world, BlockPos pos) {
-		return world.getBlockState(pos).getActualState(world, pos).getValue(ToolRack.CONNECTIONS);
+		return world.getBlockState(pos).getActualState(world, pos).getValue(ToolRackBlock.CONNECTIONS);
 	}
 
 	static ItemStack pickaxe() {

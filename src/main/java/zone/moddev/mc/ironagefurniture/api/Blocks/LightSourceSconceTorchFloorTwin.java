@@ -1,152 +1,63 @@
 package zone.moddev.mc.ironagefurniture.api.Blocks;
 
-import java.util.List;
-import java.util.Random;
+import static zone.moddev.mc.ironagefurniture.api.lighting.IafLighting.block;
 
-import com.google.common.collect.Lists;
-import zone.moddev.mc.ironagefurniture.BlockObjectHolder;
-import zone.moddev.mc.ironagefurniture.api.MetalVariantHelper;
+import zone.moddev.mc.ironagefurniture.api.lighting.IafLightAppearance;
+import zone.moddev.mc.ironagefurniture.api.lighting.IafLighting;
+import zone.moddev.mc.ironagefurniture.api.lighting.LightVariant;
+import zone.moddev.mc.ironagefurniture.Ironagefurniture;
+import zone.moddev.mc.skysfurniturecore.api.lighting.GroupedLightMountBlock;
+import zone.moddev.mc.skysfurniturecore.api.lighting.LightAppearance;
+import zone.moddev.mc.skysfurniturecore.api.lighting.LightDefinition;
+import zone.moddev.mc.skysfurniturecore.api.lighting.LightDefinition.Link;
 
-import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.init.Blocks;
+import net.minecraft.block.SoundType;
 import net.minecraft.init.Items;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.EnumFacing;
-import net.minecraft.util.EnumHand;
-import net.minecraft.util.EnumParticleTypes;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.IBlockAccess;
-import net.minecraft.world.World;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import net.minecraft.init.Blocks;
+import net.minecraft.util.ResourceLocation;
 
-public class LightSourceSconceTorchFloorTwin extends LightSourceSconceTorchFloor {
-    private static final int TORCH_COUNT = 2;
+/** Both torches share one holder and drop separately from its metal frame. */
+public class LightSourceSconceTorchFloorTwin extends GroupedLightMountBlock {
 
-    public LightSourceSconceTorchFloorTwin(Material materialIn, String name, float resistance, float hardness) {
-        super(materialIn, name, resistance, hardness);
-        this.setLightLevel(15.0F / 15.0F);
-    }
+	private final LightDefinition lightDefinition;
 
-    @Override
-    public List<ItemStack> getDrops(IBlockAccess world, BlockPos pos, IBlockState state, int fortune) {
-        List<ItemStack> drops = Lists.newArrayList();
-        drops.add(MetalVariantHelper.getDrop(BlockObjectHolder.light_metal_ironage_sconce_floor_empty_iron, world, pos));
-        drops.add(new ItemStack(Blocks.TORCH, TORCH_COUNT));
-        return drops;
-    }
+	public LightSourceSconceTorchFloorTwin(Material materialIn, String name, float resistance, float hardness) {
+		super(materialIn, name, resistance, Math.max(4.0F, hardness));
+		this.setSoundType(SoundType.METAL);
+		this.setHarvestLevel("pickaxe", 1);
+		this.lightDefinition = this.createLightDefinition();
+		this.setLightLevel(this.lightDefinition.getBrightness() / 15F);
+		this.setCreativeTab(Ironagefurniture.ironagefurnitureTab);
+	}
 
-    @Override
-    public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state,
-                                    EntityPlayer playerIn, EnumHand hand, ItemStack heldItem,
-                                    EnumFacing side, float hitX, float hitY, float hitZ) {
-        if (heldItem == null || heldItem.stackSize <= 0 || heldItem.getItem() == Item.getItemFromBlock(Blocks.TORCH)) {
-            if (!worldIn.isRemote) {
-                MetalVariantHelper.replaceBlockPreservingMetal(worldIn, pos,
-                    DropVariant().getDefaultState().withProperty(FACING, state.getValue(FACING)),
-                    3);
-                giveTorches(playerIn, hand, heldItem, TORCH_COUNT);
-            }
+	private LightDefinition createLightDefinition() {
+		return LightDefinition.builder().geometry(LightSourceSconceTorchFloor.GEOMETRY)
+			.effectKey(new ResourceLocation("ironagefurniture", "sconce_floor_torch_twin"))
+			.brightness(15)
+			.contentCount(2)
+			.capacity(2)
+			.link(Link.ITEM, () -> block(LightVariant.SCONCE_FLOOR_EMPTY))
+			.link(Link.HOLDER_ITEM, () -> block(LightVariant.SCONCE_FLOOR_EMPTY))
+			.link(Link.EMPTY, () -> block(LightVariant.SCONCE_FLOOR_EMPTY))
+			.link(Link.CONTENT, () -> Blocks.TORCH)
+			.link(Link.WALL, () -> block(LightVariant.SCONCE_WALL_TORCH_TWIN))
+			.link(Link.LIT, () -> block(LightVariant.SCONCE_FLOOR_TORCH_TWIN))
+			.link(Link.UNLIT, () -> block(LightVariant.SCONCE_FLOOR_TORCH_TWIN_UNLIT))
+			.link(Link.EXTRA, () -> block(LightVariant.SCONCE_FLOOR_TORCH_TWIN))
+			.holderItems(IafLighting::isHolder)
+			.sourceItems(IafLighting::isLightSource)
+			.useItem(stack -> stack.getItem() == Items.WATER_BUCKET, Link.UNLIT)
+			.build();
+	}
 
-            return true;
-        }
+	@Override
+	protected LightDefinition getLightDefinition() {
+		return this.lightDefinition;
+	}
 
-        if (heldItem.getItem() == Items.WATER_BUCKET) {
-            if (!worldIn.isRemote) {
-                Block unlit = GetUnlitTorchVariant();
-                MetalVariantHelper.replaceBlockPreservingMetal(worldIn, pos,
-                    unlit.getDefaultState().withProperty(FACING, state.getValue(FACING)), 3);
-            }
-
-            return true;
-        }
-
-        if (isBlockedFilledSconceItem(heldItem)) {
-            return true;
-        }
-
-        return false;
-    }
-
-    protected void giveTorches(EntityPlayer playerIn, EnumHand hand, ItemStack heldItem, int count) {
-        if (playerIn.capabilities.isCreativeMode) {
-            return;
-        }
-
-        int remaining = count;
-        Item torchItem = Item.getItemFromBlock(Blocks.TORCH);
-
-        if (heldItem == null || heldItem.stackSize <= 0) {
-            playerIn.setHeldItem(hand, new ItemStack(Blocks.TORCH, remaining));
-            return;
-        }
-
-        if (heldItem.getItem() == torchItem && heldItem.stackSize < heldItem.getMaxStackSize()) {
-            int added = Math.min(heldItem.getMaxStackSize() - heldItem.stackSize, remaining);
-            heldItem.stackSize += added;
-            remaining -= added;
-        }
-
-        if (remaining > 0) {
-            playerIn.inventory.addItemStackToInventory(new ItemStack(Blocks.TORCH, remaining));
-        }
-    }
-
-    @Override
-    @SideOnly(Side.CLIENT)
-    public void randomDisplayTick(IBlockState state, World world, BlockPos pos, Random rand) {
-        for (int i = 0; i < TORCH_COUNT; i++) {
-            double[] offset = getFloorFlameOffset(i);
-            double[] rotated = rotateFloorPoint(state.getValue(FACING), offset[0], offset[2]);
-            spawnTorchFlame(world, pos.getX() + rotated[0], pos.getY() + offset[1], pos.getZ() + rotated[1]);
-        }
-    }
-
-    protected double[] getFloorFlameOffset(int index) {
-        return index == 0
-            ? new double[] { 6.1D / 16.0D, 15.6D / 16.0D, 6.8D / 16.0D }
-            : new double[] { 9.9D / 16.0D, 15.6D / 16.0D, 9.2D / 16.0D };
-    }
-
-    protected void spawnTorchFlame(World world, double x, double y, double z) {
-        world.spawnParticle(EnumParticleTypes.SMOKE_NORMAL, x, y, z, 0.0D, 0.0D, 0.0D);
-        world.spawnParticle(EnumParticleTypes.FLAME, x, y, z, 0.0D, 0.0D, 0.0D);
-    }
-
-    protected double[] rotateFloorPoint(EnumFacing facing, double x, double z) {
-        switch (facing) {
-            case EAST:
-                return new double[] { 1.0D - z, x };
-            case SOUTH:
-                return new double[] { 1.0D - x, 1.0D - z };
-            case WEST:
-                return new double[] { z, 1.0D - x };
-            default:
-                return new double[] { x, z };
-        }
-    }
-
-    @Override
-    protected Block GetWallVariant() {
-        return BlockObjectHolder.light_metal_ironage_sconce_wall_torch_iron_twin;
-    }
-
-    @Override
-    protected Block GetTorchVariant() {
-        return BlockObjectHolder.light_metal_ironage_sconce_floor_torch_iron_twin;
-    }
-
-    @Override
-    protected Block GetTwinTorchVariant() {
-        return BlockObjectHolder.light_metal_ironage_sconce_floor_torch_iron_twin;
-    }
-
-    @Override
-    protected Block GetUnlitTorchVariant() {
-        return BlockObjectHolder.light_metal_ironage_sconce_floor_torch_iron_twin_unlit;
-    }
+	@Override
+	protected LightAppearance getLightAppearance() {
+		return IafLightAppearance.INSTANCE;
+	}
 }

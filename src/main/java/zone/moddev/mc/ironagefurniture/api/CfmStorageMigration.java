@@ -4,11 +4,11 @@ import java.util.HashMap;
 import java.util.Map;
 
 import zone.moddev.mc.ironagefurniture.api.Blocks.BedsideCabinet;
-import zone.moddev.mc.ironagefurniture.api.Blocks.Cabinet;
 import zone.moddev.mc.ironagefurniture.api.Blocks.StorageCrate;
 import zone.moddev.mc.ironagefurniture.api.tile.TileEntityBedsideCabinet;
-import zone.moddev.mc.ironagefurniture.api.tile.TileEntityCabinet;
-import zone.moddev.mc.ironagefurniture.api.tile.TileEntityCrate;
+import zone.moddev.mc.skysfurniturecore.api.block.CabinetBlock;
+import zone.moddev.mc.skysfurniturecore.api.storage.CabinetTile;
+import zone.moddev.mc.skysfurniturecore.api.storage.CrateTile;
 
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.nbt.NBTTagCompound;
@@ -43,9 +43,9 @@ final class CfmStorageMigration {
 
 	static void saveRestoredInventories(Chunk chunk) {
 		for (TileEntity tile : chunk.getTileEntityMap().values()) {
-			if (tile instanceof TileEntityCabinet && ((TileEntityCabinet)tile).hasRestoredItems()
+			if (tile instanceof CabinetTile && ((CabinetTile)tile).hasRestoredItems()
 					|| tile instanceof TileEntityBedsideCabinet && ((TileEntityBedsideCabinet)tile).hasRestoredItems()
-					|| tile instanceof TileEntityCrate && ((TileEntityCrate)tile).hasRestoredItems()) {
+					|| tile instanceof CrateTile && ((CrateTile)tile).hasRestoredItems()) {
 				// TileEntity.markDirty would recursively load the chunk at this point.
 				chunk.setModified(true);
 				return;
@@ -57,7 +57,7 @@ final class CfmStorageMigration {
 			Map<String, String> itemIds) {
 		boolean bedside = target.getBlock() instanceof BedsideCabinet;
 		boolean crate = target.getBlock() instanceof StorageCrate;
-		if (!bedside && !crate && !(target.getBlock() instanceof Cabinet)) {
+		if (!bedside && !crate && !(target.getBlock() instanceof CabinetBlock)) {
 			return null;
 		}
 
@@ -120,7 +120,8 @@ final class CfmStorageMigration {
 
 		data.removeTag("cabinetItems");
 		// The CFM bedside cabinet had one nine-slot inventory. Keep its slot numbers in the upper drawer.
-		data.setTag(bedside ? "UpperItems" : "Items", newItems);
+		String destination = bedside ? BedsideCabinet.DEFINITION.getDrawer("upper").getSavedItemsTag() : "Items";
+		data.setTag(destination, newItems);
 		return data;
 	}
 

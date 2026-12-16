@@ -7,13 +7,16 @@ import zone.moddev.mc.ironagefurniture.api.Blocks.DiningChair;
 import zone.moddev.mc.ironagefurniture.api.Blocks.PaddedBackBench;
 import zone.moddev.mc.ironagefurniture.api.Blocks.PaddedBench;
 import zone.moddev.mc.ironagefurniture.api.Blocks.ShieldChair;
-import zone.moddev.mc.ironagefurniture.api.Blocks.Stool;
+import zone.moddev.mc.ironagefurniture.api.Blocks.ShortStool;
+import zone.moddev.mc.ironagefurniture.api.Blocks.TallStool;
 import zone.moddev.mc.ironagefurniture.api.Blocks.ThroneChair;
 import zone.moddev.mc.ironagefurniture.api.Blocks.WingbackChair;
-import zone.moddev.mc.ironagefurniture.api.Enumerations.PaddedBenchColour;
-import zone.moddev.mc.ironagefurniture.api.Enumerations.UpholsteryColour;
 import zone.moddev.mc.ironagefurniture.api.recipes.ShieldChairRecipe;
-import zone.moddev.mc.ironagefurniture.api.recipes.UpholsteryUpgradeRecipe;
+import zone.moddev.mc.skysfurniturecore.api.recipe.UpholsteryUpgradeRecipe;
+import zone.moddev.mc.skysfurniturecore.api.upholstery.PaddedBenchColour;
+import zone.moddev.mc.skysfurniturecore.api.upholstery.PaddedBenchColourHelper;
+import zone.moddev.mc.skysfurniturecore.api.upholstery.UpholsteryColour;
+import zone.moddev.mc.skysfurniturecore.api.upholstery.UpholsteryColourHelper;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
@@ -57,7 +60,7 @@ public final class SeatingFactory {
 	}
 
 	public static Block CreateWoodShortStool(String name, float resistance, float hardness) {
-		return FurnitureRegistration.registerBlock(new Stool(Material.WOOD, name, resistance, false, 0.25, hardness), name);
+		return FurnitureRegistration.registerBlock(new ShortStool(Material.WOOD, resistance, hardness), name);
 	}
 
 	public static Block CreateWoodShortStool(String name) {
@@ -65,15 +68,15 @@ public final class SeatingFactory {
 	}
 
 	public static Block CreateWoodTallStool(String name, float resistance, float hardness) {
-		return FurnitureRegistration.registerBlock(new Stool(Material.WOOD, name, resistance, true, 0.6, hardness), name);
+		return FurnitureRegistration.registerBlock(new TallStool(Material.WOOD, resistance, hardness), name);
 	}
 
 	public static Block CreateWoodTallStool(String name) {
-		return FurnitureRegistration.registerBlock(new Stool(Material.WOOD, name, 10, true, 0.6, 1), name);
+		return FurnitureRegistration.registerBlock(new TallStool(Material.WOOD, 10, 1), name);
 	}
 
 	public static Block CreateWoodBench(String name, float resistance, float hardness) {
-		return FurnitureRegistration.registerBlock(new Bench(Material.WOOD, name, resistance, false, 0.25, hardness), name);
+		return FurnitureRegistration.registerBlock(new Bench(Material.WOOD, resistance, hardness), name);
 	}
 
 	public static Block CreateWoodBench(String name) {
@@ -81,7 +84,7 @@ public final class SeatingFactory {
 	}
 
 	public static Block CreateWoodBackBench(String name, float resistance, float hardness) {
-		return FurnitureRegistration.registerBlock(new BackBench(Material.WOOD, name, resistance, false, 0.25, hardness), name);
+		return FurnitureRegistration.registerBlock(new BackBench(Material.WOOD, resistance, hardness), name);
 	}
 
 	public static Block CreateWoodBackBench(String name) {
@@ -90,7 +93,7 @@ public final class SeatingFactory {
 
 	public static Block CreateWoodPaddedBench(String name, float resistance, float hardness) {
 		return FurnitureRegistration.registerPaddedBlock(
-				new PaddedBench(Material.WOOD, name, resistance, false, 0.25, hardness), name);
+				new PaddedBench(Material.WOOD, resistance, hardness), name);
 	}
 
 	public static Block CreateWoodPaddedBench(String name) {
@@ -99,7 +102,7 @@ public final class SeatingFactory {
 
 	public static Block CreateWoodPaddedBackBench(String name, float resistance, float hardness) {
 		return FurnitureRegistration.registerPaddedBlock(
-				new PaddedBackBench(Material.WOOD, name, resistance, false, 0.25, hardness), name);
+				new PaddedBackBench(Material.WOOD, resistance, hardness), name);
 	}
 
 	public static Block CreateWoodPaddedBackBench(String name) {

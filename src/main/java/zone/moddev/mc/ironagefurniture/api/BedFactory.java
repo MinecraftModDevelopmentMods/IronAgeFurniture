@@ -1,17 +1,21 @@
 package zone.moddev.mc.ironagefurniture.api;
 
+import zone.moddev.mc.ironagefurniture.api.Blocks.SingleCanopyBed;
+import zone.moddev.mc.ironagefurniture.api.Blocks.DoubleCanopyBed;
+import zone.moddev.mc.ironagefurniture.api.Blocks.SingleWoodBed;
+import zone.moddev.mc.ironagefurniture.api.Blocks.DoubleWoodBed;
 import zone.moddev.mc.ironagefurniture.BlockObjectHolder;
-import zone.moddev.mc.ironagefurniture.api.Blocks.MultiBlockBed;
-import zone.moddev.mc.ironagefurniture.api.Blocks.MultiBlockWoodBed;
-import zone.moddev.mc.ironagefurniture.api.Enumerations.UpholsteryColour;
-import zone.moddev.mc.ironagefurniture.api.recipes.BedRecolourRecipe;
-import zone.moddev.mc.ironagefurniture.api.recipes.MatchingUpholsteryRecipe;
-import zone.moddev.mc.ironagefurniture.api.recipes.UpholsteryUpgradeRecipe;
+import zone.moddev.mc.ironagefurniture.Ironagefurniture;
+import zone.moddev.mc.skysfurniturecore.api.recipe.BedRecolourRecipe;
+import zone.moddev.mc.skysfurniturecore.api.recipe.MatchingUpholsteryRecipe;
+import zone.moddev.mc.skysfurniturecore.api.recipe.UpholsteryUpgradeRecipe;
+import zone.moddev.mc.skysfurniturecore.api.upholstery.UpholsteryColour;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.common.registry.GameRegistry;
 import net.minecraftforge.oredict.ShapelessOreRecipe;
 
@@ -22,36 +26,32 @@ public final class BedFactory {
 
 	public static Block CreateSingleCanopyBed(String suffix) {
 		String name = "bed_canopy_foot_lower_" + suffix;
-		MultiBlockBed bed = new MultiBlockBed(Material.WOOD, name, 10, 3, MultiBlockBed.SINGLE_SIDE);
-
-		Block registeredBed = FurnitureRegistration.registerBlock(bed, name, 1);
-		bed.setSingleBlock(registeredBed);
-		return registeredBed;
+		return FurnitureRegistration.registerBlock(new SingleCanopyBed(Material.WOOD, 10, 3), name, 1);
 	}
 
 	public static Block[] CreateDoubleCanopyBed(String suffix) {
 		String leftName = "bed_canopy_foot_left_lower_" + suffix;
 		String rightName = "bed_canopy_foot_right_lower_" + suffix;
 
-		MultiBlockBed leftBed = new MultiBlockBed(Material.WOOD, leftName, 10, 6, MultiBlockBed.LEFT_SIDE);
-		MultiBlockBed rightBed = new MultiBlockBed(Material.WOOD, rightName, 10, 6, MultiBlockBed.RIGHT_SIDE);
+		DoubleCanopyBed leftBed = new DoubleCanopyBed(Material.WOOD, 10, 6,
+			new ResourceLocation(Ironagefurniture.MODID, rightName));
 
 		Block leftBlock = FurnitureRegistration.registerBlock(leftBed, leftName, 1);
-		Block rightBlock = FurnitureRegistration.registerBlockWithoutItem(rightBed, rightName);
+		leftBed.getBedDefinition().registerHiddenBlocks(block ->
+			Ironagefurniture.BlockRegistry.put(block.getRegistryName().getResourcePath(), block));
+		Block rightBlock = leftBed.getBedDefinition().getHiddenBlock("right");
 
-		leftBed.setDoubleBlocks(leftBlock, rightBlock);
-		rightBed.setDoubleBlocks(leftBlock, rightBlock);
 		return new Block[] { leftBlock, rightBlock };
 	}
 
 	public static Block CreateSingleWoodBed(String suffix) {
 		String name = "bed_wood_foot_" + suffix;
-		return FurnitureRegistration.registerBlock(new MultiBlockWoodBed(Material.WOOD, name, 10, 3, false), name, 1);
+		return FurnitureRegistration.registerBlock(new SingleWoodBed(Material.WOOD, 10, 3), name, 1);
 	}
 
 	public static Block CreateDoubleWoodBed(String suffix) {
 		String name = "bed_wood_foot_left_" + suffix;
-		return FurnitureRegistration.registerBlock(new MultiBlockWoodBed(Material.WOOD, name, 10, 6, true), name, 1);
+		return FurnitureRegistration.registerBlock(new DoubleWoodBed(Material.WOOD, 10, 6), name, 1);
 	}
 
 	public static void AddSingleCanopyBedRecipe(ItemStack planks, Block bed) {

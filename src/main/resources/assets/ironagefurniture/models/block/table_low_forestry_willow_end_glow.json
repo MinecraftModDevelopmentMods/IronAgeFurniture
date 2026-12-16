@@ -1,0 +1,10 @@
+{
+  "credit": "By FoxNekitsune",
+  "parent": "ironagefurniture:block/template_table_low_end_glow",
+  "textures": {
+    "contents": "minecraft:blocks/glowstone",
+    "log": "forestry:blocks/wood/bark.willow",
+    "particle": "forestry:blocks/wood/bark.willow",
+    "planks": "forestry:blocks/wood/planks.willow"
+  }
+}
