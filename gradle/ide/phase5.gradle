@@ -211,6 +211,9 @@ def validateStack = { List<String> ids ->
     if ('iafphcaddon' in ids && !ids.contains('harvestcraft')) {
         throw new GradleException('The HarvestCraft addon requires HarvestCraft')
     }
+    if ('mekanism' in ids && !ids.contains('mcmultipart')) {
+        throw new GradleException('Mekanism requires MCMultiPart on Minecraft 1.10.2')
+    }
 }
 def stageStack = { File run, Map<String, File> archives ->
     File mods = new File(run, 'mods')

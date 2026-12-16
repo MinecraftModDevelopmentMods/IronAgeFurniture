@@ -49,6 +49,7 @@ the sibling checkout or the configured artifact source.
 | `furniture-brewing-harvestcraft` | Brewing, HarvestCraft and its addon, basePower, baseSteam, Base Metals and OreSpawn. JEI on the client. |
 | `brewing-immersive-engineering` | Brewing, HarvestCraft and its addon, Immersive Engineering 0.10-61. JEI on the client. |
 | `brewing-enderio` | Brewing, HarvestCraft and its addon, Ender IO 3.1.194 and EnderCore 0.4.1.67-beta. JEI on the client. |
+| `brewing-mekanism` | Brewing, HarvestCraft and its addon, Mekanism 9.2.4.103 and MCMultiPart 1.4.0. JEI on the client. |
 | `furniture-modern-metals` | Modern Metals 2.5.2.110021, Base Metals 2.6.0.110021 and OreSpawn 4.1.6.110021 |
 | `furniture-base-gems` | Base Gems 2.5.0.110021, Base Metals 2.6.0.110021 and OreSpawn 4.1.6.110021 |
 | `furniture-base-minerals` | Base Minerals 2.5.1.110021, Base Metals 2.6.0.110021 and OreSpawn 4.1.6.110021 |
@@ -63,7 +64,7 @@ Default sibling projects are `../../IAB110/IronAgeBrewing` and
 Ordinary `prepareEclipse` and Buildship sync still work with IAF alone.
 
 The `optional-woods` client uses an 8 GB heap because baking all of the
-enabled furniture models exceeds 4 GB. The Immersive Engineering and Ender IO
+enabled furniture models exceeds 4 GB. The Immersive Engineering, Ender IO and Mekanism
 brewing clients use 4 GB. Other clients and all servers use 2 GB.
 These limits are recorded in the fixture manifest and regenerated
 with the launches.
@@ -74,6 +75,18 @@ to **Extract** and **Always active** and the still end to **Insert**.
 Choose **Flood** on the still, then **Drain** on the foudre. Choose **Lock**
 on the foudre to stop extraction. An aged batch of mead lets you check the
 drink's age as well as the volumes at both ends.
+
+To try Mekanism, run `Phase5-brewing-mekanism-client`. Place an Electric Pump
+directly above a water source and supply it with power. Connect its top to
+the upper inlet on the back of the foudre with Mechanical Pipes. Leave the
+pipes on **Normal** and choose **Flood** on the open foudre. For a transfer
+to the still, connect the lower outlet to the still's upper inlet, choose
+**Flood** on the still and then **Drain** on the foudre.
+
+Let the pipes empty before switching between batches of the same drink.
+Mekanism 9.2.4.103 combines them in the pipe and keeps the first batch's
+age and distillation data. Use separate lines for different grades if
+the destination might fill up or close its inlet.
 
 After changing furniture family templates or wood catalog, run
 `gradlew.bat updateWoodFurnitureAssets updateFurnitureCatalog` and
@@ -110,3 +123,8 @@ still contain liquid after the source empties, so allow the line to drain
 before comparing volumes. The shared Ender line feeds water to a foudre
 and aged rum to a barrel with only 75 mB of space. The test checks the
 contents at both ends, including age and distillation count.
+
+The Mekanism test checks all four Mechanical Pipe tiers, including Normal
+and Pull connections. It pumps water into a foudre, sends rum and mead to
+stills and checks that a blocked line finishes draining once the barrel
+has room again.

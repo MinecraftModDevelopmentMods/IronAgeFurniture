@@ -2,6 +2,8 @@
   "minecraft": "1.10.2",
   "forge": "12.18.3.2511",
   "fixtures": {
+    "mcmultipart": {"slug":"mcmultipart","project":239431,"file":2381408,"version":"1.4.0","sha256":"0B9CE34FFC98AE18B310E70C9B9AA3D1A6EF20D4F7C908C2AE2CD32A19DAF01B"},
+    "mekanism": {"modId":"Mekanism","slug":"mekanism","project":268560,"file":2475800,"version":"9.2.4.103","sha256":"E46A248BDA91F683812A10D1764CC95CA25A2BBBD24D945D1D4007DE54E79876"},
     "endercore": {"slug":"endercore","project":231868,"file":4671313,"version":"1.10.2-0.4.1.67-beta","sha256":"FDEE5836D772DEC000BE1D6CF16B22AADDA9C4F244422CF84D293D2E40D8F0F6"},
     "enderio": {"modId":"EnderIO","slug":"ender-io","project":64578,"file":4671552,"version":"1.10.2-3.1.194","sha256":"E3A5C4F8E516E8FFCD56A7F32DD9AC044435FECABC2A50559D367A2D573B5715"},
     "basepower": {"slug":"basepower","project":1780140,"file":9408450,"version":"2.4.4.110021","sha256":"164693E756A935A8C51085CF95AECCCAF3506390A6F0A3888E46765F29896F31"},
@@ -32,6 +34,7 @@
     "furniture-brewing-harvestcraft": ["ironagebrewing", "iafphcaddon", "harvestcraft", "basepower", "basesteam", "basemetals", "orespawn"],
     "brewing-immersive-engineering": ["ironagebrewing", "iafphcaddon", "harvestcraft", "immersiveengineering"],
     "brewing-enderio": ["ironagebrewing", "iafphcaddon", "harvestcraft", "endercore", "enderio"],
+    "brewing-mekanism": ["ironagebrewing", "iafphcaddon", "harvestcraft", "mcmultipart", "mekanism"],
     "furniture-modern-metals": ["basemetalsCurrent", "modernmetals", "orespawnModernMetals"],
     "furniture-base-gems": ["basemetalsCurrent", "basegems", "orespawnModernMetals"],
     "furniture-base-minerals": ["basemetalsCurrent", "baseminerals", "orespawnModernMetals"],
@@ -40,6 +43,6 @@
     "brewing-legacy-advantage": ["ironagebrewing", "poweradvantage", "steamadvantage", "electricadvantage", "basemetals", "orespawn"],
     "optional-woods": ["BiomesOPlenty", "natura", "mantle", "forestry", "immersiveengineering"]
   },
-  "clientExtras": {"furniture-brewing-harvestcraft":["jei"], "brewing-immersive-engineering":["jei"], "brewing-enderio":["jei"], "full-modern-advantage":["jei"], "brewing-modern-advantage":["jei"]},
-  "clientHeap": {"default":"2G", "brewing-immersive-engineering":"4G", "brewing-enderio":"4G", "optional-woods":"8G"}
+  "clientExtras": {"furniture-brewing-harvestcraft":["jei"], "brewing-immersive-engineering":["jei"], "brewing-enderio":["jei"], "brewing-mekanism":["jei"], "full-modern-advantage":["jei"], "brewing-modern-advantage":["jei"]},
+  "clientHeap": {"default":"2G", "brewing-immersive-engineering":"4G", "brewing-enderio":"4G", "brewing-mekanism":"4G", "optional-woods":"8G"}
 }

@@ -1,5 +1,6 @@
 package zone.moddev.mc.ironagefurniture.fixture;
 
+import static zone.moddev.mc.ironagefurniture.fixture.Phase5StackProbe.checkTank;
 import static zone.moddev.mc.ironagefurniture.fixture.Phase5StackProbe.lookup;
 import static zone.moddev.mc.ironagefurniture.fixture.Phase5StackProbe.placePair;
 import static zone.moddev.mc.ironagefurniture.fixture.Phase5StackProbe.placeVessel;
@@ -138,27 +139,20 @@ public final class EnderIoConduitProbe {
 
 		try {
 			for (int i = 0; i < 2; i++) {
-				check(foudres[i], "Tank", drink, 0);
-				check(stills[i], "InputTank", drink, drink.amount);
+				checkTank(foudres[i], "Tank", drink, 0);
+				checkTank(stills[i], "InputTank", drink, drink.amount);
 			}
 
 			FluidStack water = new FluidStack(FluidRegistry.WATER, 2500);
-			check(waterBarrel, "Tank", water, 0);
-			check(waterFoudre, "Tank", water, 2500);
-			check(spiritStill, "OutputTank", drink, drink.amount - 75);
-			check(spiritBarrel, "Tank", drink, 16000);
+			checkTank(waterBarrel, "Tank", water, 0);
+			checkTank(waterFoudre, "Tank", water, 2500);
+			checkTank(spiritStill, "OutputTank", drink, drink.amount - 75);
+			checkTank(spiritBarrel, "Tank", drink, 16000);
 			LogManager.getLogger().info("IAF ENDER IO PASSED: basic and pressurised drink lines, shared water and spirit line, full barrel");
 			passed.run();
 		} finally {
 			MinecraftForge.EVENT_BUS.unregister(this);
 			server.initiateShutdown();
 		}
-	}
-
-	private static void check(TileEntity vessel, String tank, FluidStack fluid, int expected) {
-		NBTTagCompound data = vessel.writeToNBT(new NBTTagCompound()).getCompoundTag(tank);
-		FluidStack actual = FluidStack.loadFluidStackFromNBT(data);
-		require(expected == 0 ? actual == null : new FluidStack(fluid, expected).isFluidStackIdentical(actual),
-			vessel.getPos() + " expected " + expected + " mB of " + fluid.getFluid().getName() + " with " + fluid.tag + ", got " + data);
 	}
 }

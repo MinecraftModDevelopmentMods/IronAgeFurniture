@@ -39,6 +39,9 @@ final class Phase5StackProbe {
 			if (expected.contains("EnderIO") && expected.contains("ironagebrewing")) {
 				EnderIoConduitProbe.start(server, () -> passed(expected));
 				ticking = true;
+			} else if (expected.contains("Mekanism") && expected.contains("ironagebrewing")) {
+				MekanismPipeProbe.start(server, () -> passed(expected));
+				ticking = true;
 			} else {
 				passed(expected);
 			}
@@ -289,6 +292,13 @@ final class Phase5StackProbe {
 		NBTTagCompound data = tile.writeToNBT(new NBTTagCompound());
 		data.setTag(tag, fluid == null ? new NBTTagCompound() : fluid.writeToNBT(new NBTTagCompound()));
 		tile.readFromNBT(data);
+	}
+
+	static void checkTank(TileEntity vessel, String tank, FluidStack fluid, int expected) {
+		NBTTagCompound data = vessel.writeToNBT(new NBTTagCompound()).getCompoundTag(tank);
+		FluidStack actual = FluidStack.loadFluidStackFromNBT(data);
+		require(expected == 0 ? actual == null : new FluidStack(fluid, expected).isFluidStackIdentical(actual),
+			vessel.getPos() + " expected " + expected + " mB of " + fluid.getFluid().getName() + " with " + fluid.tag + ", got " + data);
 	}
 
 	private static int amount(TileEntity tile, String tag) {
