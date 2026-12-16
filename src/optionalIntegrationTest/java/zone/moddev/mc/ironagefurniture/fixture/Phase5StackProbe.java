@@ -32,7 +32,22 @@ final class Phase5StackProbe {
 
 	private Phase5StackProbe() { }
 
-	static void verify(MinecraftServer server) {
+	static void start(MinecraftServer server) {
+		boolean ticking = false;
+		try {
+			Set<String> expected = verify(server);
+			if (expected.contains("EnderIO") && expected.contains("ironagebrewing")) {
+				EnderIoConduitProbe.start(server, () -> passed(expected));
+				ticking = true;
+			} else {
+				passed(expected);
+			}
+		} finally {
+			if (!ticking) server.initiateShutdown();
+		}
+	}
+
+	private static Set<String> verify(MinecraftServer server) {
 		Set<String> actual = new HashSet<>(Loader.instance().getIndexedModList().keySet());
 		require(actual.remove("ironagefurniture"), "Furniture did not load");
 		require(actual.remove("skysfurniturecore"), "Furniture Core did not load");
@@ -54,19 +69,27 @@ final class Phase5StackProbe {
 			verifyEngineeringPipes(server.worldServerForDimension(0), false);
 			verifyEngineeringPipes(server.worldServerForDimension(0), true);
 		}
+		return expected;
+	}
+
+	private static void passed(Set<String> expected) {
 		LogManager.getLogger().info("IAF PHASE 5 STACK PROBE PASSED: {}", expected);
 	}
 
-	private static BlockPos placePair(WorldServer world, int column, boolean stillFirst) {
-		for (int x = column - 2; x <= column + 3; x++) for (int z = 7; z <= 16; z++) {
-			world.setBlockState(new BlockPos(x, 98, z), Blocks.STONE.getDefaultState());
-			if (z < 13) world.setBlockState(new BlockPos(x, 99, z), Blocks.STONE.getDefaultState());
-		}
+	static BlockPos placePair(WorldServer world, int column, boolean stillFirst) {
+		placeFloor(world, column);
 		String foudre = "foudre_wood_ironage_oak";
 		String still = "pot_still_wood_ironage_oak";
 		placeVessel(world, new BlockPos(column, 100, 8), stillFirst ? still : foudre, EnumFacing.SOUTH);
 		placeVessel(world, new BlockPos(column + 1, 99, 14), stillFirst ? foudre : still, EnumFacing.NORTH);
 		return new BlockPos(column + 1, 100, 9);
+	}
+
+	static void placeFloor(WorldServer world, int column) {
+		for (int x = column - 2; x <= column + 3; x++) for (int z = 7; z <= 16; z++) {
+			world.setBlockState(new BlockPos(x, 98, z), Blocks.STONE.getDefaultState());
+			if (z < 13) world.setBlockState(new BlockPos(x, 99, z), Blocks.STONE.getDefaultState());
+		}
 	}
 
 	private static void verifyEngineeringPipes(WorldServer world, boolean stillFirst) {
@@ -249,20 +272,20 @@ final class Phase5StackProbe {
 				"Still accepted triple-distilled rum through its inlet");
 	}
 
-	private static void placeVessel(WorldServer world, BlockPos pos, String id, EnumFacing facing) {
+	static void placeVessel(WorldServer world, BlockPos pos, String id, EnumFacing facing) {
 		Block block = lookup("ironagebrewing:" + id);
 		IBlockState state = block.getDefaultState().withProperty(BlockHorizontal.FACING, facing);
 		require(world.setBlockState(pos, state), "Could not place " + id);
 		block.onBlockPlacedBy(world, pos, state, null, new ItemStack(block));
 	}
 
-	private static Block lookup(String name) {
+	static Block lookup(String name) {
 		Block result = Block.getBlockFromName(name);
 		require(result != null && result != Blocks.AIR, "Missing " + name);
 		return result;
 	}
 
-	private static void setFluid(TileEntity tile, String tag, FluidStack fluid) {
+	static void setFluid(TileEntity tile, String tag, FluidStack fluid) {
 		NBTTagCompound data = tile.writeToNBT(new NBTTagCompound());
 		data.setTag(tag, fluid == null ? new NBTTagCompound() : fluid.writeToNBT(new NBTTagCompound()));
 		tile.readFromNBT(data);
@@ -272,7 +295,7 @@ final class Phase5StackProbe {
 		return tile.writeToNBT(new NBTTagCompound()).getCompoundTag(tag).getInteger("Amount");
 	}
 
-	private static void require(boolean pass, String message) {
+	static void require(boolean pass, String message) {
 		if (!pass) throw new IllegalStateException(message);
 	}
 }

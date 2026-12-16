@@ -124,8 +124,7 @@ public final class OptionalIntegrationRecipeProbe {
 		if (BedPersistenceProbe.run(server)) return;
 		if (CfmWorldProbe.run(server)) return;
 		if (System.getProperty("iaf.probe.phase5Mods") != null) {
-			try { Phase5StackProbe.verify(server); }
-			finally { server.initiateShutdown(); }
+			Phase5StackProbe.start(server);
 			return;
 		}
 		if (Boolean.getBoolean("iaf.probe.sconceRedstone")) {
