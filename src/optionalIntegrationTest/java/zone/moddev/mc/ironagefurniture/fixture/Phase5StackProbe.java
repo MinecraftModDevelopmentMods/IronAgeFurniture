@@ -21,6 +21,8 @@ import net.minecraft.world.WorldServer;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
+import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.fml.common.Loader;
 
 /** Only in the test JAR: check the loaded stack and conserve fluid over real pipe pulses. */
@@ -48,19 +50,121 @@ final class Phase5StackProbe {
 			String network = expected.contains("basepower") ? "basepower" : "poweradvantage";
 			verifyTransfer(server.worldServerForDimension(0), network);
 		}
+		if (expected.contains("ironagebrewing") && expected.contains("immersiveengineering")) {
+			verifyEngineeringPipes(server.worldServerForDimension(0), false);
+			verifyEngineeringPipes(server.worldServerForDimension(0), true);
+		}
 		LogManager.getLogger().info("IAF PHASE 5 STACK PROBE PASSED: {}", expected);
 	}
 
-	private static void verifyTransfer(WorldServer world, String network) {
-		BlockPos sourcePos = new BlockPos(8, 100, 8);
-		BlockPos sinkPos = new BlockPos(9, 99, 14);
-		BlockPos outletPos = new BlockPos(9, 100, 9);
-		for (int x = 6; x <= 11; x++) for (int z = 7; z <= 16; z++) {
+	private static BlockPos placePair(WorldServer world, int column, boolean stillFirst) {
+		for (int x = column - 2; x <= column + 3; x++) for (int z = 7; z <= 16; z++) {
 			world.setBlockState(new BlockPos(x, 98, z), Blocks.STONE.getDefaultState());
 			if (z < 13) world.setBlockState(new BlockPos(x, 99, z), Blocks.STONE.getDefaultState());
 		}
-		placeVessel(world, sourcePos, "foudre_wood_ironage_oak", EnumFacing.SOUTH);
-		placeVessel(world, sinkPos, "pot_still_wood_ironage_oak", EnumFacing.NORTH);
+		String foudre = "foudre_wood_ironage_oak";
+		String still = "pot_still_wood_ironage_oak";
+		placeVessel(world, new BlockPos(column, 100, 8), stillFirst ? still : foudre, EnumFacing.SOUTH);
+		placeVessel(world, new BlockPos(column + 1, 99, 14), stillFirst ? foudre : still, EnumFacing.NORTH);
+		return new BlockPos(column + 1, 100, 9);
+	}
+
+	private static void verifyEngineeringPipes(WorldServer world, boolean stillFirst) {
+		BlockPos outletPos = placePair(world, stillFirst ? 24 : 8, stillFirst);
+		TileEntity source = world.getTileEntity(outletPos.west().north());
+		TileEntity sink = world.getTileEntity(outletPos.south(5).down());
+		TileEntity outlet = world.getTileEntity(outletPos);
+		String from = stillFirst ? "OutputTank" : "Tank";
+		String to = stillFirst ? "Tank" : "InputTank";
+		IBlockState pipe = lookup("immersiveengineering:metalDevice1").getStateFromMeta(6);
+
+		for (int offset = 1; offset <= 3; offset++) {
+			require(world.setBlockState(outletPos.south(offset), pipe), "Could not install IE pipe");
+		}
+
+		long initialTime = world.getTotalWorldTime();
+		try {
+			int capacity = stillFirst ? 128000 : sink.getClass().getField("INPUT_CAPACITY").getInt(null);
+			NBTTagCompound tags = new NBTTagCompound();
+			tags.setInteger("FoudreAgeTicks", 48000);
+			tags.setInteger("DistillationPasses", 2);
+			FluidStack drink = new FluidStack(FluidRegistry.getFluid("ironagefurniture_rum"), 1750, tags);
+			setFluid(source, from, drink);
+			setFluid(sink, to, new FluidStack(drink, capacity - 75));
+			sink.getClass().getMethod("setInletOpen", boolean.class).invoke(sink, true);
+			source.getClass().getMethod("setOutletOpen", boolean.class).invoke(source, true);
+			require(Boolean.TRUE.equals(sink.getClass().getMethod("isInletOpen").invoke(sink))
+					&& Boolean.TRUE.equals(source.getClass().getMethod("isOutletOpen").invoke(source)),
+					"IE pipes did not unlock the valves, stillFirst=" + stillFirst);
+
+			// A single unpressurised IE pipe accepts up to 50 mB per call.
+			int remaining = drink.amount;
+			for (int accepted : new int[]{50, 25, 0}) {
+				pulse(world, (ITickable)outlet);
+				remaining -= accepted;
+				FluidStack received = FluidStack.loadFluidStackFromNBT(sink.writeToNBT(new NBTTagCompound()).getCompoundTag(to));
+				require(amount(source, from) == remaining && new FluidStack(drink, capacity - 75 + drink.amount - remaining)
+						.isFluidStackIdentical(received), "IE pipe changed volume or drink tags: " + amount(source, from)
+						+ " remaining, " + amount(sink, to) + " received, expected " + accepted + " mB");
+			}
+
+			IFluidHandler tap = outlet.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, EnumFacing.SOUTH);
+			require(!outlet.hasCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, EnumFacing.UP)
+					&& outlet.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, EnumFacing.NORTH) == null,
+					"An unrelated face exposes the outlet");
+			require(tap != null && new FluidStack(drink, 100).isFluidStackIdentical(tap.drain(100, false))
+					&& amount(source, from) == remaining, "Simulating extraction changed the outlet");
+			require(new FluidStack(drink, 100).isFluidStackIdentical(tap.drain(100, true))
+					&& amount(source, from) == remaining - 100, "Forge pull lost drink data");
+			source.getClass().getMethod("setOutletOpen", boolean.class).invoke(source, false);
+			require(tap.drain(100, true) == null, "A cached handler bypassed the closed valve");
+			if (!stillFirst) {
+				verifyEngineeringPump(world, source, sink, outlet, drink);
+			}
+			LogManager.getLogger().info("IAF IE PIPE PASSED: {} to {}, 50+25+0 mB, tagged pull and lock", from, to);
+		} catch (ReflectiveOperationException failure) {
+			throw new IllegalStateException("Cannot configure Brewing vessels", failure);
+		} finally {
+			world.getWorldInfo().setWorldTotalTime(initialTime);
+		}
+	}
+
+	private static void verifyEngineeringPump(WorldServer world, TileEntity source, TileEntity sink, TileEntity outlet,
+			FluidStack drink) throws ReflectiveOperationException {
+		BlockPos pos = outlet.getPos().south();
+		world.setBlockState(pos, lookup("immersiveengineering:metalDevice0").getStateFromMeta(5));
+		TileEntity pump = world.getTileEntity(pos);
+		require(pump instanceof ITickable, "IE pump missing");
+		NBTTagCompound state = pump.writeToNBT(new NBTTagCompound());
+		int[] sides = new int[6];
+		Arrays.fill(sides, -1);
+		sides[EnumFacing.NORTH.ordinal()] = 0;
+		sides[EnumFacing.SOUTH.ordinal()] = 1;
+		state.setIntArray("sideConfig", sides);
+		pump.readFromNBT(state);
+		world.setBlockState(pos.east(), Blocks.REDSTONE_BLOCK.getDefaultState());
+
+		setFluid(source, "Tank", drink);
+		setFluid(sink, "InputTank", null);
+		source.getClass().getMethod("setOutletOpen", boolean.class).invoke(source, true);
+		((ITickable)pump).update();
+		pulse(world, (ITickable)outlet);
+		((ITickable)pump).update();
+		require(amount(source, "Tank") == drink.amount && amount(sink, "InputTank") == 0,
+				"IE pump can strip drink data: " + sink.writeToNBT(new NBTTagCompound()).getCompoundTag("InputTank")
+				+ ", remaining=" + amount(source, "Tank"));
+
+		setFluid(source, "Tank", new FluidStack(FluidRegistry.getFluid(WASH), 500));
+		((ITickable)pump).update();
+		int received = amount(sink, "InputTank");
+		require(received > 0 && received + amount(source, "Tank") == 500, "IE pump failed to pull plain wash");
+		LogManager.getLogger().info("IAF IE PUMP PASSED: protected drink tags and pulled {} mB of wash", received);
+	}
+
+	private static void verifyTransfer(WorldServer world, String network) {
+		BlockPos outletPos = placePair(world, 8, false);
+		BlockPos sourcePos = outletPos.west().north();
+		BlockPos sinkPos = outletPos.south(5).down();
 		Block pipeBlock = lookup(network + ":fluid_pipe");
 		for (int offset : new int[]{2, 1, 3}) {
 			BlockPos pos = outletPos.south(offset);

@@ -79,6 +79,8 @@ def atFixtures = [
     Jei: ['jei'],
     Advantage: ['orespawn'],
     AdvantageClient: ['orespawn', 'jei'],
+    ImmersiveEngineering: ['immersiveengineering'],
+    ImmersiveEngineeringClient: ['immersiveengineering', 'jei'],
     ModernMetals: ['orespawnModernMetals'],
     Woods: ['BiomesOPlenty', 'mantle', 'forestry', 'immersiveengineering']
 ]

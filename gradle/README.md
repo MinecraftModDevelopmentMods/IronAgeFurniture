@@ -47,6 +47,7 @@ the sibling checkout or the configured artifact source.
 | `furniture-brewing` | Iron Age Brewing |
 | `furniture-harvestcraft` | HarvestCraft and the HarvestCraft addon |
 | `furniture-brewing-harvestcraft` | Brewing, HarvestCraft and its addon, basePower, baseSteam, Base Metals and OreSpawn. JEI on the client. |
+| `brewing-immersive-engineering` | Brewing, HarvestCraft and its addon, Immersive Engineering 0.10-61. JEI on the client. |
 | `furniture-modern-metals` | Modern Metals 2.5.2.110021, Base Metals 2.6.0.110021 and OreSpawn 4.1.6.110021 |
 | `furniture-base-gems` | Base Gems 2.5.0.110021, Base Metals 2.6.0.110021 and OreSpawn 4.1.6.110021 |
 | `furniture-base-minerals` | Base Minerals 2.5.1.110021, Base Metals 2.6.0.110021 and OreSpawn 4.1.6.110021 |
@@ -61,8 +62,9 @@ Default sibling projects are `../../IAB110/IronAgeBrewing` and
 Ordinary `prepareEclipse` and Buildship sync still work with IAF alone.
 
 The `optional-woods` client uses an 8 GB heap because baking all of the
-enabled furniture models exceeds 4 GB. Other client profiles and all servers
-use 2 GB. These limits are recorded in the fixture manifest and regenerated
+enabled furniture models exceeds 4 GB. The Immersive Engineering brewing
+client uses 4 GB. Other clients and all servers use 2 GB.
+These limits are recorded in the fixture manifest and regenerated
 with the launches.
 
 After changing furniture family templates or wood catalog, run
@@ -90,3 +92,7 @@ against the generated development launches, with optional `-Profile`
 selection. Smoke runs use fresh disposable directories. The packaged test
 checks the exact mod set and probes full, partial and zero fluid acceptance
 on each Advantage family, including matching changes in the two vessels.
+The Immersive Engineering test connects the vessels with Fluid Pipes in
+both directions and checks drink tags, partial fills, extraction and locking.
+It also checks that a directly attached Fluid Pump can extract plain wash
+but cannot take a drink with age or distillation data.
