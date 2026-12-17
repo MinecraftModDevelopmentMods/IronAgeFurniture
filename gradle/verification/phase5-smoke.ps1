@@ -180,6 +180,10 @@ foreach ($name in $Profile) {
         $exitTimeoutMs = if ($SurfaceBoundsProbe -or $LampMiningProbe) { 55000 } else { 30000 }
         if (!$process.WaitForExit($exitTimeoutMs)) { throw "$Mode / $name did not exit. See $run." }
         if (($SurfaceBoundsProbe -or $LampMiningProbe) -and $process.ExitCode -ne 0) { throw "Client probe failed: $run" }
+        # A failed packet handler can leave the game running and the server-side volumes correct.
+        if ($side -eq 'client' -and (Select-String -LiteralPath $latest -Quiet -SimpleMatch 'Error executing task', 'java.lang.StackOverflowError')) {
+            throw "Client task failed during $name. See $latest."
+        }
         if ($side -eq 'server' -and ($process.ExitCode -ne 0 -or
                 (Get-Content -LiteralPath $latest -Raw) -notmatch 'Stopping server')) {
             throw "$Mode / $name did not shut down cleanly. See $run."

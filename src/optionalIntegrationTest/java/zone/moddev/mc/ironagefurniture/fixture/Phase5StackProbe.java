@@ -51,6 +51,9 @@ final class Phase5StackProbe {
 			} else if (expected.contains("xnet") && expected.contains("ironagebrewing")) {
 				XNetProbe.start(server, () -> passed(expected));
 				ticking = true;
+			} else if (expected.contains("Translocator") && expected.contains("ironagebrewing")) {
+				TranslocatorProbe.start(server, () -> passed(expected));
+				ticking = true;
 			} else {
 				passed(expected);
 			}

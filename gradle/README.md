@@ -53,6 +53,7 @@ the sibling checkout or the configured artifact source.
 | `brewing-thermal-dynamics` | Brewing, HarvestCraft and its addon, Thermal Dynamics 2.0.11.19, Thermal Foundation 2.1.5.12, CoFH Core 4.1.12.17 and CodeChicken Lib 2.5.9.320. JEI on the client. |
 | `brewing-extra-utilities-2` | Brewing, HarvestCraft and its addon, Extra Utilities 2 1.9.9. JEI on the client. |
 | `brewing-xnet` | Brewing, HarvestCraft and its addon, XNet 1.5.0, McJtyLib 2.5.3, CompatLayer 0.3.1 and RFTools 7.16. JEI on the client. |
+| `brewing-translocators` | Brewing, HarvestCraft and its addon, Translocators 2.1.4.55, CodeChicken Core 2.4.1.102 and CodeChicken Lib 2.5.9.320. JEI on the client. |
 | `furniture-modern-metals` | Modern Metals 2.5.2.110021, Base Metals 2.6.0.110021 and OreSpawn 4.1.6.110021 |
 | `furniture-base-gems` | Base Gems 2.5.0.110021, Base Metals 2.6.0.110021 and OreSpawn 4.1.6.110021 |
 | `furniture-base-minerals` | Base Minerals 2.5.1.110021, Base Metals 2.6.0.110021 and OreSpawn 4.1.6.110021 |
@@ -68,7 +69,7 @@ Ordinary `prepareEclipse` and Buildship sync still work with IAF alone.
 
 The `optional-woods` client uses an 8 GB heap because baking all of the
 enabled furniture models exceeds 4 GB. The Immersive Engineering, Ender IO,
-Mekanism, Thermal Dynamics, Extra Utilities 2 and XNet brewing clients use
+Mekanism, Thermal Dynamics, Extra Utilities 2, XNet and Translocators brewing clients use
 4 GB. Other clients and all servers use 2 GB.
 These limits are recorded in the fixture manifest and regenerated
 with the launches.
@@ -133,6 +134,18 @@ beside the still.
 Select **Flood** on the still and **Drain** on the foudre. The controller
 only extracts as much as the destination can accept.
 
+For Translocators, run `Phase5-brewing-translocators-client`. Place the
+foudre and pot still back to back with one block of air between them.
+Build the still one block lower so its upper inlet faces the foudre's
+lower outlet. Sneak-right-click each port with a **Liquid Translocator**.
+Both plates fit in the gap.
+
+With an empty hand, right-click the centre of the still's plate to recess
+it. Leave the foudre's plate raised. Select **Flood** on the still and
+**Drain** on the open foudre. For faster transfers, apply glowstone dust
+to the raised plate. To fill a foudre with water, use an open water barrel
+as the source and recess the plate on the foudre's upper inlet instead.
+
 After changing furniture family templates or wood catalog, run
 `gradlew.bat updateWoodFurnitureAssets updateFurnitureCatalog` and
 review the generated resource changes. Ordinary builds verify those files
@@ -142,11 +155,14 @@ without rewriting them.
 checksums. The task fetches them through Curse Maven (JEI from BlameJared),
 uses the existing optional integration hashes for the wood fixtures, and
 remaps development copies. Launches that need extra access rules use isolated
-Forge copies. Thermal Dynamics launches also supply the MCP names that the
-CoFH and CodeChicken startup plugins expect. Renamer removes the signature
-from the development copy of CodeChicken Lib because the class bytes change.
-In Eclipse this produces a fingerprint message marked `FATAL` during startup.
-Loading continues. The packaged test uses the signed original.
+Forge copies. Thermal Dynamics and Translocators launches supply the MCP
+names needed by their startup plugins. In the development copy of CodeChicken
+Lib, `PacketCustom` inherits `readVarInt` from Minecraft's packet buffer.
+Keeping the original wrapper would make it call itself after remapping,
+breaking the liquid animation. Remapping invalidates the CodeChicken JAR
+signatures, so Renamer strips them from development copies. Eclipse may log
+a fingerprint warning marked `FATAL` during startup. Loading continues.
+The packaged tests use the signed originals.
 Extra Utilities 2 supplies three methods under both their SRG and MCP names.
 The development copy omits the redundant bridges so Forge's launch-time
 remapping leaves one method per signature. The ordinary Forge
@@ -194,3 +210,8 @@ The XNet test powers three independent controllers with Creative Powercells.
 It checks both connector types, a disabled face, a closed inlet and a
 nearly full barrel. It compares drink age and distillation data as well as
 the volume remaining at each end.
+
+The Translocators test pairs Liquid Translocators across a single block.
+It checks normal and glowstone transfer rates, a closed still, water from
+a barrel, tagged drinks in both directions and a barrel with only 75 mB
+of space remaining.

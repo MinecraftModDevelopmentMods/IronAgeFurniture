@@ -2,6 +2,8 @@
   "minecraft": "1.10.2",
   "forge": "12.18.3.2511",
   "fixtures": {
+    "codechickencore": {"modId":"CodeChickenCore","slug":"codechicken-core-1-8","project":243822,"file":2400103,"version":"2.4.1.102","sha256":"8821E6D05035C1734E3EE8709CD37BC00CF2BD690385C3B217FAF6FF4D6E9124"},
+    "translocators": {"modId":"Translocator","slug":"translocators-1-8","project":247695,"file":2403828,"version":"2.1.4.55","sha256":"B97FBDD2F900BC929C82F68D6BCF6CB6D4576BD35F56E1E286C9F5DFE87AE0DE"},
     "codechickenlib": {"modId":"CodeChickenLib","additionalModIds":["ccl-entityhook"],"slug":"codechicken-lib-1-8","project":242818,"file":2509806,"version":"2.5.9.320","sha256":"E265A9B9F3E2ED4302CADAFDBC8520E90F12CF06BC60F267466AF8E6B752C8FC"},
     "cofhcore": {"additionalModIds":["<CoFH ASM>"],"slug":"cofh-core","project":69162,"file":2469611,"version":"4.1.12.17","sha256":"AD8924E7B142A98C03CF0C37DBD320DDBA553BA92487556C8D3D8F28D41409B3"},
     "thermalfoundation": {"slug":"thermal-foundation","project":222880,"file":2453219,"version":"2.1.5.12","sha256":"0DA5DA482F3544FB532746D02B9992917C362F1B82BC5FDCA4180062BD7CAA98"},
@@ -47,6 +49,7 @@
     "brewing-thermal-dynamics": ["ironagebrewing", "iafphcaddon", "harvestcraft", "codechickenlib", "cofhcore", "thermalfoundation", "thermaldynamics"],
     "brewing-extra-utilities-2": ["ironagebrewing", "iafphcaddon", "harvestcraft", "extrautils2"],
     "brewing-xnet": ["ironagebrewing", "iafphcaddon", "harvestcraft", "compatlayer", "mcjtylib", "xnet", "rftools"],
+    "brewing-translocators": ["ironagebrewing", "iafphcaddon", "harvestcraft", "codechickenlib", "codechickencore", "translocators"],
     "furniture-modern-metals": ["basemetalsCurrent", "modernmetals", "orespawnModernMetals"],
     "furniture-base-gems": ["basemetalsCurrent", "basegems", "orespawnModernMetals"],
     "furniture-base-minerals": ["basemetalsCurrent", "baseminerals", "orespawnModernMetals"],
@@ -63,6 +66,7 @@
     "brewing-thermal-dynamics": ["jei"],
     "brewing-extra-utilities-2": ["jei"],
     "brewing-xnet": ["jei"],
+    "brewing-translocators": ["jei"],
     "full-modern-advantage": ["jei"],
     "brewing-modern-advantage": ["jei"]
   },
@@ -74,6 +78,7 @@
     "brewing-thermal-dynamics": "4G",
     "brewing-extra-utilities-2": "4G",
     "brewing-xnet": "4G",
+    "brewing-translocators": "4G",
     "optional-woods": "8G"
   }
 }

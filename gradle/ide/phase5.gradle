@@ -64,11 +64,12 @@ def fixtureMaps = fixtures.collectEntries { String id, Map spec ->
         libraries.setFrom(configurations.runtimeClasspath)
         reverse = true
         legacyAccessTransformers = true
-        // CodeChicken Lib signs its classes and access rules. Those signatures only match the original JAR.
-        if (id == 'codechickenlib') additionalArgs.add('--strip-sigs')
+        // CodeChicken signatures cover the original bytecode and become invalid after remapping.
+        if (id in ['codechickenlib', 'codechickencore', 'translocators']) additionalArgs.add('--strip-sigs')
         output.set(mapped(id))
-        if (id == 'extrautils2') {
-            def bridgeFix = file('gradle/ide/ExtraUtilitiesDevJar.java')
+        def bridgeFixes = [extrautils2: 'ExtraUtilitiesDevJar.java', codechickenlib: 'CodeChickenDevJar.java']
+        if (bridgeFixes[id]) {
+            def bridgeFix = file("gradle/ide/${bridgeFixes[id]}")
             inputs.file bridgeFix
             doLast {
                 processes.exec {
@@ -99,6 +100,8 @@ def atFixtures = [
     ExtraUtilitiesClient: ['extrautils2', 'jei'],
     XNet: ['rftools'],
     XNetClient: ['rftools', 'jei'],
+    Translocators: ['codechickenlib', 'codechickencore'],
+    TranslocatorsClient: ['codechickenlib', 'codechickencore', 'jei'],
     ModernMetals: ['orespawnModernMetals'],
     Woods: ['BiomesOPlenty', 'mantle', 'forestry', 'immersiveengineering']
 ]
@@ -241,6 +244,9 @@ def validateStack = { List<String> ids ->
     if (ids.any { it in ['xnet', 'rftools'] } && !ids.containsAll(['mcjtylib', 'compatlayer'])) {
         throw new GradleException('XNet and RFTools require McJtyLib and CompatLayer on Minecraft 1.10.2')
     }
+    if ('translocators' in ids && !ids.containsAll(['codechickenlib', 'codechickencore'])) {
+        throw new GradleException('Translocators requires CodeChicken Lib and CodeChicken Core')
+    }
 }
 def stageStack = { File run, Map<String, File> archives ->
     File mods = new File(run, 'mods')
@@ -293,7 +299,7 @@ def makeLaunch = { String profile, String side, File run, List<String> ids ->
     def vm = launch.stringAttribute.find { it.@key == 'org.eclipse.jdt.launching.VM_ARGUMENTS' }
     if (vm == null) vm = launch.appendNode('stringAttribute', [key: 'org.eclipse.jdt.launching.VM_ARGUMENTS', value: ''])
     String options = vm.@value.toString().replaceAll(/(?:^|\s)-Xmx\S+/, '').trim()
-    if ('thermaldynamics' in ids) {
+    if ('codechickenlib' in ids) {
         options += " \"-Dnet.minecraftforge.gradle.GradleStart.csvDir=${thermalMappings.asFile.absolutePath}\""
         options += " \"-Dnet.minecraftforge.gradle.GradleStart.srg.notch-srg=${thermalMappings.file('joined.srg').asFile.absolutePath}\""
     }
