@@ -10,6 +10,7 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.common.Loader;
 
 public final class MineralogyCompat {
+
 	private static final String MODID = "mineralogy";
 	private static final ResourceLocation ROCK_SALT_LAMP_ID = new ResourceLocation(MODID, "rocksaltlamp");
 

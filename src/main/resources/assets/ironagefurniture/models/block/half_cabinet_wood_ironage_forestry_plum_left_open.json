@@ -1,0 +1,9 @@
+{
+  "credit": "By FoxNekitsune",
+  "parent": "ironagefurniture:block/template_half_cabinet_wood_ironage_left_open",
+  "textures": {
+    "log": "forestry:blocks/wood/bark.plum",
+    "particle": "forestry:blocks/wood/planks.plum",
+    "planks": "forestry:blocks/wood/planks.plum"
+  }
+}

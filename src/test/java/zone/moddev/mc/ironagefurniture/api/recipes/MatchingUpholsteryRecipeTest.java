@@ -4,10 +4,13 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
+import zone.moddev.mc.skysfurniturecore.api.recipe.MatchingUpholsteryRecipe;
+import zone.moddev.mc.skysfurniturecore.api.upholstery.UpholsteryColour;
+import zone.moddev.mc.skysfurniturecore.api.upholstery.UpholsteryColourHelper;
+
 import org.junit.BeforeClass;
 import org.junit.Test;
-import zone.moddev.mc.ironagefurniture.api.Enumerations.UpholsteryColour;
-import zone.moddev.mc.ironagefurniture.api.UpholsteryColourHelper;
+
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Bootstrap;

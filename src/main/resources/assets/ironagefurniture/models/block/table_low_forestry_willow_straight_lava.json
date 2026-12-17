@@ -1,0 +1,10 @@
+{
+  "credit": "By FoxNekitsune",
+  "parent": "ironagefurniture:block/template_table_low_straight_lava",
+  "textures": {
+    "contents": "minecraft:blocks/lava_still",
+    "log": "forestry:blocks/wood/bark.willow",
+    "particle": "forestry:blocks/wood/bark.willow",
+    "planks": "forestry:blocks/wood/planks.willow"
+  }
+}

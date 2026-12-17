@@ -1,0 +1,11 @@
+{
+  "credit": "By FoxNekitsune",
+  "parent": "ironagefurniture:block/template_table_low_end_flower_pot",
+  "textures": {
+    "dirt": "minecraft:blocks/dirt",
+    "log": "biomesoplenty:blocks/mahogany_log",
+    "particle": "biomesoplenty:blocks/mahogany_log",
+    "planks": "biomesoplenty:blocks/mahogany_planks",
+    "pot": "ironagefurniture:blocks/ornament_clay_red"
+  }
+}

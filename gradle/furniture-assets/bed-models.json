@@ -1,0 +1,397 @@
+{
+  "reference": {
+    "cellSize": 16,
+    "railThickness": 1,
+    "postWidth": 2,
+    "mattressBottom": 5,
+    "mattressTop": 8,
+    "coverTop": 9,
+    "pillowTop": 10,
+    "canopyBottom": 13,
+    "canopyTop": 16
+  },
+  "parts": {
+    "bed_canopy_foot_left_lower": {
+      "frame": "canopy_double",
+      "end": "foot",
+      "side": "left",
+      "level": "lower",
+      "roles": {
+        "left_post": 0,
+        "mattress": 7,
+        "cover": 9
+      },
+      "artwork": "beds/template_bed_canopy_foot_left_lower.json"
+    },
+    "bed_canopy_foot_left_upper": {
+      "frame": "canopy_double",
+      "end": "foot",
+      "side": "left",
+      "level": "upper",
+      "roles": {
+        "left_post": 0
+      },
+      "artwork": "beds/template_bed_canopy_foot_left_upper.json"
+    },
+    "bed_canopy_foot_lower": {
+      "frame": "canopy",
+      "end": "foot",
+      "side": "single",
+      "level": "lower",
+      "roles": {
+        "right_post": 0,
+        "left_post": 1,
+        "mattress": 8,
+        "cover": 11
+      },
+      "artwork": "beds/template_bed_canopy_foot_lower.json"
+    },
+    "bed_canopy_foot_right_lower": {
+      "frame": "canopy_double",
+      "end": "foot",
+      "side": "right",
+      "level": "lower",
+      "roles": {
+        "right_post": 0,
+        "mattress": 7,
+        "cover": 9
+      },
+      "artwork": "beds/template_bed_canopy_foot_right_lower.json"
+    },
+    "bed_canopy_foot_right_upper": {
+      "frame": "canopy_double",
+      "end": "foot",
+      "side": "right",
+      "level": "upper",
+      "roles": {
+        "right_post": 0
+      },
+      "artwork": "beds/template_bed_canopy_foot_right_upper.json"
+    },
+    "bed_canopy_foot_upper": {
+      "frame": "canopy",
+      "end": "foot",
+      "side": "single",
+      "level": "upper",
+      "roles": {
+        "right_post": 0,
+        "left_post": 1
+      },
+      "artwork": "beds/template_bed_canopy_foot_upper.json"
+    },
+    "bed_canopy_head_left_lower": {
+      "frame": "canopy_double",
+      "end": "head",
+      "side": "left",
+      "level": "lower",
+      "roles": {
+        "left_post": 0,
+        "mattress": 12,
+        "pillow": 13,
+        "cover": 15
+      },
+      "artwork": "beds/template_bed_canopy_head_left_lower.json"
+    },
+    "bed_canopy_head_left_upper": {
+      "frame": "canopy_double",
+      "end": "head",
+      "side": "left",
+      "level": "upper",
+      "roles": {
+        "left_post": 0
+      },
+      "artwork": "beds/template_bed_canopy_head_left_upper.json"
+    },
+    "bed_canopy_head_lower": {
+      "frame": "canopy",
+      "end": "head",
+      "side": "single",
+      "level": "lower",
+      "roles": {
+        "left_post": 0,
+        "right_post": 1,
+        "mattress": 14,
+        "pillow": 15,
+        "cover": 18
+      },
+      "artwork": "beds/template_bed_canopy_head_lower.json"
+    },
+    "bed_canopy_head_right_lower": {
+      "frame": "canopy_double",
+      "end": "head",
+      "side": "right",
+      "level": "lower",
+      "roles": {
+        "right_post": 0,
+        "mattress": 12,
+        "pillow": 13,
+        "cover": 15
+      },
+      "artwork": "beds/template_bed_canopy_head_right_lower.json"
+    },
+    "bed_canopy_head_right_upper": {
+      "frame": "canopy_double",
+      "end": "head",
+      "side": "right",
+      "level": "upper",
+      "roles": {
+        "right_post": 0
+      },
+      "artwork": "beds/template_bed_canopy_head_right_upper.json"
+    },
+    "bed_canopy_head_upper": {
+      "frame": "canopy",
+      "end": "head",
+      "side": "single",
+      "level": "upper",
+      "roles": {
+        "left_post": 0,
+        "right_post": 1
+      },
+      "artwork": "beds/template_bed_canopy_head_upper.json"
+    },
+    "bed_wood_foot_left": {
+      "frame": "wood_double",
+      "end": "foot",
+      "side": "left",
+      "level": "lower",
+      "roles": {
+        "left_post": 0,
+        "mattress": 7,
+        "cover": 9
+      },
+      "artwork": "beds/template_bed_wood_foot_left.json"
+    },
+    "bed_wood_foot_right": {
+      "frame": "wood_double",
+      "end": "foot",
+      "side": "right",
+      "level": "lower",
+      "roles": {
+        "right_post": 0,
+        "mattress": 7,
+        "cover": 9
+      },
+      "artwork": "beds/template_bed_wood_foot_right.json"
+    },
+    "bed_wood_foot": {
+      "frame": "wood",
+      "end": "foot",
+      "side": "single",
+      "level": "lower",
+      "roles": {
+        "right_post": 0,
+        "left_post": 1,
+        "mattress": 8,
+        "cover": 11
+      },
+      "artwork": "beds/template_bed_wood_foot.json"
+    },
+    "bed_wood_head_left": {
+      "frame": "wood_double",
+      "end": "head",
+      "side": "left",
+      "level": "lower",
+      "roles": {
+        "left_post": 0,
+        "mattress": 12,
+        "pillow": 13,
+        "cover": 15
+      },
+      "artwork": "beds/template_bed_wood_head_left.json"
+    },
+    "bed_wood_head_right": {
+      "frame": "wood_double",
+      "end": "head",
+      "side": "right",
+      "level": "lower",
+      "roles": {
+        "right_post": 0,
+        "mattress": 12,
+        "pillow": 13,
+        "cover": 15
+      },
+      "artwork": "beds/template_bed_wood_head_right.json"
+    },
+    "bed_wood_head": {
+      "frame": "wood",
+      "end": "head",
+      "side": "single",
+      "level": "lower",
+      "roles": {
+        "left_post": 0,
+        "right_post": 1,
+        "mattress": 14,
+        "pillow": 15,
+        "cover": 18
+      },
+      "artwork": "beds/template_bed_wood_head.json"
+    }
+  },
+  "inventories": {
+    "bed_wood_single_inventory": {
+      "artwork": "beds/template_bed_wood_single_inventory.json",
+      "parts": [
+        {
+          "model": "bed_wood_head",
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "model": "bed_wood_foot",
+          "offset": [
+            0,
+            0,
+            16
+          ]
+        }
+      ]
+    },
+    "bed_wood_double_inventory": {
+      "artwork": "beds/template_bed_wood_double_inventory.json",
+      "parts": [
+        {
+          "model": "bed_wood_head_left",
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "model": "bed_wood_head_right",
+          "offset": [
+            16,
+            0,
+            0
+          ]
+        },
+        {
+          "model": "bed_wood_foot_left",
+          "offset": [
+            0,
+            0,
+            16
+          ]
+        },
+        {
+          "model": "bed_wood_foot_right",
+          "offset": [
+            16,
+            0,
+            16
+          ]
+        }
+      ]
+    },
+    "bed_canopy_single_inventory": {
+      "artwork": "beds/template_bed_canopy_single_inventory.json",
+      "parts": [
+        {
+          "model": "bed_canopy_foot_lower",
+          "offset": [
+            0,
+            0,
+            8
+          ]
+        },
+        {
+          "model": "bed_canopy_foot_upper",
+          "offset": [
+            0,
+            16,
+            8
+          ]
+        },
+        {
+          "model": "bed_canopy_head_lower",
+          "offset": [
+            0,
+            0,
+            -8
+          ]
+        },
+        {
+          "model": "bed_canopy_head_upper",
+          "offset": [
+            0,
+            16,
+            -8
+          ]
+        }
+      ]
+    },
+    "bed_canopy_double_inventory": {
+      "artwork": "beds/template_bed_canopy_double_inventory.json",
+      "parts": [
+        {
+          "model": "bed_canopy_foot_left_lower",
+          "offset": [
+            -8,
+            0,
+            8
+          ]
+        },
+        {
+          "model": "bed_canopy_foot_left_upper",
+          "offset": [
+            -8,
+            16,
+            8
+          ]
+        },
+        {
+          "model": "bed_canopy_foot_right_lower",
+          "offset": [
+            8,
+            0,
+            8
+          ]
+        },
+        {
+          "model": "bed_canopy_foot_right_upper",
+          "offset": [
+            8,
+            16,
+            8
+          ]
+        },
+        {
+          "model": "bed_canopy_head_left_lower",
+          "offset": [
+            -8,
+            0,
+            -8
+          ]
+        },
+        {
+          "model": "bed_canopy_head_left_upper",
+          "offset": [
+            -8,
+            16,
+            -8
+          ]
+        },
+        {
+          "model": "bed_canopy_head_right_lower",
+          "offset": [
+            8,
+            0,
+            -8
+          ]
+        },
+        {
+          "model": "bed_canopy_head_right_upper",
+          "offset": [
+            8,
+            16,
+            -8
+          ]
+        }
+      ]
+    }
+  }
+}

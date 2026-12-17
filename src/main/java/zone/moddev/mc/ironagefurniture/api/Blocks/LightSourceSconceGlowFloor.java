@@ -1,93 +1,63 @@
 package zone.moddev.mc.ironagefurniture.api.Blocks;
 
-import java.util.List;
-import java.util.Random;
+import static zone.moddev.mc.ironagefurniture.api.lighting.IafLighting.block;
 
-import zone.moddev.mc.ironagefurniture.BlockObjectHolder;
+import zone.moddev.mc.ironagefurniture.api.lighting.IafLightAppearance;
+import zone.moddev.mc.ironagefurniture.api.lighting.IafLighting;
+import zone.moddev.mc.ironagefurniture.api.lighting.LightVariant;
+import zone.moddev.mc.ironagefurniture.Ironagefurniture;
+import zone.moddev.mc.skysfurniturecore.api.geometry.FurnitureBounds;
+import zone.moddev.mc.skysfurniturecore.api.lighting.LightAppearance;
+import zone.moddev.mc.skysfurniturecore.api.lighting.LightDefinition;
+import zone.moddev.mc.skysfurniturecore.api.lighting.LightDefinition.Link;
+import zone.moddev.mc.skysfurniturecore.api.lighting.LightGeometry;
+import zone.moddev.mc.skysfurniturecore.api.lighting.SealedLightMountBlock;
 
-import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.block.SoundType;
 import net.minecraft.init.Items;
-import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumFacing;
-import net.minecraft.util.EnumHand;
-import net.minecraft.util.math.AxisAlignedBB;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.IBlockAccess;
-import net.minecraft.world.World;
+import net.minecraft.util.ResourceLocation;
 
-public class LightSourceSconceGlowFloor extends LightSourceSconceTorchFloor {
-    private static final AxisAlignedBB AABB = new AxisAlignedBB(
-        6.0D / 16.0D, 0.0D, 6.0D / 16.0D,
-        10.0D / 16.0D, 10.0D / 16.0D, 10.0D / 16.0D
-    );
+/** Standing sconce with a removable glowstone vial; neither water nor redstone changes its light output. */
+public class LightSourceSconceGlowFloor extends SealedLightMountBlock {
 
-    public LightSourceSconceGlowFloor(Material materialIn, String name, float resistance, float hardness) {
-        super(materialIn, name, resistance, hardness);
-        this.setLightLevel(14.0F / 15.0F);
-    }
+	static final LightGeometry GEOMETRY = LightGeometry.rotated(EnumFacing.NORTH,
+		FurnitureBounds.builder().widthPixels(4).depthPixels(4).heightPixels(10).build());
 
-    @Override
-    public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess source, BlockPos pos) {
-        return AABB;
-    }
+	private final LightDefinition lightDefinition;
 
-    @Override
-    public void addCollisionBoxToList(IBlockState state, World worldIn, BlockPos pos,
-            AxisAlignedBB entityBox, List<AxisAlignedBB> collidingBoxes, Entity entityIn) {
-        super.addCollisionBoxToList(pos, entityBox, collidingBoxes, AABB);
-    }
+	public LightSourceSconceGlowFloor(Material materialIn, String name, float resistance, float hardness) {
+		super(materialIn, name, resistance, Math.max(4.0F, hardness));
+		this.setSoundType(SoundType.METAL);
+		this.setHarvestLevel("pickaxe", 1);
+		this.lightDefinition = this.createLightDefinition();
+		this.setLightLevel(this.lightDefinition.getBrightness() / 15F);
+		this.setCreativeTab(Ironagefurniture.ironagefurnitureTab);
+	}
 
-    @Override
-    public void randomDisplayTick(IBlockState state, World world, BlockPos pos, Random rand) {
-        // Glow lamps emit steady light but have no flame or smoke particles.
-    }
+	private LightDefinition createLightDefinition() {
+		return LightDefinition.builder().geometry(GEOMETRY)
+			.effectKey(new ResourceLocation("ironagefurniture", "sconce_floor_glow"))
+			.brightness(14)
+			.link(Link.ITEM, () -> block(LightVariant.SCONCE_FLOOR_EMPTY))
+			.link(Link.HOLDER_ITEM, () -> block(LightVariant.SCONCE_FLOOR_EMPTY))
+			.link(Link.EMPTY, () -> block(LightVariant.SCONCE_FLOOR_EMPTY))
+			.link(Link.CONTENT, () -> block(LightVariant.BLOCK_FLOOR_GLOW))
+			.link(Link.WALL, () -> block(LightVariant.SCONCE_WALL_GLOW))
+			.holderItems(IafLighting::isHolder)
+			.sourceItems(IafLighting::isLightSource)
+			.ignoreItems(stack -> stack.getItem() == Items.WATER_BUCKET)
+			.build();
+	}
 
-    @Override
-    public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state,
-            EntityPlayer playerIn, EnumHand hand, ItemStack heldItem,
-            EnumFacing side, float hitX, float hitY, float hitZ) {
-        if (tryTakeLightOut(worldIn, pos, state, playerIn, hand, heldItem)) {
-            return true;
-        }
+	@Override
+	protected LightDefinition getLightDefinition() {
+		return this.lightDefinition;
+	}
 
-        if (heldItem != null && heldItem.stackSize > 0 && isBlockedInteractionItem(heldItem)) {
-            return true;
-        }
-
-        return false;
-    }
-
-    protected boolean isBlockedInteractionItem(ItemStack heldItem) {
-        return heldItem.getItem() == Items.WATER_BUCKET
-            || isBlockedFilledSconceItem(heldItem);
-    }
-
-    @Override
-    protected Block LightDrop() {
-        return BlockObjectHolder.light_metal_ironage_block_floor_glow_clear;
-    }
-
-    @Override
-    protected boolean CanEx() {
-        return false;
-    }
-
-    @Override
-    protected boolean HasFlame() {
-        return false;
-    }
-
-    @Override
-    protected Block GetWallVariant() {
-        return BlockObjectHolder.light_metal_ironage_sconce_wall_glow_iron;
-    }
-
-    @Override
-    protected Block GetGlowVariant() {
-        return BlockObjectHolder.light_metal_ironage_sconce_floor_glow_iron;
-    }
+	@Override
+	protected LightAppearance getLightAppearance() {
+		return IafLightAppearance.INSTANCE;
+	}
 }

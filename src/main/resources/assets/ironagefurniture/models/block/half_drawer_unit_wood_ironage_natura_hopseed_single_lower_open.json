@@ -1,0 +1,8 @@
+{
+  "parent": "ironagefurniture:block/template_half_drawer_unit_single_lower_open",
+  "textures": {
+    "log": "natura:blocks/logs/overworld/hopseed_log",
+    "planks": "natura:blocks/planks/overworld/hopseed_planks",
+    "particle": "natura:blocks/logs/overworld/hopseed_log"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "open=false": {
+      "model": "ironagefurniture:barrel_wood_ironage_immersiveengineering_treatedWood_single"
+    },
+    "open=true": {
+      "model": "ironagefurniture:barrel_wood_ironage_immersiveengineering_treatedWood_open"
+    }
+  }
+}

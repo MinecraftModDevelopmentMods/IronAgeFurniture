@@ -1,0 +1,12 @@
+{
+  "credit": "By FoxNekitsune",
+  "parent": "ironagefurniture:block/template_shelf_wall_inner_corner_candle",
+  "textures": {
+    "log": "forestry:blocks/wood/bark.cocobolo",
+    "metal": "minecraft:blocks/iron_block",
+    "particle": "forestry:blocks/wood/bark.cocobolo",
+    "planks": "forestry:blocks/wood/planks.cocobolo",
+    "wax": "ironagefurniture:blocks/candle_wax",
+    "wick": "minecraft:blocks/coal_block"
+  }
+}

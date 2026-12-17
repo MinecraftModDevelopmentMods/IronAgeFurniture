@@ -1,0 +1,8 @@
+{
+  "parent": "ironagefurniture:block/template_half_drawer_unit_right_side",
+  "textures": {
+    "log": "forestry:blocks/wood/bark.pine",
+    "planks": "forestry:blocks/wood/planks.pine",
+    "particle": "forestry:blocks/wood/bark.pine"
+  }
+}

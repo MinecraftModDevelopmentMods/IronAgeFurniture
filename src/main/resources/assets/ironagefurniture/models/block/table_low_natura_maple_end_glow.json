@@ -1,0 +1,10 @@
+{
+  "credit": "By FoxNekitsune",
+  "parent": "ironagefurniture:block/template_table_low_end_glow",
+  "textures": {
+    "contents": "minecraft:blocks/glowstone",
+    "log": "natura:blocks/logs/overworld/maple_log",
+    "particle": "natura:blocks/logs/overworld/maple_log",
+    "planks": "natura:blocks/planks/overworld/maple_planks"
+  }
+}

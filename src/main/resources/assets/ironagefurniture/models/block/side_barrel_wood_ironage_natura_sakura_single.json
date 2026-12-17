@@ -1,0 +1,13 @@
+{
+  "credit": "By FoxNekitsune",
+  "parent": "ironagefurniture:block/template_side_barrel_wood_ironage",
+  "textures": {
+    "0": "natura:blocks/logs/overworld/sakura_log",
+    "1": "natura:blocks/planks/overworld/sakura_planks",
+    "inside": "minecraft:blocks/coal_block",
+    "iron": "minecraft:blocks/iron_block",
+    "particle": "natura:blocks/logs/overworld/sakura_log",
+    "log": "natura:blocks/logs/overworld/sakura_log",
+    "planks": "natura:blocks/planks/overworld/sakura_planks"
+  }
+}

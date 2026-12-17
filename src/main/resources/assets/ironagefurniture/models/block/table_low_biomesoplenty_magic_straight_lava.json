@@ -1,0 +1,10 @@
+{
+  "credit": "By FoxNekitsune",
+  "parent": "ironagefurniture:block/template_table_low_straight_lava",
+  "textures": {
+    "contents": "minecraft:blocks/lava_still",
+    "log": "biomesoplenty:blocks/magic_log",
+    "particle": "biomesoplenty:blocks/magic_log",
+    "planks": "biomesoplenty:blocks/magic_planks"
+  }
+}

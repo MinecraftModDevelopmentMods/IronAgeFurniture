@@ -206,7 +206,10 @@ repositories {
     }
 }
 
+apply from: 'gradle/furniture-core.gradle'
+
 dependencies {
+    implementation furnitureCoreDevFiles
     implementation minecraft.dependency(
             "net.minecraftforge:forge:${project.minecraft_version}-${project.forge_version}")
     compileOnly "mezz.jei:jei_1.10.2:${project.jei_version}:api"
@@ -314,6 +317,7 @@ tasks.named('jar', Jar) {
 
 def releaseJar = renamer.classes(tasks.named('jar', Jar)) {
     map.from minecraft.dependency.toSrgFile
+    libraries.from furnitureCoreDevFiles
     archiveClassifier = null
     output = layout.buildDirectory.file("libs/${base.archivesName.get()}-${project.version}.jar")
 }
@@ -402,9 +406,12 @@ ext.iafBuild = [
 // The release scripts refer to catalog and audit tasks by name, so those
 // tasks are registered first.
 apply from: 'gradle/furniture-catalog.gradle'
+apply from: 'gradle/wood-furniture-assets.gradle'
+apply from: 'gradle/storage-examples.gradle'
 apply from: 'gradle/verification/legacy-fixtures.gradle'
 apply from: 'gradle/verification/optional-integrations.gradle'
 apply from: 'gradle/verification/project-audits.gradle'
 apply from: 'gradle/release/artifacts.gradle'
 apply from: 'gradle/release/publishing.gradle'
 apply from: 'gradle/ide/eclipse.gradle'
+apply from: 'gradle/ide/phase5.gradle'

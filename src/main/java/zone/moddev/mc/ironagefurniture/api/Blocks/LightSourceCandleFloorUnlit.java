@@ -1,97 +1,33 @@
 package zone.moddev.mc.ironagefurniture.api.Blocks;
 
-import zone.moddev.mc.ironagefurniture.BlockObjectHolder;
+import static zone.moddev.mc.ironagefurniture.api.lighting.IafLighting.block;
 
-import net.minecraft.block.Block;
+import zone.moddev.mc.ironagefurniture.api.lighting.IafLighting;
+import zone.moddev.mc.ironagefurniture.api.lighting.LightVariant;
+import zone.moddev.mc.skysfurniturecore.api.lighting.LightDefinition;
+import zone.moddev.mc.skysfurniturecore.api.lighting.LightDefinition.Link;
+
 import net.minecraft.block.material.Material;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Items;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.EnumFacing;
-import net.minecraft.util.EnumHand;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.util.ResourceLocation;
 
+/**
+ * Extinguished standing candle with flame-item, flint-and-steel and redstone ignition.
+ * The candle item places the lit form; water switches it to this block.
+ */
 public class LightSourceCandleFloorUnlit extends LightSourceCandleFloor {
-    public LightSourceCandleFloorUnlit(Material materialIn, String name, float resistance, float hardness) {
-        super(materialIn, name, resistance, hardness);
-        this.setLightLevel(0.0F);
-    }
 
-    @Override
-    public void randomDisplayTick(IBlockState state, World world, BlockPos pos, java.util.Random rand) {
-    }
+	public LightSourceCandleFloorUnlit(Material material, String name, float resistance, float hardness) {
+		super(material, name, resistance, hardness);
+	}
 
-    @Override
-    public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state,
-            EntityPlayer playerIn, EnumHand hand, ItemStack heldItem,
-            EnumFacing side, float hitX, float hitY, float hitZ) {
-        if (heldItem != null && heldItem.stackSize > 0) {
-            if (heldItem.getItem() == Items.FLINT_AND_STEEL) {
-                if (!worldIn.isRemote) {
-                    worldIn.setBlockState(pos,
-                        GetLitVariant().getDefaultState().withProperty(FACING, state.getValue(FACING)),
-                        3);
-
-                    if (!playerIn.capabilities.isCreativeMode) {
-                        heldItem.damageItem(1, playerIn);
-                    }
-                }
-
-                return true;
-            }
-
-            if (heldItem.getItem() == CandleItem()) {
-                if (!worldIn.isRemote) {
-                    worldIn.setBlockState(pos,
-                        GetLitVariant().getDefaultState().withProperty(FACING, state.getValue(FACING)),
-                        3);
-                }
-
-                return true;
-            }
-        }
-
-        return super.onBlockActivated(worldIn, pos, state, playerIn, hand, heldItem, side, hitX, hitY, hitZ);
-    }
-
-    @Override
-    public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn) {
-        super.neighborChanged(state, worldIn, pos, blockIn);
-
-        if (worldIn.getBlockState(pos).getBlock() != this) {
-            return;
-        }
-
-        if (worldIn.isBlockPowered(pos) && !worldIn.isUpdateScheduled(pos, this)) {
-            worldIn.scheduleUpdate(pos, this, tickRate(worldIn));
-        }
-    }
-
-    @Override
-    public void updateTick(World worldIn, BlockPos pos, IBlockState state, java.util.Random rand) {
-        if (!worldIn.isBlockPowered(pos)) {
-            return;
-        }
-
-        worldIn.setBlockState(pos,
-            GetLitVariant().getDefaultState().withProperty(FACING, state.getValue(FACING)),
-            3);
-    }
-
-    @Override
-    public int tickRate(World worldIn) {
-        return 2;
-    }
-
-    @Override
-    protected boolean IsLit() {
-        return false;
-    }
-
-    @Override
-    protected Block GetLitVariant() {
-        return BlockObjectHolder.light_metal_ironage_candle_floor;
-    }
+	@Override
+	protected LightDefinition.Builder defineLight() {
+		return super.defineLight().brightness(0)
+			.effectKey(new ResourceLocation("ironagefurniture", "candle_floor_unlit"))
+			.link(Link.WALL, () -> block(LightVariant.CANDLE_WALL_UNLIT))
+			.useTool(stack -> stack.getItem() == Items.FLINT_AND_STEEL, Link.LIT, 1)
+			.useItem(IafLighting::isFlameIgniter, Link.LIT)
+			.poweredTransition(Link.LIT, 2);
+	}
 }

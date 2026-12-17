@@ -142,7 +142,7 @@ tasks.register('generateOptionalIntegrationFixtureData') {
         Map<String, Set<String>> blocks = integrationWoods.collectEntries {
             [(it.key): new TreeSet<String>()]
         }
-        def registrationMatcher = blockSource =~ /FurnitureFactory\.Create\w*\("([^"]+)"/
+        def registrationMatcher = blockSource =~ /SeatingFactory\.Create\w*\("([^"]+)"/
         registrationMatcher.each { match ->
             String id = match[1].toString()
             integrationWoods.each { profile, woods ->
@@ -185,14 +185,14 @@ tasks.register('generateOptionalIntegrationFixtureData') {
                 'CreateRedLampVariant', 'CreateIronFloorRedSconce', 'CreateIronWallRedSconce'
         ] as Set<String>
         Set<String> hiddenLightingIds = [] as TreeSet<String>
-        def lightingRegistrationMatcher = blockSource =~ /FurnitureFactory\.(Create\w+)\("([^"]+)"/
+        def lightingRegistrationMatcher = blockSource =~ /LightingFactory\.(Create\w+)\("([^"]+)"/
         lightingRegistrationMatcher.each { match ->
             if (hiddenLightingFactories.contains(match[1].toString())) {
                 hiddenLightingIds.add("ironagefurniture:${match[2]}")
             }
         }
         Map furnitureCatalog = new JsonSlurper().parse(file('gradle/furniture-catalog.json')) as Map
-        (furnitureCatalog.phaseFour.lighting as List<String>).each { String id ->
+        (furnitureCatalog.sconcesAndCandles as List<String>).each { String id ->
             // The baseline probe runs without Mineralogy. Of the other new
             // lights, only the standalone candle has an item registration.
             if (!id.contains('rocksalt') && id != 'light_metal_ironage_candle_floor') {
@@ -237,6 +237,7 @@ def optionalIntegrationFixtureDeobfJar = tasks.register(
 
 def reobfOptionalIntegrationFixtureJar = renamer.classes(optionalIntegrationFixtureDeobfJar) {
     map.from minecraft.dependency.toSrgFile
+    libraries.from tasks.named('jar', Jar).flatMap { it.archiveFile }, furnitureCoreDevFiles
     output = optionalIntegrationFixtureJarFile
 }
 
@@ -267,6 +268,7 @@ tasks.register('stageOptionalIntegrationFixture', Sync) {
         }
     }
     from optionalIntegrationFixtureJarFile
+    from furnitureCoreRuntimeFiles
     from layout.buildDirectory.file(
             "libs/${base.archivesName.get()}-${project.version}.jar")
     into optionalIntegrationModsDirectory
@@ -353,6 +355,7 @@ tasks.register('runOptionalIntegrationServer', Exec) {
         workingDir serverDirectory
         executable java8Launcher.get().executablePath.asFile
         args "-Diaf.probe.mods=${optionalIntegrationProfile}", '-Dfml.queryResult=confirm',
+                "-Diaf.probe.sconceDrops=${providers.gradleProperty('verifySconceDrops').getOrElse('true')}",
                 '-jar', forgeServerJar.name, 'nogui'
     }
     doLast {

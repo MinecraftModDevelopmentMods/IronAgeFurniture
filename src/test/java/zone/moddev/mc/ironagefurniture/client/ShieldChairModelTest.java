@@ -2,22 +2,26 @@ package zone.moddev.mc.ironagefurniture.client;
 
 import static org.junit.Assert.*;
 
-import java.io.InputStreamReader;
+import java.io.Reader;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.DirectoryStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.Map;
 
-import org.junit.Test;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import org.junit.Test;
 
 /** The in-world shield is rendered from its ItemStack, never from fixed banner geometry. */
 public class ShieldChairModelTest {
+
 	private JsonObject resource(String path) throws Exception {
-		try (InputStreamReader reader = new InputStreamReader(
-				getClass().getResourceAsStream("/assets/ironagefurniture/" + path),
-				StandardCharsets.UTF_8)) {
+		try (Reader reader = Files.newBufferedReader(Paths.get(
+				"src/main/resources/assets/ironagefurniture", path), StandardCharsets.UTF_8)) {
 			return new JsonParser().parse(reader).getAsJsonObject();
 		}
 	}
@@ -45,22 +49,21 @@ public class ShieldChairModelTest {
 		}
 		assertTrue(shieldFace);
 
-		JsonObject models = resource("generated/simple_model_resources.json").getAsJsonObject("generatedModels");
 		int count = 0;
-		for (Map.Entry<String, JsonElement> entry : models.entrySet()) {
-			String item = entry.getKey();
-			if (!item.startsWith("models/item/chair_wood_ironage_shield_")) continue;
-			assertEquals("ironagefurniture:block/" + item.substring("models/item/".length(), item.length() - 5),
-					entry.getValue().getAsJsonObject().get("parent").getAsString());
-			String filledPath = item.replace("models/item/", "models/item/shield_chair_filled/");
-			JsonObject filled = models.getAsJsonObject(filledPath);
-			assertNotNull("Missing filled model for " + item, filled);
-			assertEquals("ironagefurniture:block/template_chair_wood_ironage_shield_inventory",
+		try (DirectoryStream<Path> items = Files.newDirectoryStream(Paths.get(
+				"src/main/resources/assets/ironagefurniture/models/item"), "chair_wood_ironage_shield_*.json")) {
+			for (Path item : items) {
+				String name = item.getFileName().toString();
+				assertEquals("ironagefurniture:block/" + name.substring(0, name.length() - 5),
+					resource("models/item/" + name).get("parent").getAsString());
+
+				JsonObject filled = resource("models/item/shield_chair_filled/" + name);
+				assertEquals("ironagefurniture:block/template_chair_wood_ironage_shield_inventory",
 					filled.get("parent").getAsString());
-			String blockPath = item.replace("models/item/", "models/block/");
-			assertEquals(models.getAsJsonObject(blockPath).getAsJsonObject("textures"),
+				assertEquals(resource("models/block/" + name).getAsJsonObject("textures"),
 					filled.getAsJsonObject("textures"));
-			count++;
+				count++;
+			}
 		}
 		assertEquals(65, count);
 	}

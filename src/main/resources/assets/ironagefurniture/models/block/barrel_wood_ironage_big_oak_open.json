@@ -1,0 +1,12 @@
+{
+  "parent": "ironagefurniture:block/template_barrel_wood_ironage_open",
+  "textures": {
+    "0": "minecraft:blocks/log_big_oak",
+    "1": "minecraft:blocks/planks_big_oak",
+    "inside": "minecraft:blocks/coal_block",
+    "iron": "minecraft:blocks/iron_block",
+    "particle": "minecraft:blocks/log_big_oak",
+    "log": "minecraft:blocks/log_big_oak",
+    "planks": "minecraft:blocks/planks_big_oak"
+  }
+}

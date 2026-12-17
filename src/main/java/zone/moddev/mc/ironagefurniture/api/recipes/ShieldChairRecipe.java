@@ -1,14 +1,16 @@
 package zone.moddev.mc.ironagefurniture.api.recipes;
 
 import zone.moddev.mc.ironagefurniture.api.ShieldChairItemData;
+
 import net.minecraft.block.Block;
 import net.minecraft.init.Items;
 import net.minecraft.inventory.InventoryCrafting;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.oredict.ShapelessOreRecipe;
 
-/** Unlike a fixed-output recipe, the fitted shield keeps its full item data. */
+/** Crafts a shield chair by copying the shield ingredient's full stack data into the output chair. */
 public final class ShieldChairRecipe extends ShapelessOreRecipe {
+
 	private final Block result;
 
 	public ShieldChairRecipe(Block chairIn, Block chairOut) {

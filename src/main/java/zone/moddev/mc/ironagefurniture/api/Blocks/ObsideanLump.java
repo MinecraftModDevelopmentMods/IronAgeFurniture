@@ -1,79 +1,34 @@
 package zone.moddev.mc.ironagefurniture.api.Blocks;
 
-import java.util.List;
-
 import zone.moddev.mc.ironagefurniture.Ironagefurniture;
+import zone.moddev.mc.skysfurniturecore.api.block.ShapedFurnitureBlock;
+import zone.moddev.mc.skysfurniturecore.api.geometry.FurnitureBounds;
 
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
-import net.minecraft.block.properties.IProperty;
-import net.minecraft.block.state.BlockStateContainer;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.AxisAlignedBB;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.IBlockAccess;
-import net.minecraft.world.World;
 
-public class ObsideanLump extends BlockHBase {
-    private static final AxisAlignedBB AABB = new AxisAlignedBB(
-        7.0D / 16.0D, 0.0D, 6.0D / 16.0D,
-        10.0D / 16.0D, 3.0D / 16.0D, 9.0D / 16.0D
-    );
+/** Small obsidian fragment formed when a lava vial meets water. */
+public class ObsideanLump extends ShapedFurnitureBlock {
 
-    public ObsideanLump(Material materialIn, String name, float resistance, float hardness) {
-        super(materialIn);
-        this.setSoundType(SoundType.STONE);
-        this.blockResistance = resistance;
-        this.blockHardness = hardness;
-        this.setHarvestLevel("pickaxe", 1);
-        this.setCreativeTab(Ironagefurniture.ironagefurnitureTab);
-        this.setDefaultState(this.blockState.getBaseState().withProperty(FACING, EnumFacing.NORTH));
-    }
+	public static final AxisAlignedBB SHAPE = FurnitureBounds.builder()
+		.widthPixels(3).depthPixels(3).heightPixels(3)
+		.centreXPixels(8.5).centreZPixels(7.5).build();
 
-    @Override
-    public IBlockState getStateFromMeta(int meta) {
-        return this.getDefaultState().withProperty(FACING, EnumFacing.getHorizontal(meta));
-    }
+	public ObsideanLump(Material material, String name, float resistance, float hardness) {
+		super(material, resistance, hardness);
+		this.setSoundType(SoundType.STONE);
+		this.setHarvestLevel("pickaxe", 1);
+		this.setCreativeTab(Ironagefurniture.ironagefurnitureTab);
+	}
 
-    @Override
-    public int getMetaFromState(IBlockState state) {
-        return ((EnumFacing)state.getValue(FACING)).getHorizontalIndex();
-    }
+	@Override
+	protected AxisAlignedBB getFurnitureBounds() {
+		return SHAPE;
+	}
 
-    @Override
-    protected BlockStateContainer createBlockState() {
-        return new BlockStateContainer(this, new IProperty[] { FACING });
-    }
-
-    @Override
-    public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing side,
-            float hitX, float hitY, float hitZ, int meta,
-            EntityLivingBase placer, ItemStack stack) {
-        return this.getDefaultState().withProperty(FACING, placer.getHorizontalFacing());
-    }
-
-    @Override
-    public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess source, BlockPos pos) {
-        return AABB;
-    }
-
-    @Override
-    public void addCollisionBoxToList(IBlockState state, World worldIn, BlockPos pos,
-            AxisAlignedBB entityBox, List<AxisAlignedBB> collidingBoxes, Entity entityIn) {
-        super.addCollisionBoxToList(pos, entityBox, collidingBoxes, AABB);
-    }
-
-    @Override
-    public boolean isFullCube(IBlockState state) {
-        return false;
-    }
-
-    @Override
-    public boolean isOpaqueCube(IBlockState state) {
-        return false;
-    }
+	@Override
+	protected boolean rotatesBoundsWithFacing() {
+		return false;
+	}
 }

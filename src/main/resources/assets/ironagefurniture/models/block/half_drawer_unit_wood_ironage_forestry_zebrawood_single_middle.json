@@ -1,0 +1,8 @@
+{
+  "parent": "ironagefurniture:block/template_half_drawer_unit_single_middle",
+  "textures": {
+    "log": "forestry:blocks/wood/bark.zebrawood",
+    "planks": "forestry:blocks/wood/planks.zebrawood",
+    "particle": "forestry:blocks/wood/bark.zebrawood"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "credit": "By FoxNekitsune",
+  "parent": "ironagefurniture:block/template_half_cabinet_wood_ironage_single",
+  "textures": {
+    "log": "natura:blocks/logs/overworld/maple_log",
+    "particle": "natura:blocks/planks/overworld/maple_planks",
+    "planks": "natura:blocks/planks/overworld/maple_planks"
+  }
+}

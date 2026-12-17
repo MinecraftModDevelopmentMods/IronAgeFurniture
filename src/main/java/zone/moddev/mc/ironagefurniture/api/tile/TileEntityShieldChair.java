@@ -10,15 +10,16 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
-/** Keeps the complete vanilla shield stack; missing legacy tile data means a plain shield. */
+/** Stores and synchronises the fitted shield; absent shield data defaults to a plain shield for legacy chairs. */
 public class TileEntityShieldChair extends TileEntity {
+
 	private static final String EMPTY_TAG = "Empty";
 	private static final String SHIELD_TAG = "Shield";
 	private ItemStack shield = new ItemStack(Items.SHIELD);
 
 	public boolean hasShield() { return shield != null; }
 	public ItemStack getShield() { return shield == null ? null : shield.copy(); }
-	/** Avoids copying a shield every frame; the renderer treats this stack as immutable. */
+	/** Returns the live shield stack for rendering only. Callers must not modify it; use {@link #setShield(ItemStack)} to change the shield. */
 	public ItemStack getShieldForRender() { return shield; }
 
 	public void setShield(ItemStack next) {

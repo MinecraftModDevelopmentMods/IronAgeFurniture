@@ -1,0 +1,10 @@
+{
+  "credit": "By FoxNekitsune",
+  "parent": "ironagefurniture:block/template_table_low_straight_glow",
+  "textures": {
+    "contents": "minecraft:blocks/glowstone",
+    "log": "biomesoplenty:blocks/mahogany_log",
+    "particle": "biomesoplenty:blocks/mahogany_log",
+    "planks": "biomesoplenty:blocks/mahogany_planks"
+  }
+}

@@ -1,199 +1,68 @@
 package zone.moddev.mc.ironagefurniture.api.Blocks;
 
-import java.util.List;
+import static zone.moddev.mc.ironagefurniture.api.lighting.IafLighting.block;
 
-import com.google.common.collect.Lists;
-import zone.moddev.mc.ironagefurniture.BlockObjectHolder;
-import zone.moddev.mc.ironagefurniture.api.MetalVariantHelper;
-import zone.moddev.mc.ironagefurniture.api.MetalVariantHelper.MetalVariant;
-import net.minecraft.block.Block;
+import zone.moddev.mc.ironagefurniture.api.lighting.IafLightAppearance;
+import zone.moddev.mc.ironagefurniture.api.lighting.IafLighting;
+import zone.moddev.mc.ironagefurniture.api.lighting.LightVariant;
+import zone.moddev.mc.ironagefurniture.Ironagefurniture;
+import zone.moddev.mc.skysfurniturecore.api.geometry.FurnitureBounds;
+import zone.moddev.mc.skysfurniturecore.api.lighting.LightAppearance;
+import zone.moddev.mc.skysfurniturecore.api.lighting.LightDefinition;
+import zone.moddev.mc.skysfurniturecore.api.lighting.LightDefinition.Link;
+import zone.moddev.mc.skysfurniturecore.api.lighting.LightGeometry;
+import zone.moddev.mc.skysfurniturecore.api.lighting.WallLightMountBlock;
+
 import net.minecraft.block.material.Material;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.entity.Entity;
-import net.minecraft.item.ItemStack;
+import net.minecraft.block.SoundType;
+import net.minecraft.init.Blocks;
 import net.minecraft.util.EnumFacing;
-import net.minecraft.util.math.AxisAlignedBB;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.RayTraceResult;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.IBlockAccess;
-import net.minecraft.world.World;
+import net.minecraft.util.ResourceLocation;
 
-import javax.annotation.Nullable;
+/** Itemless wall form of the frame; placement and drops use the public floor-sconce item. */
+public class LightHolderSconceWall extends WallLightMountBlock {
 
-public class LightHolderSconceWall extends LightHolderSconceFloor {
-    // Small physical holder bounds, matching the intended wall sconce footprint.
-    private static final AxisAlignedBB SHAPE_EAST = new AxisAlignedBB(
-        1.5 / 16.0, 9.0 / 16.0, 5.5 / 16.0,
-        6.5 / 16.0, 10.0 / 16.0, 10.5 / 16.0
-    );
+	static final LightGeometry GEOMETRY = LightGeometry.rotated(EnumFacing.EAST,
+		FurnitureBounds.builder().widthPixels(5).centreXPixels(4).depthPixels(5).bottomPixels(9).heightPixels(1).build(),
+		FurnitureBounds.builder().widthPixels(6.5).centreXPixels(3.25).depthPixels(5).bottomPixels(2).heightPixels(9).build());
 
-    // Slightly larger click target so right-clicks still land on the sconce reliably.
-    private static final AxisAlignedBB PICK_EAST = new AxisAlignedBB(
-         0.0 / 16.0, 2.0 / 16.0, 5.5 / 16.0,
-         6.5 / 16.0, 11.0 / 16.0, 10.5 / 16.0
-    );
+	private final LightDefinition lightDefinition;
 
-    private static final AxisAlignedBB SHAPE_NORTH = rotateCounterClockwise(SHAPE_EAST);
-    private static final AxisAlignedBB SHAPE_SOUTH = rotateClockwise(SHAPE_EAST);
-    private static final AxisAlignedBB SHAPE_WEST = rotateHalfTurn(SHAPE_EAST);
+	public LightHolderSconceWall(Material materialIn, String name, float resistance, float hardness) {
+		super(materialIn, name, resistance, Math.max(4.0F, hardness));
+		this.setSoundType(SoundType.METAL);
+		this.setHarvestLevel("pickaxe", 1);
+		this.lightDefinition = this.createLightDefinition();
+		this.setLightLevel(this.lightDefinition.getBrightness() / 15F);
+		this.setCreativeTab(Ironagefurniture.ironagefurnitureTab);
+	}
 
-    private static final AxisAlignedBB PICK_NORTH = rotateCounterClockwise(PICK_EAST);
-    private static final AxisAlignedBB PICK_SOUTH = rotateClockwise(PICK_EAST);
-    private static final AxisAlignedBB PICK_WEST = rotateHalfTurn(PICK_EAST);
-
-    public LightHolderSconceWall(Material materialIn, String name, float resistance, float hardness) {
-        super(materialIn, name, resistance, hardness);
-        this.setDefaultState(this.blockState.getBaseState().withProperty(FACING, EnumFacing.NORTH)
-			.withProperty(MetalVariantHelper.METAL, MetalVariant.IRON));
-    }
-
-    private static AxisAlignedBB rotateClockwise(AxisAlignedBB bb) {
-        return new AxisAlignedBB(
-            1.0D - bb.maxZ,
-            bb.minY,
-            bb.minX,
-            1.0D - bb.minZ,
-            bb.maxY,
-            bb.maxX
-        );
-    }
-
-    private static AxisAlignedBB rotateHalfTurn(AxisAlignedBB bb) {
-        return new AxisAlignedBB(
-            1.0D - bb.maxX,
-            bb.minY,
-            1.0D - bb.maxZ,
-            1.0D - bb.minX,
-            bb.maxY,
-            1.0D - bb.minZ
-        );
-    }
-
-    private static AxisAlignedBB rotateCounterClockwise(AxisAlignedBB bb) {
-        return new AxisAlignedBB(
-            bb.minZ,
-            bb.minY,
-            1.0D - bb.maxX,
-            bb.maxZ,
-            bb.maxY,
-            1.0D - bb.minX
-        );
-    }
-
-    @Override
-    public boolean isFullCube(IBlockState bs) {
-        return false;
-    }
-
-    @Override
-    public boolean isOpaqueCube(IBlockState bs) {
-        return false;
-    }
-
-    @Override
-    public List<ItemStack> getDrops(IBlockAccess world, BlockPos pos, IBlockState state, int fortune) {
-        return Lists.newArrayList(MetalVariantHelper.getDrop(
-			BlockObjectHolder.light_metal_ironage_sconce_floor_empty_iron, world, pos));
-    }
-
-    @Override
-    public void neighborChanged(IBlockState state, World world, BlockPos pos, Block blockIn) {
-        EnumFacing facing = state.getValue(FACING);
-        BlockPos behind = pos.offset(facing.getOpposite());
-        if (!world.getBlockState(behind).isSideSolid(world, behind, facing)) {
-            if (!world.isRemote) {
-                this.dropBlockAsItem(world, pos, state, 0);
-            }
-            world.setBlockToAir(pos);
-        }
-    }
-
-    private AxisAlignedBB getShape(IBlockState state) {
-        switch (state.getValue(FACING)) {
-            case NORTH:
-                return SHAPE_NORTH;
-            case SOUTH:
-                return SHAPE_SOUTH;
-            case WEST:
-                return SHAPE_WEST;
-            default:
-                return SHAPE_EAST;
-        }
-    }
-
-    private AxisAlignedBB getPickShape(IBlockState state) {
-        switch (state.getValue(FACING)) {
-            case NORTH:
-                return PICK_NORTH;
-            case SOUTH:
-                return PICK_SOUTH;
-            case WEST:
-                return PICK_WEST;
-            default:
-                return PICK_EAST;
-        }
-    }
-
-    @Override
-    public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess source, BlockPos pos) {
-        return getShape(state);
-    }
-
-    @Override
-    public void addCollisionBoxToList(IBlockState state, World worldIn, BlockPos pos,
-            AxisAlignedBB entityBox, List<AxisAlignedBB> collidingBoxes, Entity entityIn) {
-        super.addCollisionBoxToList(pos, entityBox, collidingBoxes, getShape(state));
-    }
-
-    @Override
-    public AxisAlignedBB getSelectedBoundingBox(IBlockState state, World worldIn, BlockPos pos) {
-        return getShape(state).offset(pos);
-    }
-
-    @Nullable
-    @Override
-    public RayTraceResult collisionRayTrace(IBlockState state, World worldIn, BlockPos pos, Vec3d start, Vec3d end) {
-        return this.rayTrace(pos, start, end, getPickShape(state));
-    }
-
-    @Override
-    protected Block GetGlowVariant() {
-        return BlockObjectHolder.light_metal_ironage_sconce_wall_glow_iron;
-    }
-
-    @Override
-    protected Block GetTorchVariant() {
-        return BlockObjectHolder.light_metal_ironage_sconce_wall_torch_iron;
-    }
-
-    @Override
-    protected Block GetLavaVariant() {
-        return BlockObjectHolder.light_metal_ironage_sconce_wall_lava_iron;
-    }
-
-    @Override
-    protected Block GetUnlitTorchVariant() {
-        return BlockObjectHolder.light_metal_ironage_sconce_wall_torch_iron_unlit;
-    }
-
-    @Override
-    protected Block GetRedTorchVariant() {
-        return BlockObjectHolder.light_metal_ironage_sconce_wall_redtorch_iron;
-    }
-
-    @Override
-    protected Block GetRedVariant() {
-        return BlockObjectHolder.light_metal_ironage_sconce_wall_red_iron;
-    }
-
-	@Override
-	protected Block GetCandleVariant() {
-		return BlockObjectHolder.light_metal_ironage_sconce_wall_candle_iron;
+	private LightDefinition createLightDefinition() {
+		return LightDefinition.builder().geometry(GEOMETRY)
+			.effectKey(new ResourceLocation("ironagefurniture", "sconce_wall_empty"))
+			.brightness(0)
+			.link(Link.ITEM, () -> block(LightVariant.SCONCE_FLOOR_EMPTY))
+			.link(Link.HOLDER_ITEM, () -> block(LightVariant.SCONCE_FLOOR_EMPTY))
+			.link(Link.EMPTY, () -> block(LightVariant.SCONCE_WALL_EMPTY))
+			.link(Link.WALL, () -> block(LightVariant.SCONCE_WALL_EMPTY))
+			.holderItems(IafLighting::isHolder)
+			.insert(stack -> LightDefinition.matches(stack, Blocks.TORCH), () -> block(LightVariant.SCONCE_WALL_TORCH))
+			.insert(stack -> LightDefinition.matches(stack, Blocks.REDSTONE_TORCH), () -> block(LightVariant.SCONCE_WALL_REDTORCH))
+			.insert(stack -> LightDefinition.matches(stack, block(LightVariant.BLOCK_FLOOR_GLOW)), () -> block(LightVariant.SCONCE_WALL_GLOW))
+			.insert(stack -> LightDefinition.matches(stack, block(LightVariant.BLOCK_FLOOR_LAVA)), () -> block(LightVariant.SCONCE_WALL_LAVA))
+			.insert(stack -> LightDefinition.matches(stack, block(LightVariant.BLOCK_FLOOR_RED)), () -> block(LightVariant.SCONCE_WALL_RED))
+			.insert(stack -> LightDefinition.matches(stack, block(LightVariant.CANDLE_FLOOR)), () -> block(LightVariant.SCONCE_WALL_CANDLE))
+			.insert(stack -> LightDefinition.matches(stack, block(LightVariant.ROCK_SALT)), () -> block(LightVariant.SCONCE_WALL_ROCKSALT))
+			.build();
 	}
 
 	@Override
-	protected Block GetRockSaltVariant() {
-		return BlockObjectHolder.light_metal_ironage_sconce_wall_rocksalt_iron;
+	protected LightDefinition getLightDefinition() {
+		return this.lightDefinition;
+	}
+
+	@Override
+	protected LightAppearance getLightAppearance() {
+		return IafLightAppearance.INSTANCE;
 	}
 }

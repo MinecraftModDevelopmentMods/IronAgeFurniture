@@ -4,24 +4,24 @@ import net.minecraft.util.IStringSerializable;
 
 public enum BenchType implements IStringSerializable {
 	 SINGLE("single"),
-     MIDDLE("middle"),
+	 MIDDLE("middle"),
 	 LEFT("left"),
 	 RIGHT("right");
 
-     private final String name;
+	 private final String name;
 
-     private BenchType(String name)
-     {
-         this.name = name;
-     }
+	 private BenchType(String name)
+	 {
+		 this.name = name;
+	 }
 
-     public String toString()
-     {
-         return this.name;
-     }
+	 public String toString()
+	 {
+		 return this.name;
+	 }
 
-     public String getName()
-     {
-         return this.name;
-     }
+	 public String getName()
+	 {
+		 return this.name;
+	 }
 }

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "open=false": {
+      "model": "ironagefurniture:barrel_wood_ironage_biomesoplenty_palm_single"
+    },
+    "open=true": {
+      "model": "ironagefurniture:barrel_wood_ironage_biomesoplenty_palm_open"
+    }
+  }
+}

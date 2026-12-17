@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "open=false": {
+      "model": "ironagefurniture:barrel_wood_ironage_forestry_papaya_single"
+    },
+    "open=true": {
+      "model": "ironagefurniture:barrel_wood_ironage_forestry_papaya_open"
+    }
+  }
+}

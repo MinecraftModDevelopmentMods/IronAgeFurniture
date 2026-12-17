@@ -1,102 +1,67 @@
 package zone.moddev.mc.ironagefurniture.api.Blocks;
 
-import zone.moddev.mc.ironagefurniture.BlockObjectHolder;
-import zone.moddev.mc.ironagefurniture.api.MetalVariantHelper;
+import static zone.moddev.mc.ironagefurniture.api.lighting.IafLighting.block;
 
-import net.minecraft.block.Block;
+import zone.moddev.mc.ironagefurniture.api.lighting.IafLightAppearance;
+import zone.moddev.mc.ironagefurniture.api.lighting.IafLighting;
+import zone.moddev.mc.ironagefurniture.api.lighting.LightVariant;
+import zone.moddev.mc.ironagefurniture.Ironagefurniture;
+import zone.moddev.mc.skysfurniturecore.api.lighting.LightAppearance;
+import zone.moddev.mc.skysfurniturecore.api.lighting.LightDefinition;
+import zone.moddev.mc.skysfurniturecore.api.lighting.LightDefinition.Link;
+import zone.moddev.mc.skysfurniturecore.api.lighting.WallRemovableLightMountBlock;
+
 import net.minecraft.block.material.Material;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.init.Blocks;
+import net.minecraft.block.SoundType;
 import net.minecraft.init.Items;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.EnumFacing;
-import net.minecraft.util.EnumHand;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.init.Blocks;
+import net.minecraft.util.ResourceLocation;
 
-public class LightSourceSconceTorchWallUnlit extends LightSourceSconceTorchWall {
+/**
+ * Wall-mounted holder containing one extinguished torch.
+ * A torch click ignites the fitted torch; adding a second torch is an interaction of the lit form.
+ */
+public class LightSourceSconceTorchWallUnlit extends WallRemovableLightMountBlock {
 
-    public LightSourceSconceTorchWallUnlit(Material materialIn, String name, float resistance, float hardness) {
-        super(materialIn, name, resistance, hardness);
-        this.setLightLevel(0.0F);
-    }
+	private final LightDefinition lightDefinition;
 
-    @Override
-    public void randomDisplayTick(IBlockState state, World world, BlockPos pos, java.util.Random rand) {
-    }
+	public LightSourceSconceTorchWallUnlit(Material materialIn, String name, float resistance, float hardness) {
+		super(materialIn, name, resistance, Math.max(4.0F, hardness));
+		this.setSoundType(SoundType.METAL);
+		this.setHarvestLevel("pickaxe", 1);
+		this.lightDefinition = this.createLightDefinition();
+		this.setLightLevel(this.lightDefinition.getBrightness() / 15F);
+		this.setCreativeTab(Ironagefurniture.ironagefurnitureTab);
+	}
 
-    @Override
-    public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state,
-                                    EntityPlayer playerIn, EnumHand hand, ItemStack heldItem,
-                                    EnumFacing side, float hitX, float hitY, float hitZ) {
-        if (heldItem != null && heldItem.stackSize > 0) {
-            if (heldItem.getItem() == Items.FLINT_AND_STEEL) {
-                if (!worldIn.isRemote) {
-					MetalVariantHelper.replaceBlockPreservingMetal(worldIn, pos,
-                        GetLitVariant().getDefaultState().withProperty(FACING, state.getValue(FACING)), 3);
+	private LightDefinition createLightDefinition() {
+		return LightDefinition.builder().geometry(LightSourceSconceTorchWall.GEOMETRY)
+			.effectKey(new ResourceLocation("ironagefurniture", "sconce_wall_torch_unlit"))
+			.brightness(0)
+			.link(Link.ITEM, () -> block(LightVariant.SCONCE_FLOOR_EMPTY))
+			.link(Link.HOLDER_ITEM, () -> block(LightVariant.SCONCE_FLOOR_EMPTY))
+			.link(Link.EMPTY, () -> block(LightVariant.SCONCE_WALL_EMPTY))
+			.link(Link.CONTENT, () -> Blocks.TORCH)
+			.link(Link.WALL, () -> block(LightVariant.SCONCE_WALL_TORCH_UNLIT))
+			.link(Link.LIT, () -> block(LightVariant.SCONCE_WALL_TORCH))
+			.link(Link.UNLIT, () -> block(LightVariant.SCONCE_WALL_TORCH_UNLIT))
+			.link(Link.EXTRA, () -> block(LightVariant.SCONCE_WALL_TORCH_TWIN_UNLIT))
+			.holderItems(IafLighting::isHolder)
+			.sourceItems(IafLighting::isLightSource)
+			.useItem(IafLighting::isFlameIgniter, Link.LIT)
+			.useTool(stack -> stack.getItem() == Items.FLINT_AND_STEEL, Link.LIT, 1)
+			.poweredTransition(Link.LIT, 2)
+			.useItem(stack -> stack.getItem() == Items.WATER_BUCKET, Link.UNLIT)
+			.build();
+	}
 
-                    if (!playerIn.capabilities.isCreativeMode) {
-                        heldItem.damageItem(1, playerIn);
-                    }
-                }
+	@Override
+	protected LightDefinition getLightDefinition() {
+		return this.lightDefinition;
+	}
 
-                return true;
-            }
-
-			if (heldItem.getItem() == Item.getItemFromBlock(Blocks.TORCH)
-					|| isItemFromBlock(heldItem.getItem(), BlockObjectHolder.light_metal_ironage_candle_floor)) {
-                if (!worldIn.isRemote) {
-					MetalVariantHelper.replaceBlockPreservingMetal(worldIn, pos,
-                        GetLitVariant().getDefaultState().withProperty(FACING, state.getValue(FACING)), 3);
-                }
-
-                return true;
-            }
-        }
-
-        return super.onBlockActivated(worldIn, pos, state, playerIn, hand, heldItem, side, hitX, hitY, hitZ);
-    }
-
-    @Override
-    public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn) {
-        super.neighborChanged(state, worldIn, pos, blockIn);
-
-        if (worldIn.getBlockState(pos).getBlock() != this) {
-            return;
-        }
-
-        if (shouldRelightFromSignal(worldIn, pos) && !worldIn.isUpdateScheduled(pos, this)) {
-            worldIn.scheduleUpdate(pos, this, tickRate(worldIn));
-        }
-    }
-
-    public void updateTick(World worldIn, BlockPos pos, IBlockState state, java.util.Random rand) {
-        if (!shouldRelightFromSignal(worldIn, pos)) {
-            return;
-        }
-
-		MetalVariantHelper.replaceBlockPreservingMetal(worldIn, pos,
-            GetLitVariant().getDefaultState().withProperty(FACING, state.getValue(FACING)),
-            3);
-    }
-
-    @Override
-    public int tickRate(World worldIn) {
-        return 2;
-    }
-
-    protected boolean shouldRelightFromSignal(World worldIn, BlockPos pos) {
-        return worldIn.isBlockPowered(pos);
-    }
-
-    protected Block GetLitVariant() {
-        return BlockObjectHolder.light_metal_ironage_sconce_wall_torch_iron;
-    }
-
-    @Override
-    protected Block GetWallVariant() {
-        return BlockObjectHolder.light_metal_ironage_sconce_wall_torch_iron_unlit;
-    }
+	@Override
+	protected LightAppearance getLightAppearance() {
+		return IafLightAppearance.INSTANCE;
+	}
 }

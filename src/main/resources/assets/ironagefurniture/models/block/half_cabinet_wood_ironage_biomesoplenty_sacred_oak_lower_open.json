@@ -1,0 +1,9 @@
+{
+  "credit": "By FoxNekitsune",
+  "parent": "ironagefurniture:block/template_half_cabinet_wood_ironage_lower_open",
+  "textures": {
+    "log": "biomesoplenty:blocks/sacred_oak_log",
+    "particle": "biomesoplenty:blocks/sacred_oak_planks",
+    "planks": "biomesoplenty:blocks/sacred_oak_planks"
+  }
+}

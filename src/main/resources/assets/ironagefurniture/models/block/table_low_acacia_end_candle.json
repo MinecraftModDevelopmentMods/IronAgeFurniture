@@ -1,0 +1,12 @@
+{
+  "credit": "By FoxNekitsune",
+  "parent": "ironagefurniture:block/template_table_low_end_candle",
+  "textures": {
+    "log": "minecraft:blocks/log_acacia",
+    "metal": "minecraft:blocks/iron_block",
+    "particle": "minecraft:blocks/log_acacia",
+    "planks": "minecraft:blocks/planks_acacia",
+    "wax": "ironagefurniture:blocks/candle_wax",
+    "wick": "minecraft:blocks/coal_block"
+  }
+}

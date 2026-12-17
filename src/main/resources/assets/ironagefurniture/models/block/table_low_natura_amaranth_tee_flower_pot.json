@@ -1,0 +1,11 @@
+{
+  "credit": "By FoxNekitsune",
+  "parent": "ironagefurniture:block/template_table_low_tee_flower_pot",
+  "textures": {
+    "dirt": "minecraft:blocks/dirt",
+    "log": "natura:blocks/logs/overworld/amaranth_log",
+    "particle": "natura:blocks/logs/overworld/amaranth_log",
+    "planks": "natura:blocks/planks/overworld/amaranth_planks",
+    "pot": "ironagefurniture:blocks/ornament_clay_red"
+  }
+}

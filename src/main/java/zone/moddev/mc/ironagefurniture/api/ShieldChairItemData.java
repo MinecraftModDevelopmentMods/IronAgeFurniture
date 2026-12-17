@@ -5,8 +5,12 @@ import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 
-/** Item representation of the shield fitted to a shield chair. Untagged old chairs have a plain shield. */
+/**
+ * Encodes the fitted shield in a chair item's {@code IAFShieldChair} compound.
+ * An explicit {@code Empty} tag distinguishes a bare frame from an untagged legacy chair, which contains a plain shield.
+ */
 public final class ShieldChairItemData {
+
 	private static final String CHAIR_TAG = "IAFShieldChair";
 	private static final String EMPTY_TAG = "Empty";
 	private static final String SHIELD_TAG = "Shield";

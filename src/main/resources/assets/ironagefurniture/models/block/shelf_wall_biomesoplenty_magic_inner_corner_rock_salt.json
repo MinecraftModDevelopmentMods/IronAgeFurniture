@@ -1,0 +1,10 @@
+{
+  "credit": "By FoxNekitsune",
+  "parent": "ironagefurniture:block/template_shelf_wall_inner_corner_rock_salt",
+  "textures": {
+    "contents": "ironagefurniture:blocks/rocksalt_lamp",
+    "log": "biomesoplenty:blocks/magic_log",
+    "particle": "biomesoplenty:blocks/magic_log",
+    "planks": "biomesoplenty:blocks/magic_planks"
+  }
+}

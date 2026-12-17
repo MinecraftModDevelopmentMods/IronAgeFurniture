@@ -1,0 +1,12 @@
+{
+  "credit": "By FoxNekitsune",
+  "parent": "ironagefurniture:block/template_table_low_single_candle",
+  "textures": {
+    "log": "forestry:blocks/wood/bark.padauk",
+    "metal": "minecraft:blocks/iron_block",
+    "particle": "forestry:blocks/wood/bark.padauk",
+    "planks": "forestry:blocks/wood/planks.padauk",
+    "wax": "ironagefurniture:blocks/candle_wax",
+    "wick": "minecraft:blocks/coal_block"
+  }
+}

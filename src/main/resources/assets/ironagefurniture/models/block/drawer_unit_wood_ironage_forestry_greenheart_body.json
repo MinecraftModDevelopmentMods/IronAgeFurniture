@@ -1,0 +1,8 @@
+{
+  "parent": "ironagefurniture:block/template_drawer_unit_body",
+  "textures": {
+    "log": "forestry:blocks/wood/bark.greenheart",
+    "planks": "forestry:blocks/wood/planks.greenheart",
+    "particle": "forestry:blocks/wood/bark.greenheart"
+  }
+}

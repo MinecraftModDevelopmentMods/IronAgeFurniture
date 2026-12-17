@@ -3,10 +3,11 @@ package zone.moddev.mc.ironagefurniture.api;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertSame;
 
+import zone.moddev.mc.skysfurniturecore.api.upholstery.PaddedBenchColour;
+import zone.moddev.mc.skysfurniturecore.api.upholstery.PaddedBenchColourHelper;
+
 import org.junit.BeforeClass;
 import org.junit.Test;
-
-import zone.moddev.mc.ironagefurniture.api.Enumerations.PaddedBenchColour;
 
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Bootstrap;

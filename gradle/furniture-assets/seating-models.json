@@ -1,0 +1,126 @@
+{
+  "bench": {
+    "variants": {
+      "single": {
+        "slat_0": 10,
+        "slat_1": 9,
+        "slat_2": 8,
+        "cross_rail": 7
+      },
+      "left": {
+        "slat_0": 8,
+        "slat_1": 9,
+        "slat_2": 10,
+        "cross_rail": 7
+      },
+      "middle": {
+        "slat_0": 1,
+        "slat_1": 2,
+        "slat_2": 3,
+        "cross_rail": 0
+      },
+      "right": {
+        "slat_0": 1,
+        "slat_1": 2,
+        "slat_2": 3,
+        "cross_rail": 0
+      }
+    },
+    "prefix": "chair_wood_ironage_bench_"
+  },
+  "bench_back": {
+    "variants": {
+      "single": {
+        "left_arm": 7,
+        "seat": 9,
+        "right_arm": 17,
+        "back": 18,
+        "cross_rail": 8
+      },
+      "left": {
+        "left_arm": 7,
+        "seat": 9,
+        "back": 10,
+        "cross_rail": 8
+      },
+      "middle": {
+        "seat": 1,
+        "back": 2,
+        "cross_rail": 0
+      },
+      "right": {
+        "seat": 1,
+        "right_arm": 9,
+        "back": 10,
+        "cross_rail": 0
+      }
+    },
+    "prefix": "chair_wood_ironage_bench_back_"
+  },
+  "bench_padded": {
+    "variants": {
+      "single": {
+        "seat": 8,
+        "cushion": 9,
+        "cross_rail": 7
+      },
+      "left": {
+        "seat": 8,
+        "cushion": 9,
+        "cross_rail": 7
+      },
+      "middle": {
+        "seat": 1,
+        "cushion": 2,
+        "cross_rail": 0
+      },
+      "right": {
+        "seat": 1,
+        "cushion": 2,
+        "cross_rail": 0
+      }
+    },
+    "prefix": "chair_wood_ironage_bench_padded_"
+  },
+  "bench_back_padded": {
+    "variants": {
+      "single": {
+        "left_arm": 7,
+        "seat": 9,
+        "cushion": 10,
+        "back_cushion": 11,
+        "left_arm_cushion": 12,
+        "right_arm_cushion": 13,
+        "right_arm": 21,
+        "back": 22,
+        "cross_rail": 8
+      },
+      "left": {
+        "left_arm": 7,
+        "seat": 9,
+        "cushion": 10,
+        "back_cushion": 11,
+        "left_arm_cushion": 12,
+        "back": 13,
+        "cross_rail": 8
+      },
+      "middle": {
+        "seat": 1,
+        "cushion": 2,
+        "back_cushion": 3,
+        "back": 4,
+        "cross_rail": 0
+      },
+      "right": {
+        "seat": 1,
+        "cushion": 2,
+        "back_cushion": 3,
+        "right_arm_cushion": 4,
+        "right_arm": 12,
+        "back": 13,
+        "cross_rail": 0
+      }
+    },
+    "prefix": "chair_wood_ironage_bench_back_padded_"
+  }
+}

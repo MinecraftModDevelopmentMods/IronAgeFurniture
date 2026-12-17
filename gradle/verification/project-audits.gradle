@@ -22,6 +22,11 @@ tasks.register('verifyMavenCoordinates') {
             throw new GradleException(
                     "Expected Maven coordinate ${expected.join(':')}, found ${actual.join(':')}")
         }
+        def core = pom.dependencies.dependency.findAll { it.artifactId.text() == 'skys-furniture-core' }
+        if (core.size() != 1 || core[0].groupId.text() != 'zone.moddev.mc'
+                || core[0].version.text() != project.furniture_core_version || core[0].scope.text() != 'compile') {
+            throw new GradleException('The Maven publication must declare the matching Furniture Core dependency')
+        }
     }
 }
 
@@ -82,7 +87,9 @@ tasks.register('verifyRepositoryHygiene') {
                     || ['.gitattributes', '.gitignore', 'gradlew'].contains(fileName)
         }
                 .each { String path ->
-                    String contents = file(path).getText('UTF-8')
+                    File candidate = file(path)
+                    if (!candidate.isFile()) return
+                    String contents = candidate.getText('UTF-8')
                     if (contents ==~ /(?s).*(?:[A-Za-z]:[\\\/](?:Users|Program Files)[\\\/]|\/home\/[^\/]+\/).*/) {
                         throw new GradleException("Tracked text file contains an absolute machine path: ${path}")
                     }
@@ -164,7 +171,7 @@ tasks.register('verifyVersionMetadata') {
     dependsOn tasks.named('processResources')
     doLast {
         Map<String, String> expected = [
-                mod_version            : '0.4.0.110021',
+                mod_version            : '0.5.0.110021',
                 minecraft_version      : '1.10.2',
                 forge_version          : '12.18.3.2511',
                 mapping_channel        : 'stable',
@@ -207,7 +214,7 @@ tasks.register('verifyVersionMetadata') {
                 || mod.license != project.mod_license
                 || mod.url != 'https://github.com/MinecraftModDevelopmentMods/IronAgeFurniture'
                 || mod.updateUrl != 'https://raw.githubusercontent.com/MinecraftModDevelopmentMods/IronAgeFurniture/master-1.10/update.json'
-                || !(mod.dependencies instanceof List) || !mod.dependencies.isEmpty()) {
+                || mod.dependencies != ['skysfurniturecore']) {
             throw new GradleException('Generated mcmod.info identity, version, or target is incorrect')
         }
         def pack = parseUtf8Json(layout.buildDirectory.file('resources/main/pack.mcmeta').get().asFile)
@@ -216,12 +223,13 @@ tasks.register('verifyVersionMetadata') {
         }
         def update = parseUtf8Json(file('update.json'))
         if (update.homepage != 'https://www.curseforge.com/minecraft/mc-mods/iron-age-furniture/files'
-                || update.promos.'1.10.2-latest' != '0.3.0.110021'
-                || update.promos.'1.10.2-recommended' != '0.3.0.110021'
+                || update.promos.'1.10.2-latest' != '0.4.0.110021'
+                || update.promos.'1.10.2-recommended' != '0.4.0.110021'
                 || !update.'1.10.2'.containsKey('0.2.0.5')
                 || !update.'1.10.2'.containsKey('0.3.0.110021')
+                || !update.'1.10.2'.containsKey('0.4.0.110021')
                 || update.'1.10.2'.containsKey(project.version.toString())) {
-            throw new GradleException('update.json must advertise published Phase 3, not the unreleased Phase 4 candidate')
+            throw new GradleException('update.json must advertise published Phase 4, not the unreleased Phase 5 candidate')
         }
     }
 }
@@ -254,9 +262,11 @@ tasks.register('verifyWorkflowPins') {
         if (!workflows.isDirectory()) {
             throw new GradleException('Missing GitHub Actions workflows')
         }
-        fileTree(workflows) { include '*.yml'; include '*.yaml' }.each { File workflow ->
+        fileTree('.github') {
+            include 'workflows/*.yml', 'workflows/*.yaml', 'actions/**/action.yml', 'actions/**/action.yaml'
+        }.each { File workflow ->
             workflow.readLines('UTF-8').eachWithIndex { String line, int index ->
-                def match = line =~ /^\s*uses:\s*([^#\s]+).*/
+                def match = line =~ /^\s*(?:-\s+)?uses:\s*([^#\s]+).*/
                 if (match.matches()) {
                     String action = match.group(1)
                     if (!action.startsWith('./') && !(action ==~ /[^@]+@[0-9a-f]{40}/)) {

@@ -1,0 +1,12 @@
+{
+  "parent": "ironagefurniture:block/template_barrel_wood_ironage_open",
+  "textures": {
+    "0": "natura:blocks/logs/overworld/tiger_log",
+    "1": "natura:blocks/planks/overworld/tiger_planks",
+    "inside": "minecraft:blocks/coal_block",
+    "iron": "minecraft:blocks/iron_block",
+    "particle": "natura:blocks/logs/overworld/tiger_log",
+    "log": "natura:blocks/logs/overworld/tiger_log",
+    "planks": "natura:blocks/planks/overworld/tiger_planks"
+  }
+}

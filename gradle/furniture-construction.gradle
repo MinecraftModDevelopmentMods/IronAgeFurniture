@@ -1,0 +1,112 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
+def definitions = file('gradle/furniture-assets')
+def sources = file('src/main/resources/assets/ironagefurniture')
+def bindingsFile = new File(definitions, 'construction-models.json')
+
+// Reference coordinates describe the authored artwork, while targets come from the actual Java definitions.
+ext.furnitureConstructionModels = { Map targets, Map generated, Collection<String> woods ->
+    Map bindings = new JsonSlurper().parse(bindingsFile) as Map
+    Map models = [:]
+    Closure copy = { value -> new JsonSlurper().parseText(JsonOutput.toJson(value)) }
+    Closure pixel = { Number value ->
+        double number = value.doubleValue()
+        if (Math.abs(number - Math.rint(number)) < 0.0000000001D) return (int) Math.rint(number)
+        number
+    }
+    Closure same = { Map first, Map second ->
+        ['from', 'to'].every { String corner ->
+            (0..2).every { int axis -> Math.abs(first[corner][axis] - second[corner][axis]) < 0.0000000001D }
+        }
+    }
+    Closure coordinate = { Number value, Map<Double, Double> anchors ->
+        double point = value.doubleValue()
+        List<Double> points = anchors.keySet().toList().sort()
+        if (point <= points.first()) return pixel(point - points.first() + anchors[points.first()])
+        if (point >= points.last()) return pixel(point - points.last() + anchors[points.last()])
+        int index = points.findIndexOf { it >= point }
+        double low = points[index - 1]
+        double high = points[index]
+        pixel(anchors[low] + (point - low) / (high - low) * (anchors[high] - anchors[low]))
+    }
+    Closure fit = { Map model, Map reference, Map target, Map specification ->
+        List oldOffset = specification.sourceOffset ?: [0, 0, 0]
+        List newOffset = specification.offsetProperty ? [0, 0, -targets[specification.offsetProperty]] : oldOffset
+        boolean unchanged = same(reference.body, target.body) && reference.parts.every { String name, Map shape ->
+            target.parts[name] && same(shape, target.parts[name] as Map)
+        } && (!reference.heights || reference.heights == target.heights) && oldOffset == newOffset
+        if (unchanged) return model
+
+        List<Map<Double, Double>> axes = (0..2).collect { new TreeMap<Double, Double>() }
+        Closure anchor = { Map before, Map after ->
+            ['from', 'to'].each { String corner ->
+                (0..2).each { int axis ->
+                    double origin = before[corner][axis]
+                    double destination = after[corner][axis]
+                    if (axes[axis].containsKey(origin) && Math.abs(axes[axis][origin] - destination) > 0.0000001D)
+                        throw new GradleException('Construction edges separate in this design; update its artwork role binding')
+                    axes[axis][origin] = destination
+                }
+            }
+        }
+        anchor(reference.body as Map, target.body as Map)
+        reference.parts.each { String name, Map shape ->
+            if (!target.parts[name]) throw new GradleException("Missing construction part: ${name}")
+            anchor(shape, target.parts[name] as Map)
+        }
+        if (reference.body.from[1] > 0 && !axes[1].containsKey(0D)) axes[1][0D] = 0D
+        reference.heights?.eachWithIndex { Number height, int index -> axes[1][height.doubleValue()] = target.heights[index].doubleValue() }
+        model.elements.each { Map element ->
+            if (element.name?.startsWith('embedded ')) {
+                List shift = (0..2).collect { int axis -> axis == 1 ? target.body.to[axis] - reference.body.to[axis]
+                        : (target.body.from[axis] + target.body.to[axis] - reference.body.from[axis] - reference.body.to[axis]) / 2 }
+                ['from', 'to'].each { String corner ->
+                    element[corner] = (0..2).collect { int axis -> pixel(element[corner][axis] + shift[axis]) }
+                }
+                if (element.rotation?.origin)
+                    element.rotation.origin = (0..2).collect { int axis -> pixel(element.rotation.origin[axis] + shift[axis]) }
+            } else {
+                ['from', 'to'].each { String corner ->
+                    element[corner] = (0..2).collect { int axis ->
+                        pixel(coordinate(element[corner][axis] - oldOffset[axis], axes[axis]) + newOffset[axis])
+                    }
+                }
+                if (element.rotation?.origin) {
+                    element.rotation.origin = (0..2).collect { int axis ->
+                        pixel(coordinate(element.rotation.origin[axis] - oldOffset[axis], axes[axis]) + newOffset[axis])
+                    }
+                }
+            }
+        }
+        model
+    }
+    bindings.models.each { String pattern, Map specification ->
+        Map target = targets[specification.profile] as Map
+        Map reference = bindings.profiles[specification.profile] as Map
+        if (!target || !reference) throw new GradleException("Missing construction dimensions for ${pattern}")
+        Map artwork = specification.generated ? copy(generated[pattern]) as Map
+                : new JsonSlurper().parse(new File(definitions, specification.artwork)) as Map
+        Map model = copy(artwork) as Map
+        if (specification.kind == 'panels') {
+            specification.roles.each { String role, Number index ->
+                if (!target.parts[role]) throw new GradleException("Missing vessel panel ${role}")
+                model.elements[index.intValue()].from = target.parts[role].from.collect(pixel)
+                model.elements[index.intValue()].to = target.parts[role].to.collect(pixel)
+            }
+        } else {
+            model = fit(model, reference, target, specification)
+        }
+        if (specification.kind == 'elements') {
+            woods.each { String wood ->
+                String path = pattern.replace('{wood}', wood)
+                Map variant = new JsonSlurper().parse(new File(sources, path)) as Map
+                variant.elements = copy(model.elements)
+                models[path] = variant
+            }
+        } else {
+            models[pattern] = model
+        }
+    }
+    models
+}

@@ -5,10 +5,12 @@ import static org.junit.Assert.*;
 import java.lang.reflect.Proxy;
 import java.util.List;
 
-import org.junit.BeforeClass;
-import org.junit.Test;
 import zone.moddev.mc.ironagefurniture.api.Blocks.ShieldChair;
 import zone.moddev.mc.ironagefurniture.api.tile.TileEntityShieldChair;
+
+import org.junit.BeforeClass;
+import org.junit.Test;
+
 import net.minecraft.block.material.Material;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Bootstrap;

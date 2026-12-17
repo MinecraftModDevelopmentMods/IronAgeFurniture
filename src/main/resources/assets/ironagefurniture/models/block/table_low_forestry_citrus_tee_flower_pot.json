@@ -1,0 +1,11 @@
+{
+  "credit": "By FoxNekitsune",
+  "parent": "ironagefurniture:block/template_table_low_tee_flower_pot",
+  "textures": {
+    "dirt": "minecraft:blocks/dirt",
+    "log": "forestry:blocks/wood/bark.citrus",
+    "particle": "forestry:blocks/wood/bark.citrus",
+    "planks": "forestry:blocks/wood/planks.citrus",
+    "pot": "ironagefurniture:blocks/ornament_clay_red"
+  }
+}

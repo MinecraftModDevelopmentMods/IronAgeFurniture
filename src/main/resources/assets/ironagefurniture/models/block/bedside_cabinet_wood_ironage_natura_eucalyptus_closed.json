@@ -1,0 +1,8 @@
+{
+  "parent": "ironagefurniture:block/template_bedside_cabinet_wood_ironage_closed",
+  "textures": {
+    "log": "natura:blocks/logs/overworld/eucalyptus_log",
+    "planks": "natura:blocks/planks/overworld/eucalyptus_planks",
+    "particle": "natura:blocks/planks/overworld/eucalyptus_planks"
+  }
+}

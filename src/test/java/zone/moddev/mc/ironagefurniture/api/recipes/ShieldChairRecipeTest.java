@@ -2,9 +2,11 @@ package zone.moddev.mc.ironagefurniture.api.recipes;
 
 import static org.junit.Assert.*;
 
+import zone.moddev.mc.ironagefurniture.api.ShieldChairItemData;
+
 import org.junit.BeforeClass;
 import org.junit.Test;
-import zone.moddev.mc.ironagefurniture.api.ShieldChairItemData;
+
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Bootstrap;

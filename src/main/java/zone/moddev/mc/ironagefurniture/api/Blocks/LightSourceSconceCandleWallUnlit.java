@@ -1,94 +1,69 @@
 package zone.moddev.mc.ironagefurniture.api.Blocks;
 
-import net.minecraft.block.Block;
+import static zone.moddev.mc.ironagefurniture.api.lighting.IafLighting.block;
+
+import zone.moddev.mc.ironagefurniture.api.lighting.IafLightAppearance;
+import zone.moddev.mc.ironagefurniture.api.lighting.IafLighting;
+import zone.moddev.mc.ironagefurniture.api.lighting.LightVariant;
+import zone.moddev.mc.ironagefurniture.Ironagefurniture;
+import zone.moddev.mc.skysfurniturecore.api.lighting.LightAppearance;
+import zone.moddev.mc.skysfurniturecore.api.lighting.LightDefinition;
+import zone.moddev.mc.skysfurniturecore.api.lighting.LightDefinition.Link;
+import zone.moddev.mc.skysfurniturecore.api.lighting.WallClusterLightMountBlock;
+
 import net.minecraft.block.material.Material;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.init.Blocks;
+import net.minecraft.block.SoundType;
 import net.minecraft.init.Items;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.EnumFacing;
-import net.minecraft.util.EnumHand;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.util.ResourceLocation;
 
-public class LightSourceSconceCandleWallUnlit extends LightSourceSconceCandleWall {
-    public LightSourceSconceCandleWallUnlit(Material materialIn, String name, float resistance, float hardness, int candleCount) {
-        super(materialIn, name, resistance, hardness, candleCount);
-        this.setLightLevel(0.0F);
-    }
+/**
+ * Extinguished wall sconce, registered once for each candle count.
+ * Its lit link selects the wall-mounted variant with the same number of candles.
+ */
+public class LightSourceSconceCandleWallUnlit extends WallClusterLightMountBlock {
 
-    @Override
-    public void randomDisplayTick(IBlockState state, World world, BlockPos pos, java.util.Random rand) {
-    }
+	private final LightDefinition lightDefinition;
 
-    @Override
-    public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state,
-            EntityPlayer playerIn, EnumHand hand, ItemStack heldItem,
-            EnumFacing side, float hitX, float hitY, float hitZ) {
-        if (heldItem != null && heldItem.stackSize > 0) {
-            if (heldItem.getItem() == Items.FLINT_AND_STEEL) {
-                if (!worldIn.isRemote) {
-                    setSconceState(worldIn, pos, state, GetLitCandleVariant());
+	public LightSourceSconceCandleWallUnlit(Material materialIn, String name, float resistance, float hardness, int candleCount) {
+		super(materialIn, name, resistance, Math.max(4.0F, hardness));
+		this.setSoundType(SoundType.METAL);
+		this.setHarvestLevel("pickaxe", 1);
+		this.lightDefinition = this.createLightDefinition(candleCount);
+		this.setLightLevel(this.lightDefinition.getBrightness() / 15F);
+		this.setCreativeTab(Ironagefurniture.ironagefurnitureTab);
+	}
 
-                    if (!playerIn.capabilities.isCreativeMode) {
-                        heldItem.damageItem(1, playerIn);
-                    }
-                }
+	private LightDefinition createLightDefinition(int candleCount) {
+		return LightDefinition.builder().geometry(LightSourceSconceCandleWall.GEOMETRY)
+			.effectKey(new ResourceLocation("ironagefurniture", "sconce_wall_candle_unlit"))
+			.brightness(0)
+			.contentCount(candleCount)
+			.link(Link.ITEM, () -> block(LightVariant.SCONCE_FLOOR_EMPTY))
+			.link(Link.HOLDER_ITEM, () -> block(LightVariant.SCONCE_FLOOR_EMPTY))
+			.link(Link.EMPTY, () -> block(LightVariant.SCONCE_WALL_EMPTY))
+			.link(Link.CONTENT, () -> block(LightVariant.CANDLE_FLOOR))
+			.link(Link.WALL, () -> IafLighting.wallCandles(candleCount, false))
+			.link(Link.LIT, () -> IafLighting.wallCandles(candleCount, true))
+			.link(Link.UNLIT, () -> IafLighting.wallCandles(candleCount, false))
+			.countVariants(IafLighting::wallCandles)
+			.wallCountVariants(IafLighting::wallCandles)
+			.capacity(4)
+			.holderItems(IafLighting::isHolder)
+			.sourceItems(IafLighting::isLightSource)
+			.useItem(IafLighting::isFlameIgniter, Link.LIT)
+			.useTool(stack -> stack.getItem() == Items.FLINT_AND_STEEL, Link.LIT, 1)
+			.poweredTransition(Link.LIT, 2)
+			.useItem(stack -> stack.getItem() == Items.WATER_BUCKET, Link.UNLIT)
+			.build();
+	}
 
-                return true;
-            }
+	@Override
+	protected LightDefinition getLightDefinition() {
+		return this.lightDefinition;
+	}
 
-            if (heldItem.getItem() == CandleItem()) {
-                if (!worldIn.isRemote) {
-                    setSconceState(worldIn, pos, state, GetLitCandleVariant());
-                }
-
-                return true;
-            }
-
-            if (heldItem.getItem() == Item.getItemFromBlock(Blocks.TORCH)) {
-                if (!worldIn.isRemote) {
-                    setSconceState(worldIn, pos, state, GetLitCandleVariant());
-                }
-
-                return true;
-            }
-        }
-
-        return super.onBlockActivated(worldIn, pos, state, playerIn, hand, heldItem, side, hitX, hitY, hitZ);
-    }
-
-    @Override
-    public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn) {
-        super.neighborChanged(state, worldIn, pos, blockIn);
-
-        if (worldIn.getBlockState(pos).getBlock() != this) {
-            return;
-        }
-
-        if (worldIn.isBlockPowered(pos) && !worldIn.isUpdateScheduled(pos, this)) {
-            worldIn.scheduleUpdate(pos, this, tickRate(worldIn));
-        }
-    }
-
-    @Override
-    public void updateTick(World worldIn, BlockPos pos, IBlockState state, java.util.Random rand) {
-        if (!worldIn.isBlockPowered(pos)) {
-            return;
-        }
-
-        setSconceState(worldIn, pos, state, GetLitCandleVariant());
-    }
-
-    @Override
-    public int tickRate(World worldIn) {
-        return 2;
-    }
-
-    @Override
-    protected boolean HasFlame() {
-        return false;
-    }
+	@Override
+	protected LightAppearance getLightAppearance() {
+		return IafLightAppearance.INSTANCE;
+	}
 }

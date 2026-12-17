@@ -1,0 +1,8 @@
+{
+  "parent": "ironagefurniture:block/template_shelving_unit_standing_7",
+  "textures": {
+    "log": "biomesoplenty:blocks/ethereal_log",
+    "planks": "biomesoplenty:blocks/ethereal_planks",
+    "particle": "biomesoplenty:blocks/ethereal_log"
+  }
+}

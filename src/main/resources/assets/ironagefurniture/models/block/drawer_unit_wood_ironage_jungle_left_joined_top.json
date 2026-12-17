@@ -1,0 +1,8 @@
+{
+  "parent": "ironagefurniture:block/template_drawer_unit_left_joined_top",
+  "textures": {
+    "log": "minecraft:blocks/log_jungle",
+    "planks": "minecraft:blocks/planks_jungle",
+    "particle": "minecraft:blocks/log_jungle"
+  }
+}

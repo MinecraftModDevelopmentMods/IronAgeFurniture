@@ -1,0 +1,13 @@
+{
+  "credit": "By FoxNekitsune",
+  "parent": "ironagefurniture:block/template_side_barrel_wood_ironage",
+  "textures": {
+    "0": "minecraft:blocks/log_acacia",
+    "1": "minecraft:blocks/planks_acacia",
+    "inside": "minecraft:blocks/coal_block",
+    "iron": "minecraft:blocks/iron_block",
+    "particle": "minecraft:blocks/log_acacia",
+    "log": "minecraft:blocks/log_acacia",
+    "planks": "minecraft:blocks/planks_acacia"
+  }
+}

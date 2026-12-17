@@ -4,7 +4,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 
-import zone.moddev.mc.ironagefurniture.api.Enumerations.PaddedBenchColour;
+import zone.moddev.mc.skysfurniturecore.api.upholstery.PaddedBenchColour;
 
 import net.minecraft.nbt.CompressedStreamTools;
 import net.minecraft.nbt.NBTTagCompound;
@@ -15,6 +15,7 @@ import net.minecraft.nbt.NBTTagList;
  * These files are consumed by the 26.3 add-on's migration contract tests.
  */
 public final class LegacyMigrationFixtureGenerator {
+
 	private static final String[] BOP_WOODS = {
 			"cherry", "ebony", "ethereal", "eucalyptus", "fir", "hellbark",
 			"jacaranda", "magic", "mahogany", "mangrove", "palm", "pine",
@@ -124,24 +125,27 @@ public final class LegacyMigrationFixtureGenerator {
 
 	private static NBTTagList createTileEntities(boolean multicolour) {
 		NBTTagList result = new NBTTagList();
+
 		if (!multicolour) {
 			return result;
 		}
+
+		int benchCount = BOP_WOODS.length * FORMS.length;
 		int index = 0;
-		for (String wood : BOP_WOODS) {
-			for (String form : FORMS) {
-				for (PaddedBenchColour colour : PaddedBenchColour.values()) {
-					NBTTagCompound tile = new NBTTagCompound();
-					tile.setString("id", "ironagefurniture:padded_bench_colour");
-					tile.setInteger("x", index);
-					tile.setInteger("y", 64);
-					tile.setInteger("z", index / 16);
-					tile.setString("Color", colour.getSerializedName());
-					result.appendTag(tile);
-					index++;
-				}
+
+		for (int bench = 0; bench < benchCount; bench++) {
+			for (PaddedBenchColour colour : PaddedBenchColour.values()) {
+				NBTTagCompound tile = new NBTTagCompound();
+				tile.setString("id", "ironagefurniture:padded_bench_colour");
+				tile.setInteger("x", index);
+				tile.setInteger("y", 64);
+				tile.setInteger("z", index / 16);
+				tile.setString("Color", colour.getSerializedName());
+				result.appendTag(tile);
+				index++;
 			}
 		}
+
 		return result;
 	}
 

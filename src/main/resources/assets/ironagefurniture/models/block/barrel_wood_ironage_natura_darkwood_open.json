@@ -1,0 +1,12 @@
+{
+  "parent": "ironagefurniture:block/template_barrel_wood_ironage_open",
+  "textures": {
+    "0": "natura:blocks/logs/nether/darkwood_log",
+    "1": "natura:blocks/planks/nether/darkwood_planks",
+    "inside": "minecraft:blocks/coal_block",
+    "iron": "minecraft:blocks/iron_block",
+    "particle": "natura:blocks/logs/nether/darkwood_log",
+    "log": "natura:blocks/logs/nether/darkwood_log",
+    "planks": "natura:blocks/planks/nether/darkwood_planks"
+  }
+}

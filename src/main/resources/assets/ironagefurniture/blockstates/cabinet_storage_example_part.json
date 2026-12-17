@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "ironagefurniture:storage_example_empty"
+    },
+    "facing=south": {
+      "model": "ironagefurniture:storage_example_empty"
+    },
+    "facing=east": {
+      "model": "ironagefurniture:storage_example_empty"
+    },
+    "facing=west": {
+      "model": "ironagefurniture:storage_example_empty"
+    }
+  }
+}

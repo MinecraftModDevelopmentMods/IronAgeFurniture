@@ -1,0 +1,12 @@
+{
+  "parent": "ironagefurniture:block/template_barrel_wood_ironage_open",
+  "textures": {
+    "0": "forestry:blocks/wood/bark.acacia",
+    "1": "forestry:blocks/wood/planks.acacia",
+    "inside": "minecraft:blocks/coal_block",
+    "iron": "minecraft:blocks/iron_block",
+    "particle": "forestry:blocks/wood/bark.acacia",
+    "log": "forestry:blocks/wood/bark.acacia",
+    "planks": "forestry:blocks/wood/planks.acacia"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "parent": "ironagefurniture:block/template_storage_bench_padded_right",
+  "textures": {
+    "upholstery": "minecraft:blocks/wool_colored_red",
+    "log": "natura:blocks/logs/overworld/willow_log",
+    "planks": "natura:blocks/planks/overworld/willow_planks",
+    "particle": "natura:blocks/logs/overworld/willow_log"
+  }
+}
