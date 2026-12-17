@@ -208,7 +208,9 @@ def buildAddons = tasks.register('buildPhase5AddonJars') {
             "-PbasePowerJar=${original('basepower').absolutePath}",
             "-PextraUtilitiesJar=${original('extrautils2').absolutePath}",
             "-PxnetJar=${original('xnet').absolutePath}",
-            "-PmcjtylibJar=${original('mcjtylib').absolutePath}"])
+            "-PmcjtylibJar=${original('mcjtylib').absolutePath}",
+            "-PrefinedStorageJar=${original('refinedstorage').absolutePath}",
+            "-PmcmultipartJar=${original('mcmultipart').absolutePath}"])
         runAddonBuild(harvestProject.get(), ['check', 'build', 'javadoc', iaf, core,
             "-PiabDeobfJar=${addonArtifact(brewingProject.get(), true).absolutePath}",
             "-PharvestCraftJar=${original('harvestcraft').absolutePath}"])
@@ -235,8 +237,11 @@ def validateStack = { List<String> ids ->
     if ('iafphcaddon' in ids && !ids.contains('harvestcraft')) {
         throw new GradleException('The HarvestCraft addon requires HarvestCraft')
     }
-    if ('mekanism' in ids && !ids.contains('mcmultipart')) {
-        throw new GradleException('Mekanism requires MCMultiPart on Minecraft 1.10.2')
+    if (ids.any { it in ['mekanism', 'refinedstorage'] } && !ids.contains('mcmultipart')) {
+        throw new GradleException('Mekanism and Refined Storage require MCMultiPart on Minecraft 1.10.2')
+    }
+    if ('pressure' in ids && !ids.contains('bdlib')) {
+        throw new GradleException('Pressure Pipes requires BdLib')
     }
     if ('thermaldynamics' in ids && !ids.containsAll(['codechickenlib', 'cofhcore', 'thermalfoundation'])) {
         throw new GradleException('Thermal Dynamics requires CodeChicken Lib, CoFH Core and Thermal Foundation')
@@ -349,6 +354,7 @@ tasks.register('preparePhase5Eclipse') {
     group = 'ide'
     description = 'Builds the Phase 5 stack and prepares isolated Eclipse client/server launches.'
     dependsOn tasks.named('prepareEclipse'), buildAddons, fixtureMaps.values(), prepareProfileForge, prepareThermalMappings
+    dependsOn tasks.named('optionalIntegrationFixtureDeobfJar')
     doLast {
         manifest.profiles.each { String profile, List<String> mods ->
             ['client', 'server'].each { String side ->

@@ -2,6 +2,9 @@
   "minecraft": "1.10.2",
   "forge": "12.18.3.2511",
   "fixtures": {
+    "pressure": {"modId":"pressure","slug":"pressure-pipes","project":221214,"file":2475623,"version":"1.3.1.27","sha256":"1CCB791456411A5F755892441CC1F75D6C1B4D541E0EFA25F5A1CE4F12171D0D"},
+    "bdlib": {"modId":"bdlib","slug":"bdlib","project":70496,"file":4673798,"version":"1.12.5.1","sha256":"8C62635CEC508B7F634D6A39B1D0624E05B879155E445A505DE16EB694EFD4FF"},
+    "refinedstorage": {"modId":"refinedstorage","slug":"refined-storage","project":243076,"file":2348754,"version":"1.2.5","sha256":"D0238D8ACEEAC5FB11B8AAB123D993F76E772740C1A33ADAB7C905153A82E9BC"},
     "actuallyadditions": {"modId":"actuallyadditions","slug":"actually-additions","project":228404,"file":2392124,"version":"1.10.2-r105","sha256":"D22BB48ABC1DC1B5958AACDB08FD63A6B59546CB190BBF0BE40D49885A5D93ED"},
     "codechickencore": {"modId":"CodeChickenCore","slug":"codechicken-core-1-8","project":243822,"file":2400103,"version":"2.4.1.102","sha256":"8821E6D05035C1734E3EE8709CD37BC00CF2BD690385C3B217FAF6FF4D6E9124"},
     "translocators": {"modId":"Translocator","slug":"translocators-1-8","project":247695,"file":2403828,"version":"2.1.4.55","sha256":"B97FBDD2F900BC929C82F68D6BCF6CB6D4576BD35F56E1E286C9F5DFE87AE0DE"},
@@ -52,6 +55,8 @@
     "brewing-xnet": ["ironagebrewing", "iafphcaddon", "harvestcraft", "compatlayer", "mcjtylib", "xnet", "rftools"],
     "brewing-translocators": ["ironagebrewing", "iafphcaddon", "harvestcraft", "codechickenlib", "codechickencore", "translocators"],
     "brewing-actually-additions": ["ironagebrewing", "iafphcaddon", "harvestcraft", "actuallyadditions"],
+    "brewing-refined-storage": ["ironagebrewing", "iafphcaddon", "harvestcraft", "mcmultipart", "refinedstorage"],
+    "brewing-pressure-pipes": ["ironagebrewing", "iafphcaddon", "harvestcraft", "bdlib", "pressure"],
     "furniture-modern-metals": ["basemetalsCurrent", "modernmetals", "orespawnModernMetals"],
     "furniture-base-gems": ["basemetalsCurrent", "basegems", "orespawnModernMetals"],
     "furniture-base-minerals": ["basemetalsCurrent", "baseminerals", "orespawnModernMetals"],
@@ -70,6 +75,8 @@
     "brewing-xnet": ["jei"],
     "brewing-translocators": ["jei"],
     "brewing-actually-additions": ["jei"],
+    "brewing-refined-storage": ["jei"],
+    "brewing-pressure-pipes": ["jei"],
     "full-modern-advantage": ["jei"],
     "brewing-modern-advantage": ["jei"]
   },
@@ -83,6 +90,8 @@
     "brewing-xnet": "4G",
     "brewing-translocators": "4G",
     "brewing-actually-additions": "4G",
+    "brewing-refined-storage": "4G",
+    "brewing-pressure-pipes": "4G",
     "optional-woods": "8G"
   }
 }

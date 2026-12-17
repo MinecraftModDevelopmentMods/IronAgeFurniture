@@ -66,7 +66,7 @@ foreach ($name in $Profile) {
         }
         Copy-Item -LiteralPath (Resolve-Path -LiteralPath $WorldFixture).Path -Destination $worldDestination -Recurse
     }
-    if ($SurfaceBoundsProbe -or $LampMiningProbe) {
+    if ($side -eq 'client') {
         Copy-Item -LiteralPath (Join-Path $project 'build/optional-integration-fixture/ironagefurniture-optional-integration-probe-deobf.jar') -Destination (Join-Path $run 'mods')
     }
     if ($side -eq 'server') {
@@ -137,6 +137,9 @@ foreach ($name in $Profile) {
     if ($LampMiningProbe) {
         $arguments = @('-Diaf.probe.lampMiningClient=true') + $arguments
     }
+    if ($Mode -eq 'Client' -and !$SurfaceBoundsProbe -and !$LampMiningProbe) {
+        $arguments = @('-Diaf.probe.mainMenuClient=true') + $arguments
+    }
     foreach ($argument in $arguments) { $start.ArgumentList.Add($argument) }
     $process = [Diagnostics.Process]::Start($start)
     $stdout = $process.StandardOutput.ReadToEndAsync()
@@ -145,7 +148,7 @@ foreach ($name in $Profile) {
         $deadline = [DateTime]::UtcNow.AddSeconds($TimeoutSeconds)
         $latest = Join-Path $run 'logs/latest.log'
         $ready = $false
-        $clientCount = 5 + $modIds.Count
+        $clientCount = 6 + $modIds.Count # Forge, Core, Furniture and the test-only probe
         while ([DateTime]::UtcNow -lt $deadline) {
             $log = if (Test-Path -LiteralPath $latest) { Get-Content -LiteralPath $latest -Raw } else { '' }
             if ($Mode -eq 'PackagedServer') {
@@ -163,23 +166,20 @@ foreach ($name in $Profile) {
                 $ready = Test-Path -LiteralPath (Join-Path $run 'lamp-client-pass.properties')
             } else {
                 $ready = $log -match "Forge Mod Loader has successfully loaded $clientCount mods" -and
-                    $log -match 'Created: (?!16x16)\d+x\d+ textures-atlas'
+                    $log -match 'IAF MAIN MENU READY'
             }
             if ($ready -or $process.HasExited) { break }
             Start-Sleep -Milliseconds 350
         }
         if (!$ready) { throw "$Mode / $name did not reach readiness. See $run." }
         if ($Mode -eq 'Server') { $process.StandardInput.WriteLine('stop') }
-        if ($Mode -eq 'Client' -and !$SurfaceBoundsProbe -and !$LampMiningProbe) {
-            Start-Sleep -Seconds 2
-            if ($process.HasExited) { throw "Client exited after loading: $run" }
-            if (!$process.CloseMainWindow() -or !$process.WaitForExit(5000)) {
-                if (!$process.HasExited) { $process.Kill($true) }
-            }
-        }
         $exitTimeoutMs = if ($SurfaceBoundsProbe -or $LampMiningProbe) { 55000 } else { 30000 }
         if (!$process.WaitForExit($exitTimeoutMs)) { throw "$Mode / $name did not exit. See $run." }
-        if (($SurfaceBoundsProbe -or $LampMiningProbe) -and $process.ExitCode -ne 0) { throw "Client probe failed: $run" }
+        if ($side -eq 'client' -and ($process.ExitCode -ne 0 -or
+                (Get-Content -LiteralPath $latest -Raw) -notmatch 'Stopping!' -or
+                (Test-Path -Path (Join-Path $run 'crash-reports/crash-*.txt')))) {
+            throw "Client did not shut down cleanly. See $run."
+        }
         # A failed packet handler can leave the game running and the server-side volumes correct.
         if ($side -eq 'client' -and (Select-String -LiteralPath $latest -Quiet -SimpleMatch 'Error executing task', 'java.lang.StackOverflowError')) {
             throw "Client task failed during $name. See $latest."

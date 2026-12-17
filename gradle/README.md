@@ -55,6 +55,8 @@ the sibling checkout or the configured artifact source.
 | `brewing-xnet` | Brewing, HarvestCraft and its addon, XNet 1.5.0, McJtyLib 2.5.3, CompatLayer 0.3.1 and RFTools 7.16. JEI on the client. |
 | `brewing-translocators` | Brewing, HarvestCraft and its addon, Translocators 2.1.4.55, CodeChicken Core 2.4.1.102 and CodeChicken Lib 2.5.9.320. JEI on the client. |
 | `brewing-actually-additions` | Brewing, HarvestCraft and its addon, Actually Additions 1.10.2-r105. JEI on the client. |
+| `brewing-refined-storage` | Brewing, HarvestCraft and its addon, Refined Storage 1.2.5 and MCMultiPart 1.4.0. JEI on the client. |
+| `brewing-pressure-pipes` | Brewing, HarvestCraft and its addon, Pressure Pipes 1.3.1.27 and BdLib 1.12.5.1. JEI on the client. |
 | `furniture-modern-metals` | Modern Metals 2.5.2.110021, Base Metals 2.6.0.110021 and OreSpawn 4.1.6.110021 |
 | `furniture-base-gems` | Base Gems 2.5.0.110021, Base Metals 2.6.0.110021 and OreSpawn 4.1.6.110021 |
 | `furniture-base-minerals` | Base Minerals 2.5.1.110021, Base Metals 2.6.0.110021 and OreSpawn 4.1.6.110021 |
@@ -70,8 +72,9 @@ Ordinary `prepareEclipse` and Buildship sync still work with IAF alone.
 
 The `optional-woods` client uses an 8 GB heap because baking all of the
 enabled furniture models exceeds 4 GB. The Immersive Engineering, Ender IO,
-Mekanism, Thermal Dynamics, Extra Utilities 2, XNet, Translocators and
-Actually Additions brewing clients use 4 GB. Other clients and all servers use 2 GB.
+Mekanism, Thermal Dynamics, Extra Utilities 2, XNet, Translocators,
+Actually Additions, Refined Storage and Pressure Pipes brewing clients use 4 GB.
+Other clients and all servers use 2 GB.
 These limits are recorded in the fixture manifest and regenerated
 with the launches.
 
@@ -162,6 +165,38 @@ source relay with a **Compass** twice from the default mode to select
 **Only out of adjacent Blocks**. Click the receiving relay once with the
 compass for **Only into adjacent Blocks**. Hold the wrench to check the modes.
 
+For Refined Storage, run `Phase5-brewing-refined-storage-client`. Face
+the backs of the foudre and still towards one another with three blocks
+between them. Put the still one block lower so the ports line up.
+
+1. Attach an **Importer** to the foudre's lower outlet and an **Exporter**
+   to the still's upper inlet. Sneak-right-click the ports to place them.
+2. Put a **Creative Controller** between them and a **64k Fluid Storage
+   Block** against the controller. For a longer run, connect them with **Cable**.
+3. Switch **Type** from **Items** to **Fluids** on both devices. Leave the
+   Importer filter empty. Set the Exporter filter with a bottle from the batch.
+4. Choose **Flood** on the idle still, then **Drain** on the open foudre.
+   Locking the source stops new imports. The Exporter can still deliver
+   fluid already in the network.
+
+For water, use a filled barrel as the source, put the Exporter on the
+foudre's upper inlet and use a water bucket as the filter. Select **Flood**
+on the foudre. The barrel needs no valve setting.
+
+For Pressure Pipes, run `Phase5-brewing-pressure-pipes-client`.
+
+* **Water.** Point a **High Pressure Pump** directly into the upper
+  rear inlet of an open foudre. Place an **Infinite Water Source** against
+  the intake of the pump, put a redstone block beside it and select **Flood**
+  on the foudre. A pump also works for extracting fluid from a barrel.
+* **Drinks.** Face the backs of a foudre and a pot still towards each
+  other. Put the still one block lower and leave three blocks between the
+  vessels. From the foudre's lower outlet, line up a **High Pressure Input**,
+  a **High Pressure Pipe** and a **High Pressure Output** leading into the
+  still's upper inlet. Point both connectors towards the still. Select
+  **Flood** on the idle still, then **Drain** on the open foudre. The
+  foudre pushes the drink into the line without a pump or redstone.
+
 After changing furniture family templates or wood catalog, run
 `gradlew.bat updateWoodFurnitureAssets updateFurnitureCatalog` and
 review the generated resource changes. Ordinary builds verify those files
@@ -194,7 +229,10 @@ Then run `gradle/verification/phase5-smoke.ps1 -Java8 <java.exe> -Mode
 PackagedServer -ForgeServerTemplate <installed-server-directory>` in
 PowerShell 7. The same script supports `-Mode Client` and `-Mode Server`
 against the generated development launches, with optional `-Profile`
-selection. Smoke runs use fresh disposable directories. The packaged test
+selection. Smoke runs use fresh disposable directories. The client test
+adds a probe to its temporary directory, waits for the main menu and asks
+Minecraft to shut down. Any crash report or unclean exit fails the test.
+The Eclipse launches themselves contain no probe. The packaged test
 checks the exact mod set and probes full, partial and zero fluid acceptance
 on each Advantage family, including matching changes in the two vessels.
 The Immersive Engineering test connects the vessels with Fluid Pipes in
@@ -236,3 +274,18 @@ The Actually Additions test connects real Fluid Laser Relays with a Laser
 Wrench. It counts water in both the collector and the foudre, checks tagged
 drinks over multiple transfers, and uses active extraction between barrels
 to verify that a nearly full destination accepts only the remaining space.
+
+The Refined Storage test counts fluid in the network as well as both
+vessels. It checks tagged drinks in both directions, a closed inlet,
+partial water fills and rejected connections with the wrong device,
+direction or mode.
+
+The Pressure Pipes test checks the closed inlet and the transfer of aged
+mead, then sends triple-distilled rum back into a nearly full foudre.
+It also tests powered and unpowered pumps with an infinite water source
+and a pair of barrels.
+
+The baseSteam and Steam Advantage profiles run a steam pump beside a
+single water source. With the foudre inlet locked, the pump must hold
+the entire bucket. Opening the inlet must deliver exactly that bucket
+through the connected pipes.

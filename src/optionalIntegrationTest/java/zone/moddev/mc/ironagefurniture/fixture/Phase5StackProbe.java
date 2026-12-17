@@ -57,6 +57,15 @@ final class Phase5StackProbe {
 			} else if (expected.contains("actuallyadditions") && expected.contains("ironagebrewing")) {
 				ActuallyAdditionsProbe.start(server, () -> passed(expected));
 				ticking = true;
+			} else if (expected.contains("refinedstorage") && expected.contains("ironagebrewing")) {
+				RefinedStorageProbe.start(server, () -> passed(expected));
+				ticking = true;
+			} else if (expected.contains("pressure") && expected.contains("ironagebrewing")) {
+				PressurePipesProbe.start(server, () -> passed(expected));
+				ticking = true;
+			} else if (expected.contains("basesteam") || expected.contains("steamadvantage")) {
+				SteamPumpProbe.start(server, expected.contains("basesteam"), () -> passed(expected));
+				ticking = true;
 			} else {
 				passed(expected);
 			}
@@ -202,10 +211,7 @@ final class Phase5StackProbe {
 		LogManager.getLogger().info("IAF IE PUMP PASSED: protected drink tags and pulled {} mB of wash", received);
 	}
 
-	private static void verifyTransfer(WorldServer world, String network) {
-		BlockPos outletPos = placePair(world, 8, false);
-		BlockPos sourcePos = outletPos.west().north();
-		BlockPos sinkPos = outletPos.south(5).down();
+	static void placeAdvantagePipes(WorldServer world, BlockPos outletPos, String network) {
 		Block pipeBlock = lookup(network + ":fluid_pipe");
 		for (int offset : new int[]{2, 1, 3}) {
 			BlockPos pos = outletPos.south(offset);
@@ -213,6 +219,13 @@ final class Phase5StackProbe {
 			world.setBlockState(pos, state);
 			pipeBlock.onBlockPlacedBy(world, pos, state, null, new ItemStack(pipeBlock));
 		}
+	}
+
+	private static void verifyTransfer(WorldServer world, String network) {
+		BlockPos outletPos = placePair(world, 8, false);
+		BlockPos sourcePos = outletPos.west().north();
+		BlockPos sinkPos = outletPos.south(5).down();
+		placeAdvantagePipes(world, outletPos, network);
 		TileEntity source = world.getTileEntity(sourcePos);
 		TileEntity sink = world.getTileEntity(sinkPos);
 		TileEntity outlet = world.getTileEntity(outletPos);
