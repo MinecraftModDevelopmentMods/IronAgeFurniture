@@ -13,6 +13,10 @@ import java.util.UUID;
 
 import zone.moddev.mc.ironagefurniture.Ironagefurniture;
 import zone.moddev.mc.ironagefurniture.IronAgeFurnitureConfiguration;
+import zone.moddev.mc.ironagefurniture.api.Blocks.BedsideCabinet;
+import zone.moddev.mc.ironagefurniture.api.Blocks.Bench;
+import zone.moddev.mc.ironagefurniture.api.Blocks.LightSourceCandleFloor;
+import zone.moddev.mc.skysfurniturecore.api.block.CabinetBlock;
 import zone.moddev.mc.skysfurniturecore.api.block.TableBlock;
 
 import net.minecraft.block.Block;
@@ -29,6 +33,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ClassInheritanceMultiMap;
+import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.chunk.Chunk;
@@ -46,7 +51,7 @@ import net.minecraftforge.fml.common.gameevent.PlayerEvent;
 import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.registry.GameRegistry;
 
-/** Migrates the supported CFM 4.1.2 wooden furniture and saved items. */
+/** Migrates supported CFM 4.1.2 blocks and saved items as their chunks load. */
 public final class CfmChairMigration {
 
 	private static final String CFM = "cfm";
@@ -75,6 +80,12 @@ public final class CfmChairMigration {
 			furniture.put("cfm:table_" + wood, "table_dining_" + targetWood);
 			furniture.put("cfm:coffee_table_" + wood, "table_low_" + targetWood);
 		}
+
+		// CFM 4.1.2 has no wood variants for its bench or fitted kitchen furniture.
+		furniture.put("cfm:bench", "chair_wood_ironage_bench_single_oak");
+		furniture.put("cfm:cabinet_kitchen", "cabinet_wood_ironage_oak");
+		furniture.put("cfm:wall_cabinet", "half_cabinet_wood_ironage_oak");
+		furniture.put("cfm:candle", "light_metal_ironage_candle_floor");
 		furniture.put(CfmStorageMigration.CRATE_ITEM, CfmStorageMigration.CRATE_TARGET);
 		FURNITURE = Collections.unmodifiableMap(furniture);
 	}
@@ -209,11 +220,7 @@ public final class CfmChairMigration {
 		return targets;
 	}
 
-	static int migrateMissingChairBlocks(Chunk chunk, NBTTagCompound rawChunk, Map<Integer, Block> targets) {
-		return migrateMissingBlocks(chunk, rawChunk, targets, Collections.emptyMap());
-	}
-
-	private static int migrateMissingBlocks(Chunk chunk, NBTTagCompound rawChunk,
+	static int migrateMissingBlocks(Chunk chunk, NBTTagCompound rawChunk,
 			Map<Integer, Block> targets, Map<String, String> items) {
 		if (targets.isEmpty()) return 0;
 		Map<BlockPos, NBTTagCompound> sourceTiles = CfmStorageMigration.sourceTiles(rawChunk);
@@ -242,7 +249,7 @@ public final class CfmChairMigration {
 		return converted;
 	}
 
-	private static int migrateLoadedBlocks(Chunk chunk, NBTTagCompound raw, Map<Block, Block> replacements,
+	static int migrateLoadedBlocks(Chunk chunk, NBTTagCompound raw, Map<Block, Block> replacements,
 			Map<String, String> items) {
 		if (replacements.isEmpty()) return 0;
 		Map<BlockPos, NBTTagCompound> sourceTiles = CfmStorageMigration.sourceTiles(raw);
@@ -266,8 +273,22 @@ public final class CfmChairMigration {
 	}
 
 	private static IBlockState replacementState(Block target, int sourceMeta) {
-		// CFM tables store facing. IAF tables connect to their neighbours and reserve metadata for their tile.
-		return target instanceof TableBlock ? target.getDefaultState() : target.getStateFromMeta(sourceMeta & 3);
+		if (target instanceof TableBlock) {
+			// Tables connect to their neighbours and reserve metadata for their tile.
+			return target.getDefaultState();
+		}
+
+		if (target instanceof LightSourceCandleFloor) {
+			return target.getDefaultState();
+		}
+
+		int facing = sourceMeta & 3;
+		if (target instanceof CabinetBlock || target instanceof BedsideCabinet) {
+			// CFM's cabinet facing points into the cabinet. IAF stores the side with the handles.
+			facing = EnumFacing.getHorizontal(facing).getOpposite().getHorizontalIndex();
+		}
+
+		return target.getStateFromMeta(facing);
 	}
 
 	private static void replaceBlock(Chunk chunk, ExtendedBlockStorage section, int sectionY, int index,
@@ -276,6 +297,10 @@ public final class CfmChairMigration {
 		int y = index >> 8;
 		int z = index >> 4 & 15;
 		BlockPos pos = new BlockPos(chunk.xPosition * 16 + x, sectionY * 16 + y, chunk.zPosition * 16 + z);
+		if (target.getBlock() instanceof Bench) {
+			target = CfmBenchMigration.connect(chunk, pos, target);
+		}
+
 		TileEntity tile = CfmStorageMigration.prepareTile(chunk, pos, target, sourceTiles.get(pos), items);
 		section.set(x, y, z, target);
 		if (tile != null) {
@@ -390,7 +415,7 @@ public final class CfmChairMigration {
 	@SubscribeEvent(priority = EventPriority.LOWEST)
 	public void convertPlacedChair(BlockEvent.PlaceEvent event) {
 		World world = event.getWorld();
-		if (world.isRemote || event.isCanceled() || !Loader.isModLoaded(CFM) || forcedMappings().isEmpty()) {
+		if (world.isRemote || event.isCanceled() || forcedMappings().isEmpty()) {
 			return;
 		}
 		IBlockState oldState = event.getPlacedBlock();
@@ -406,23 +431,24 @@ public final class CfmChairMigration {
 	@SubscribeEvent
 	public void playerLogin(PlayerEvent.PlayerLoggedInEvent event) {
 		EntityPlayer player = event.player;
-		if (player.world.isRemote || !Loader.isModLoaded(CFM) || forcedMappings().isEmpty()) {
+		Map<String, String> forced = forcedMappings();
+		if (player.world.isRemote || forced.isEmpty()) {
 			return;
 		}
-		Map<String, String> itemIds = registeredItemIds(forcedMappings());
+		Map<String, String> itemIds = registeredItemIds(forced);
 		migrateInventory(player.inventory, itemIds);
 		migrateInventory(player.getInventoryEnderChest(), itemIds);
 	}
 
-	static boolean shouldForceConversion(boolean cfmLoaded, boolean optionEnabled) {
-		return cfmLoaded && optionEnabled;
+	private static Map<String, String> forcedMappings() {
+		return forcedMappings(Loader.isModLoaded(CFM), IronAgeFurnitureConfiguration.FORCE_CFM_FURNITURE_CONVERSION,
+			IronAgeFurnitureConfiguration.FORCE_CFM_CHAIR_CONVERSION);
 	}
 
-	private static Map<String, String> forcedMappings() {
-		if (IronAgeFurnitureConfiguration.FORCE_CFM_FURNITURE_CONVERSION) {
-			return FURNITURE;
-		}
-		return IronAgeFurnitureConfiguration.FORCE_CFM_CHAIR_CONVERSION ? CHAIRS : Collections.emptyMap();
+	static Map<String, String> forcedMappings(boolean cfmLoaded, boolean forceFurniture, boolean forceChairs) {
+		if (!cfmLoaded) return Collections.emptyMap();
+		if (forceFurniture) return FURNITURE;
+		return forceChairs ? CHAIRS : Collections.emptyMap();
 	}
 
 	private static Block registeredTarget(String path) {
@@ -455,35 +481,6 @@ public final class CfmChairMigration {
 			}
 		}
 		return ids;
-	}
-
-	static int migrateChunkBlocks(Chunk chunk, Map<Block, Block> replacements) {
-		int converted = 0;
-		for (ExtendedBlockStorage section : chunk.getBlockStorageArray()) {
-			if (section == null) {
-				continue;
-			}
-			converted += migrateSectionBlocks(section, replacements);
-		}
-		return converted;
-	}
-
-	static int migrateSectionBlocks(ExtendedBlockStorage section, Map<Block, Block> replacements) {
-		int converted = 0;
-		for (int y = 0; y < 16; ++y) {
-			for (int z = 0; z < 16; ++z) {
-				for (int x = 0; x < 16; ++x) {
-					IBlockState oldState = section.get(x, y, z);
-					Block oldBlock = oldState.getBlock();
-					Block target = replacements.get(oldBlock);
-					if (target != null) {
-						section.set(x, y, z, target.getStateFromMeta(oldBlock.getMetaFromState(oldState)));
-						++converted;
-					}
-				}
-			}
-		}
-		return converted;
 	}
 
 	private static int migrateChunkInventories(Chunk chunk, Map<String, String> ids) {
