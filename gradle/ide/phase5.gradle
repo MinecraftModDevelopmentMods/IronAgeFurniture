@@ -97,6 +97,8 @@ def atFixtures = [
     ThermalDynamicsClient: ['codechickenlib', 'cofhcore', 'thermalfoundation', 'jei'],
     ExtraUtilities: ['extrautils2'],
     ExtraUtilitiesClient: ['extrautils2', 'jei'],
+    XNet: ['rftools'],
+    XNetClient: ['rftools', 'jei'],
     ModernMetals: ['orespawnModernMetals'],
     Woods: ['BiomesOPlenty', 'mantle', 'forestry', 'immersiveengineering']
 ]
@@ -201,7 +203,9 @@ def buildAddons = tasks.register('buildPhase5AddonJars') {
         String core = "-PfurnitureCoreDeobfJar=${furnitureCoreDevFiles.singleFile.absolutePath}"
         runAddonBuild(brewingProject.get(), ['check', 'build', 'javadoc', iaf, core,
             "-PbasePowerJar=${original('basepower').absolutePath}",
-            "-PextraUtilitiesJar=${original('extrautils2').absolutePath}"])
+            "-PextraUtilitiesJar=${original('extrautils2').absolutePath}",
+            "-PxnetJar=${original('xnet').absolutePath}",
+            "-PmcjtylibJar=${original('mcjtylib').absolutePath}"])
         runAddonBuild(harvestProject.get(), ['check', 'build', 'javadoc', iaf, core,
             "-PiabDeobfJar=${addonArtifact(brewingProject.get(), true).absolutePath}",
             "-PharvestCraftJar=${original('harvestcraft').absolutePath}"])
@@ -233,6 +237,9 @@ def validateStack = { List<String> ids ->
     }
     if ('thermaldynamics' in ids && !ids.containsAll(['codechickenlib', 'cofhcore', 'thermalfoundation'])) {
         throw new GradleException('Thermal Dynamics requires CodeChicken Lib, CoFH Core and Thermal Foundation')
+    }
+    if (ids.any { it in ['xnet', 'rftools'] } && !ids.containsAll(['mcjtylib', 'compatlayer'])) {
+        throw new GradleException('XNet and RFTools require McJtyLib and CompatLayer on Minecraft 1.10.2')
     }
 }
 def stageStack = { File run, Map<String, File> archives ->

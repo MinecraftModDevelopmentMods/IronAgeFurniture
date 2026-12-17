@@ -48,6 +48,9 @@ final class Phase5StackProbe {
 			} else if (expected.contains("extrautils2") && expected.contains("ironagebrewing")) {
 				ExtraUtilitiesProbe.start(server, () -> passed(expected));
 				ticking = true;
+			} else if (expected.contains("xnet") && expected.contains("ironagebrewing")) {
+				XNetProbe.start(server, () -> passed(expected));
+				ticking = true;
 			} else {
 				passed(expected);
 			}

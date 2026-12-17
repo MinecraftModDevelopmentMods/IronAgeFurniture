@@ -7,6 +7,10 @@
     "thermalfoundation": {"slug":"thermal-foundation","project":222880,"file":2453219,"version":"2.1.5.12","sha256":"0DA5DA482F3544FB532746D02B9992917C362F1B82BC5FDCA4180062BD7CAA98"},
     "thermaldynamics": {"slug":"thermal-dynamics","project":227443,"file":2489724,"version":"2.0.11.19","sha256":"1EE7B56B069CD14B55EE8F1EBB6780C067379D2D489D841D3FE0EA48FDD615C8"},
     "extrautils2": {"slug":"extra-utilities","project":225561,"file":2678371,"version":"1.9.9","sha256":"F0BC136C66BFB7FF1420F53104242B4B167540B9B31B91533CA1BAC9A879DBEA"},
+    "compatlayer": {"slug":"compatlayer","project":253729,"file":2532012,"version":"1.10-0.3.1","sha256":"51777F444E16EED49A873A7F1FA7D8C0FD8BFD20C64565DC24A590E19C05CCF6"},
+    "mcjtylib": {"modId":"mcjtylib_ng","slug":"mcjtylib","project":233105,"file":2532014,"version":"2.5.3","sha256":"EED83646785D7E887A803E43AE9C89467F9E4E3D53626E74199B759770AE0086"},
+    "xnet": {"slug":"xnet","project":260912,"file":2507862,"version":"1.5.0","sha256":"6879D9A4271552DE898F3282539DA77F35F1144956FBCEE19F644D7C44AE1DD3"},
+    "rftools": {"slug":"rftools","project":224641,"file":2511881,"version":"7.16","sha256":"4B9E0C490DD59276143429C40DB5204A47AD9658DB8F5FFBB7B50F299712EAE1"},
     "mcmultipart": {"slug":"mcmultipart","project":239431,"file":2381408,"version":"1.4.0","sha256":"0B9CE34FFC98AE18B310E70C9B9AA3D1A6EF20D4F7C908C2AE2CD32A19DAF01B"},
     "mekanism": {"modId":"Mekanism","slug":"mekanism","project":268560,"file":2475800,"version":"9.2.4.103","sha256":"E46A248BDA91F683812A10D1764CC95CA25A2BBBD24D945D1D4007DE54E79876"},
     "endercore": {"slug":"endercore","project":231868,"file":4671313,"version":"1.10.2-0.4.1.67-beta","sha256":"FDEE5836D772DEC000BE1D6CF16B22AADDA9C4F244422CF84D293D2E40D8F0F6"},
@@ -42,6 +46,7 @@
     "brewing-mekanism": ["ironagebrewing", "iafphcaddon", "harvestcraft", "mcmultipart", "mekanism"],
     "brewing-thermal-dynamics": ["ironagebrewing", "iafphcaddon", "harvestcraft", "codechickenlib", "cofhcore", "thermalfoundation", "thermaldynamics"],
     "brewing-extra-utilities-2": ["ironagebrewing", "iafphcaddon", "harvestcraft", "extrautils2"],
+    "brewing-xnet": ["ironagebrewing", "iafphcaddon", "harvestcraft", "compatlayer", "mcjtylib", "xnet", "rftools"],
     "furniture-modern-metals": ["basemetalsCurrent", "modernmetals", "orespawnModernMetals"],
     "furniture-base-gems": ["basemetalsCurrent", "basegems", "orespawnModernMetals"],
     "furniture-base-minerals": ["basemetalsCurrent", "baseminerals", "orespawnModernMetals"],
@@ -57,6 +62,7 @@
     "brewing-mekanism": ["jei"],
     "brewing-thermal-dynamics": ["jei"],
     "brewing-extra-utilities-2": ["jei"],
+    "brewing-xnet": ["jei"],
     "full-modern-advantage": ["jei"],
     "brewing-modern-advantage": ["jei"]
   },
@@ -67,6 +73,7 @@
     "brewing-mekanism": "4G",
     "brewing-thermal-dynamics": "4G",
     "brewing-extra-utilities-2": "4G",
+    "brewing-xnet": "4G",
     "optional-woods": "8G"
   }
 }

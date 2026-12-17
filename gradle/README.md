@@ -52,6 +52,7 @@ the sibling checkout or the configured artifact source.
 | `brewing-mekanism` | Brewing, HarvestCraft and its addon, Mekanism 9.2.4.103 and MCMultiPart 1.4.0. JEI on the client. |
 | `brewing-thermal-dynamics` | Brewing, HarvestCraft and its addon, Thermal Dynamics 2.0.11.19, Thermal Foundation 2.1.5.12, CoFH Core 4.1.12.17 and CodeChicken Lib 2.5.9.320. JEI on the client. |
 | `brewing-extra-utilities-2` | Brewing, HarvestCraft and its addon, Extra Utilities 2 1.9.9. JEI on the client. |
+| `brewing-xnet` | Brewing, HarvestCraft and its addon, XNet 1.5.0, McJtyLib 2.5.3, CompatLayer 0.3.1 and RFTools 7.16. JEI on the client. |
 | `furniture-modern-metals` | Modern Metals 2.5.2.110021, Base Metals 2.6.0.110021 and OreSpawn 4.1.6.110021 |
 | `furniture-base-gems` | Base Gems 2.5.0.110021, Base Metals 2.6.0.110021 and OreSpawn 4.1.6.110021 |
 | `furniture-base-minerals` | Base Minerals 2.5.1.110021, Base Metals 2.6.0.110021 and OreSpawn 4.1.6.110021 |
@@ -67,8 +68,8 @@ Ordinary `prepareEclipse` and Buildship sync still work with IAF alone.
 
 The `optional-woods` client uses an 8 GB heap because baking all of the
 enabled furniture models exceeds 4 GB. The Immersive Engineering, Ender IO,
-Mekanism, Thermal Dynamics and Extra Utilities 2 brewing clients use 4 GB. Other clients and
-all servers use 2 GB.
+Mekanism, Thermal Dynamics, Extra Utilities 2 and XNet brewing clients use
+4 GB. Other clients and all servers use 2 GB.
 These limits are recorded in the fixture manifest and regenerated
 with the launches.
 
@@ -117,6 +118,20 @@ the node on a temporary block, then replace that block with water. Give
 the node **Upgrade Mining** and place a **Creative Mill** for Grid Power.
 Fit the first pipe into the node and run the line to the foudre's upper
 rear inlet. Set the foudre to **Flood**.
+
+For XNet, run `Phase5-brewing-xnet-client`. Place a **Connector** on the
+foudre's lower rear outlet and another on the still's upper rear inlet.
+Join them with **Network Cable** of the same colour. Put a third connector
+on the line and place a **Controller** against it. Place an RFTools
+**Creative Powercell** against the controller and click **Out** in the
+powercell screen.
+
+Create a **Fluid** channel on the controller. Set the foudre connection
+to **EXT** and the still connection to **INS**. Enable the channel.
+Its column should show an orange **E** beside the foudre and a blue **I**
+beside the still.
+Select **Flood** on the still and **Drain** on the foudre. The controller
+only extracts as much as the destination can accept.
 
 After changing furniture family templates or wood catalog, run
 `gradlew.bat updateWoodFurnitureAssets updateFurnitureCatalog` and
@@ -174,3 +189,8 @@ the line to clear and a barrel with only 75 mB of free space.
 The Extra Utilities 2 test uses the original mod JAR on a packaged server.
 It checks renewable water, aged mead, triple-distilled rum, and the volume
 held inside the transfer node while the receiver is closed or full.
+
+The XNet test powers three independent controllers with Creative Powercells.
+It checks both connector types, a disabled face, a closed inlet and a
+nearly full barrel. It compares drink age and distillation data as well as
+the volume remaining at each end.
