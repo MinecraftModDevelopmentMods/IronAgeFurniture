@@ -45,6 +45,9 @@ final class Phase5StackProbe {
 			} else if (expected.contains("thermaldynamics") && expected.contains("ironagebrewing")) {
 				ThermalDynamicsProbe.start(server, () -> passed(expected));
 				ticking = true;
+			} else if (expected.contains("extrautils2") && expected.contains("ironagebrewing")) {
+				ExtraUtilitiesProbe.start(server, () -> passed(expected));
+				ticking = true;
 			} else {
 				passed(expected);
 			}
@@ -304,7 +307,7 @@ final class Phase5StackProbe {
 			vessel.getPos() + " expected " + expected + " mB of " + fluid.getFluid().getName() + " with " + fluid.tag + ", got " + data);
 	}
 
-	private static int amount(TileEntity tile, String tag) {
+	static int amount(TileEntity tile, String tag) {
 		return tile.writeToNBT(new NBTTagCompound()).getCompoundTag(tag).getInteger("Amount");
 	}
 

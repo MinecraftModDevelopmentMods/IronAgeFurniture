@@ -67,6 +67,16 @@ def fixtureMaps = fixtures.collectEntries { String id, Map spec ->
         // CodeChicken Lib signs its classes and access rules. Those signatures only match the original JAR.
         if (id == 'codechickenlib') additionalArgs.add('--strip-sigs')
         output.set(mapped(id))
+        if (id == 'extrautils2') {
+            def bridgeFix = file('gradle/ide/ExtraUtilitiesDevJar.java')
+            inputs.file bridgeFix
+            doLast {
+                processes.exec {
+                    executable new File(System.getProperty('java.home'), 'bin/java')
+                    args '-cp', configurations.runtimeClasspath.asPath, bridgeFix, mapped(id).asFile
+                }
+            }
+        }
     }]
 }
 
@@ -85,6 +95,8 @@ def atFixtures = [
     ImmersiveEngineeringClient: ['immersiveengineering', 'jei'],
     ThermalDynamics: ['codechickenlib', 'cofhcore', 'thermalfoundation'],
     ThermalDynamicsClient: ['codechickenlib', 'cofhcore', 'thermalfoundation', 'jei'],
+    ExtraUtilities: ['extrautils2'],
+    ExtraUtilitiesClient: ['extrautils2', 'jei'],
     ModernMetals: ['orespawnModernMetals'],
     Woods: ['BiomesOPlenty', 'mantle', 'forestry', 'immersiveengineering']
 ]
@@ -188,7 +200,8 @@ def buildAddons = tasks.register('buildPhase5AddonJars') {
         String iaf = "-PiafDeobfJar=${iafDevJar.get().asFile.absolutePath}"
         String core = "-PfurnitureCoreDeobfJar=${furnitureCoreDevFiles.singleFile.absolutePath}"
         runAddonBuild(brewingProject.get(), ['check', 'build', 'javadoc', iaf, core,
-            "-PbasePowerJar=${original('basepower').absolutePath}"])
+            "-PbasePowerJar=${original('basepower').absolutePath}",
+            "-PextraUtilitiesJar=${original('extrautils2').absolutePath}"])
         runAddonBuild(harvestProject.get(), ['check', 'build', 'javadoc', iaf, core,
             "-PiabDeobfJar=${addonArtifact(brewingProject.get(), true).absolutePath}",
             "-PharvestCraftJar=${original('harvestcraft').absolutePath}"])

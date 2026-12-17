@@ -51,6 +51,7 @@ the sibling checkout or the configured artifact source.
 | `brewing-enderio` | Brewing, HarvestCraft and its addon, Ender IO 3.1.194 and EnderCore 0.4.1.67-beta. JEI on the client. |
 | `brewing-mekanism` | Brewing, HarvestCraft and its addon, Mekanism 9.2.4.103 and MCMultiPart 1.4.0. JEI on the client. |
 | `brewing-thermal-dynamics` | Brewing, HarvestCraft and its addon, Thermal Dynamics 2.0.11.19, Thermal Foundation 2.1.5.12, CoFH Core 4.1.12.17 and CodeChicken Lib 2.5.9.320. JEI on the client. |
+| `brewing-extra-utilities-2` | Brewing, HarvestCraft and its addon, Extra Utilities 2 1.9.9. JEI on the client. |
 | `furniture-modern-metals` | Modern Metals 2.5.2.110021, Base Metals 2.6.0.110021 and OreSpawn 4.1.6.110021 |
 | `furniture-base-gems` | Base Gems 2.5.0.110021, Base Metals 2.6.0.110021 and OreSpawn 4.1.6.110021 |
 | `furniture-base-minerals` | Base Minerals 2.5.1.110021, Base Metals 2.6.0.110021 and OreSpawn 4.1.6.110021 |
@@ -66,7 +67,7 @@ Ordinary `prepareEclipse` and Buildship sync still work with IAF alone.
 
 The `optional-woods` client uses an 8 GB heap because baking all of the
 enabled furniture models exceeds 4 GB. The Immersive Engineering, Ender IO,
-Mekanism and Thermal Dynamics brewing clients use 4 GB. Other clients and
+Mekanism, Thermal Dynamics and Extra Utilities 2 brewing clients use 4 GB. Other clients and
 all servers use 2 GB.
 These limits are recorded in the fixture manifest and regenerated
 with the launches.
@@ -103,6 +104,20 @@ Locking it stops new transfers, but liquid already in the ducts can still
 reach the still. Empty the still's input before changing grades of the
 same drink. The still combines compatible inputs and keeps the first age.
 
+For Extra Utilities 2, run `Phase5-brewing-extra-utilities-2-client`.
+Place a **Transfer Node (Fluids)** against the foudre's lower rear outlet.
+Fit a **Transfer Pipe** into the node itself, then extend the line to the
+upper rear inlet of the still. Choose **Flood** on the still and **Drain**
+on the foudre. Keep redstone power away from the node. **Lock** stops new
+extraction. A node can still deliver fluid it has already collected.
+
+To supply water, put a **Transfer Node (Fluids)** directly above one
+corner of a 2×2 pool of water source blocks, facing down. You can place
+the node on a temporary block, then replace that block with water. Give
+the node **Upgrade Mining** and place a **Creative Mill** for Grid Power.
+Fit the first pipe into the node and run the line to the foudre's upper
+rear inlet. Set the foudre to **Flood**.
+
 After changing furniture family templates or wood catalog, run
 `gradlew.bat updateWoodFurnitureAssets updateFurnitureCatalog` and
 review the generated resource changes. Ordinary builds verify those files
@@ -116,7 +131,10 @@ Forge copies. Thermal Dynamics launches also supply the MCP names that the
 CoFH and CodeChicken startup plugins expect. Renamer removes the signature
 from the development copy of CodeChicken Lib because the class bytes change.
 In Eclipse this produces a fingerprint message marked `FATAL` during startup.
-Loading continues. The packaged test uses the signed original. The ordinary Forge
+Loading continues. The packaged test uses the signed original.
+Extra Utilities 2 supplies three methods under both their SRG and MCP names.
+The development copy omits the redundant bridges so Forge's launch-time
+remapping leaves one method per signature. The ordinary Forge
 runtime, release artifacts and existing `run` directory are unchanged.
 Each profile and side has its own `run-phase5/profiles` directory; preparation
 refreshes its managed JARs and leaves its saves and config alone. Stop an
@@ -152,3 +170,7 @@ The Thermal Dynamics test runs basic, Hardened, Signalum-Plated and
 Super-Laminar Fluiducts. It checks Servo extraction from a barrel, drink
 data in both directions, a closed inlet, a second age of mead waiting for
 the line to clear and a barrel with only 75 mB of free space.
+
+The Extra Utilities 2 test uses the original mod JAR on a packaged server.
+It checks renewable water, aged mead, triple-distilled rum, and the volume
+held inside the transfer node while the receiver is closed or full.
