@@ -64,6 +64,8 @@ def fixtureMaps = fixtures.collectEntries { String id, Map spec ->
         libraries.setFrom(configurations.runtimeClasspath)
         reverse = true
         legacyAccessTransformers = true
+        // CodeChicken Lib signs its classes and access rules. Those signatures only match the original JAR.
+        if (id == 'codechickenlib') additionalArgs.add('--strip-sigs')
         output.set(mapped(id))
     }]
 }
@@ -81,6 +83,8 @@ def atFixtures = [
     AdvantageClient: ['orespawn', 'jei'],
     ImmersiveEngineering: ['immersiveengineering'],
     ImmersiveEngineeringClient: ['immersiveengineering', 'jei'],
+    ThermalDynamics: ['codechickenlib', 'cofhcore', 'thermalfoundation'],
+    ThermalDynamicsClient: ['codechickenlib', 'cofhcore', 'thermalfoundation', 'jei'],
     ModernMetals: ['orespawnModernMetals'],
     Woods: ['BiomesOPlenty', 'mantle', 'forestry', 'immersiveengineering']
 ]
@@ -214,6 +218,9 @@ def validateStack = { List<String> ids ->
     if ('mekanism' in ids && !ids.contains('mcmultipart')) {
         throw new GradleException('Mekanism requires MCMultiPart on Minecraft 1.10.2')
     }
+    if ('thermaldynamics' in ids && !ids.containsAll(['codechickenlib', 'cofhcore', 'thermalfoundation'])) {
+        throw new GradleException('Thermal Dynamics requires CodeChicken Lib, CoFH Core and Thermal Foundation')
+    }
 }
 def stageStack = { File run, Map<String, File> archives ->
     File mods = new File(run, 'mods')
@@ -237,6 +244,25 @@ def stageStack = { File run, Map<String, File> archives ->
     }
 }
 
+// The 1.10 CoFH and CodeChicken startup plugins read MCP names before Forge loads the mods.
+repositories.maven {
+    name = 'LegacyMcpArchives'
+    url = 'https://maven.minecraftforge.net/'
+    metadataSources { artifact() }
+    content {
+        includeModule('de.oceanlabs.mcp', 'mcp')
+        includeModule('de.oceanlabs.mcp', "mcp_${mapping_channel}")
+    }
+}
+def thermalMappings = phaseRoot.dir('forge/thermal-mappings')
+def prepareThermalMappings = tasks.register('prepareThermalMappings', Sync) {
+    def srg = configurations.detachedConfiguration(dependencies.create("de.oceanlabs.mcp:mcp:${minecraft_version}:srg@zip"))
+    def csv = configurations.detachedConfiguration(dependencies.create("de.oceanlabs.mcp:mcp_${mapping_channel}:${mapping_version}@zip"))
+    from({ zipTree(srg.singleFile) }) { include 'joined.srg' }
+    from({ zipTree(csv.singleFile) }) { include 'fields.csv', 'methods.csv' }
+    into thermalMappings
+}
+
 def makeLaunch = { String profile, String side, File run, List<String> ids ->
     String stem = side.capitalize()
     File template = [file("run${stem}.launch"), file(".eclipse/run${stem}.launch")].find { it.isFile() }
@@ -245,8 +271,13 @@ def makeLaunch = { String profile, String side, File run, List<String> ids ->
     String heap = side == 'client' ? (manifest.clientHeap[profile] ?: manifest.clientHeap.default) : '2G'
     if (!(heap ==~ /[1-9][0-9]*[MG]/)) throw new GradleException("Invalid Phase 5 heap: ${heap}")
     def vm = launch.stringAttribute.find { it.@key == 'org.eclipse.jdt.launching.VM_ARGUMENTS' }
-    if (vm == null) launch.appendNode('stringAttribute', [key: 'org.eclipse.jdt.launching.VM_ARGUMENTS', value: "-Xmx${heap}"])
-    else vm.@value = vm.@value.toString().replaceAll(/(?:^|\s)-Xmx\S+/, '').trim() + " -Xmx${heap}"
+    if (vm == null) vm = launch.appendNode('stringAttribute', [key: 'org.eclipse.jdt.launching.VM_ARGUMENTS', value: ''])
+    String options = vm.@value.toString().replaceAll(/(?:^|\s)-Xmx\S+/, '').trim()
+    if ('thermaldynamics' in ids) {
+        options += " \"-Dnet.minecraftforge.gradle.GradleStart.csvDir=${thermalMappings.asFile.absolutePath}\""
+        options += " \"-Dnet.minecraftforge.gradle.GradleStart.srg.notch-srg=${thermalMappings.file('joined.srg').asFile.absolutePath}\""
+    }
+    vm.@value = "${options} -Xmx${heap}".trim()
     def workDir = launch.stringAttribute.find { it.@key == 'org.eclipse.jdt.launching.WORKING_DIRECTORY' }
     workDir.@value = run.absolutePath
     def jreKey = 'org.eclipse.jdt.launching.JRE_CONTAINER'
@@ -291,7 +322,7 @@ def profileArchives = { List<String> ids, boolean development ->
 tasks.register('preparePhase5Eclipse') {
     group = 'ide'
     description = 'Builds the Phase 5 stack and prepares isolated Eclipse client/server launches.'
-    dependsOn tasks.named('prepareEclipse'), buildAddons, fixtureMaps.values(), prepareProfileForge
+    dependsOn tasks.named('prepareEclipse'), buildAddons, fixtureMaps.values(), prepareProfileForge, prepareThermalMappings
     doLast {
         manifest.profiles.each { String profile, List<String> mods ->
             ['client', 'server'].each { String side ->

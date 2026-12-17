@@ -42,6 +42,9 @@ final class Phase5StackProbe {
 			} else if (expected.contains("Mekanism") && expected.contains("ironagebrewing")) {
 				MekanismPipeProbe.start(server, () -> passed(expected));
 				ticking = true;
+			} else if (expected.contains("thermaldynamics") && expected.contains("ironagebrewing")) {
+				ThermalDynamicsProbe.start(server, () -> passed(expected));
+				ticking = true;
 			} else {
 				passed(expected);
 			}

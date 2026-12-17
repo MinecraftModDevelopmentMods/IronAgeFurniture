@@ -44,6 +44,16 @@ function Split-LaunchArguments([string]$value) {
 
 foreach ($name in $Profile) {
     $side = if ($Mode -eq 'Client') { 'client' } else { 'server' }
+    $fixtures = $manifest.profiles[$name]
+    if ($side -eq 'client' -and $manifest.clientExtras[$name]) {
+        $fixtures = $fixtures + $manifest.clientExtras[$name]
+    }
+    # A core plugin can register another mod from the same JAR.
+    $modIds = @($fixtures | ForEach-Object {
+        $fixture = $manifest.fixtures[$_]
+        if ($fixture -and $fixture.modId) { $fixture.modId } else { $_ }
+        if ($fixture -and $fixture.additionalModIds) { $fixture.additionalModIds }
+    })
     $run = (New-Item -ItemType Directory -Path (Join-Path $receipt $name)).FullName
     $stage = if ($Mode -eq 'PackagedServer') { Join-Path $root "packaged/$name" } else { Join-Path $root "profiles/$name/$side" }
     if (!(Test-Path -LiteralPath (Join-Path $stage 'mods'))) { throw "Prepare the staged profile first: $stage" }
@@ -80,10 +90,6 @@ foreach ($name in $Profile) {
         }
         $probe = Join-Path $project 'build/optional-integration-fixture/ironagefurniture-optional-integration-probe.jar'
         Copy-Item -LiteralPath $probe -Destination (Join-Path $run 'mods')
-        $modIds = $manifest.profiles[$name] | ForEach-Object {
-            $fixture = $manifest.fixtures[$_]
-            if ($fixture -and $fixture.modId) { $fixture.modId } else { $_ }
-        }
         $arguments = @('-Xmx2G', "-Diaf.probe.phase5Mods=$($modIds -join ',')",
             '-jar', $forgeName, 'nogui')
         if ($LegacyFurnitureProbe) {
@@ -139,7 +145,7 @@ foreach ($name in $Profile) {
         $deadline = [DateTime]::UtcNow.AddSeconds($TimeoutSeconds)
         $latest = Join-Path $run 'logs/latest.log'
         $ready = $false
-        $clientCount = 5 + $manifest.profiles[$name].Count + @($manifest.clientExtras[$name] | Where-Object { $_ }).Count
+        $clientCount = 5 + $modIds.Count
         while ([DateTime]::UtcNow -lt $deadline) {
             $log = if (Test-Path -LiteralPath $latest) { Get-Content -LiteralPath $latest -Raw } else { '' }
             if ($Mode -eq 'PackagedServer') {

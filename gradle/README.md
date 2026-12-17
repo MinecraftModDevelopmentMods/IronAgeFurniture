@@ -50,6 +50,7 @@ the sibling checkout or the configured artifact source.
 | `brewing-immersive-engineering` | Brewing, HarvestCraft and its addon, Immersive Engineering 0.10-61. JEI on the client. |
 | `brewing-enderio` | Brewing, HarvestCraft and its addon, Ender IO 3.1.194 and EnderCore 0.4.1.67-beta. JEI on the client. |
 | `brewing-mekanism` | Brewing, HarvestCraft and its addon, Mekanism 9.2.4.103 and MCMultiPart 1.4.0. JEI on the client. |
+| `brewing-thermal-dynamics` | Brewing, HarvestCraft and its addon, Thermal Dynamics 2.0.11.19, Thermal Foundation 2.1.5.12, CoFH Core 4.1.12.17 and CodeChicken Lib 2.5.9.320. JEI on the client. |
 | `furniture-modern-metals` | Modern Metals 2.5.2.110021, Base Metals 2.6.0.110021 and OreSpawn 4.1.6.110021 |
 | `furniture-base-gems` | Base Gems 2.5.0.110021, Base Metals 2.6.0.110021 and OreSpawn 4.1.6.110021 |
 | `furniture-base-minerals` | Base Minerals 2.5.1.110021, Base Metals 2.6.0.110021 and OreSpawn 4.1.6.110021 |
@@ -64,8 +65,9 @@ Default sibling projects are `../../IAB110/IronAgeBrewing` and
 Ordinary `prepareEclipse` and Buildship sync still work with IAF alone.
 
 The `optional-woods` client uses an 8 GB heap because baking all of the
-enabled furniture models exceeds 4 GB. The Immersive Engineering, Ender IO and Mekanism
-brewing clients use 4 GB. Other clients and all servers use 2 GB.
+enabled furniture models exceeds 4 GB. The Immersive Engineering, Ender IO,
+Mekanism and Thermal Dynamics brewing clients use 4 GB. Other clients and
+all servers use 2 GB.
 These limits are recorded in the fixture manifest and regenerated
 with the launches.
 
@@ -88,6 +90,19 @@ Mekanism 9.2.4.103 combines them in the pipe and keeps the first batch's
 age and distillation data. Use separate lines for different grades if
 the destination might fill up or close its inlet.
 
+For Thermal Dynamics, run `Phase5-brewing-thermal-dynamics-client`. Fill a
+barrel with water and leave it open. Connect it to the upper rear inlet of
+the foudre with Fluiducts. Fit a Servo to the duct where it touches the
+barrel and set its redstone control to **Ignored**. Choose **Flood** on
+the foudre.
+
+For drinks, run a separate line of plain Fluiducts from the lower outlet
+of the foudre to the upper inlet of the pot still. Choose **Flood** on
+the still and **Drain** on the foudre. The foudre pushes liquid itself.
+Locking it stops new transfers, but liquid already in the ducts can still
+reach the still. Empty the still's input before changing grades of the
+same drink. The still combines compatible inputs and keeps the first age.
+
 After changing furniture family templates or wood catalog, run
 `gradlew.bat updateWoodFurnitureAssets updateFurnitureCatalog` and
 review the generated resource changes. Ordinary builds verify those files
@@ -96,8 +111,12 @@ without rewriting them.
 [The fixture manifest](ide/phase5-fixtures.json) locks published file IDs and
 checksums. The task fetches them through Curse Maven (JEI from BlameJared),
 uses the existing optional integration hashes for the wood fixtures, and
-remaps development copies. Advantage and optional wood launches use isolated
-mapped Forge copies with the selected mods' access rules applied. The ordinary Forge
+remaps development copies. Launches that need extra access rules use isolated
+Forge copies. Thermal Dynamics launches also supply the MCP names that the
+CoFH and CodeChicken startup plugins expect. Renamer removes the signature
+from the development copy of CodeChicken Lib because the class bytes change.
+In Eclipse this produces a fingerprint message marked `FATAL` during startup.
+Loading continues. The packaged test uses the signed original. The ordinary Forge
 runtime, release artifacts and existing `run` directory are unchanged.
 Each profile and side has its own `run-phase5/profiles` directory; preparation
 refreshes its managed JARs and leaves its saves and config alone. Stop an
@@ -128,3 +147,8 @@ The Mekanism test checks all four Mechanical Pipe tiers, including Normal
 and Pull connections. It pumps water into a foudre, sends rum and mead to
 stills and checks that a blocked line finishes draining once the barrel
 has room again.
+
+The Thermal Dynamics test runs basic, Hardened, Signalum-Plated and
+Super-Laminar Fluiducts. It checks Servo extraction from a barrel, drink
+data in both directions, a closed inlet, a second age of mead waiting for
+the line to clear and a barrel with only 75 mB of free space.
