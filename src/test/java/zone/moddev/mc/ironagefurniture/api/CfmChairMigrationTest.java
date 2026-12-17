@@ -4,14 +4,21 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import java.util.Collections;
 import java.util.HashMap;
-import java.util.IdentityHashMap;
 import java.util.Map;
 
+import zone.moddev.mc.ironagefurniture.api.Blocks.BedsideCabinet;
+import zone.moddev.mc.ironagefurniture.api.Blocks.Bench;
+import zone.moddev.mc.ironagefurniture.api.Blocks.Cabinet;
 import zone.moddev.mc.ironagefurniture.api.Blocks.Chair;
 import zone.moddev.mc.ironagefurniture.api.Blocks.DiningTable;
+import zone.moddev.mc.ironagefurniture.api.Blocks.HalfCabinet;
+import zone.moddev.mc.ironagefurniture.api.Blocks.LightSourceCandleFloor;
 import zone.moddev.mc.ironagefurniture.api.Blocks.LowTable;
 import zone.moddev.mc.ironagefurniture.api.tile.TileEntityBedsideCabinet;
+import zone.moddev.mc.skysfurniturecore.api.block.CabinetBlock;
+import zone.moddev.mc.skysfurniturecore.api.seating.BenchType;
 import zone.moddev.mc.skysfurniturecore.api.storage.CabinetTile;
 
 import org.junit.BeforeClass;
@@ -19,6 +26,7 @@ import org.junit.Test;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Bootstrap;
 import net.minecraft.inventory.InventoryBasic;
@@ -26,6 +34,8 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
+import net.minecraft.util.EnumFacing;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.storage.ExtendedBlockStorage;
 
@@ -57,12 +67,48 @@ public class CfmChairMigrationTest {
 		NBTTagCompound cabinet = savedCabinet("cfmBedsideCabinet", raw);
 
 		TileEntityBedsideCabinet converted = new TileEntityBedsideCabinet();
-		converted.readFromNBT(CfmStorageMigration.transferInventory(cabinet, true, java.util.Collections.emptyMap()));
+		converted.readFromNBT(CfmStorageMigration.transferInventory(cabinet, true, Collections.emptyMap()));
 
 		assertTrue(ItemStack.areItemStacksEqual(book, converted.getDrawer("upper").getStackInSlot(8)));
 		assertEquals(null, converted.getDrawer("lower").getStackInSlot(8));
 		assertTrue(raw.hasKey("cabinetSlot"));
 		assertFalse(raw.hasKey("Slot"));
+	}
+
+	@Test
+	public void kitchenCabinetPreservesAllFifteenSlots() {
+		assertStoredItems(new Cabinet(Material.WOOD, 1.0F, 1.0F), "cfmCabinetKitchen", "cabinetItems", "cabinetSlot", 15);
+	}
+
+	@Test
+	public void wallCabinetPreservesAllNineStandardSlots() {
+		assertStoredItems(new HalfCabinet(Material.WOOD, "half", 1.0F, 1.0F), "cfmWallCabinet", "Items", "Slot", 9);
+	}
+
+	private static void assertStoredItems(Block target, String tileId, String listKey, String slotKey, int slots) {
+		NBTTagCompound tile = new NBTTagCompound();
+		tile.setString("id", tileId);
+		NBTTagList inventory = new NBTTagList();
+		ItemStack[] expected = new ItemStack[slots];
+
+		for (int slot = 0; slot < slots; slot++) {
+			expected[slot] = new ItemStack(Blocks.WOOL, slot + 1, slot).setStackDisplayName("Colour " + slot);
+			NBTTagCompound item = expected[slot].writeToNBT(new NBTTagCompound());
+			item.setByte(slotKey, (byte)slot);
+			inventory.appendTag(item);
+		}
+
+		tile.setTag(listKey, inventory);
+		NBTTagCompound original = tile.copy();
+		assertTrue(CfmStorageMigration.isStorageTile(tile));
+		CabinetTile cabinet = (CabinetTile)CfmStorageMigration.prepareTile(emptyChunk(), BlockPos.ORIGIN,
+			target.getDefaultState(), tile, Collections.emptyMap());
+
+		assertEquals(original, tile);
+		for (int slot = 0; slot < slots; slot++) {
+			assertTrue("Slot " + slot, ItemStack.areItemStacksEqual(expected[slot], cabinet.getStackInSlot(slot)));
+		}
+		assertEquals(null, cabinet.getStackInSlot(slots));
 	}
 
 	@Test
@@ -77,7 +123,7 @@ public class CfmChairMigrationTest {
 		raw.setTag("tag", custom);
 		NBTTagCompound cabinet = savedCabinet("cfmCabinet", raw);
 		CabinetTile converted = new zone.moddev.mc.ironagefurniture.api.tile.TileEntityCabinet();
-		converted.readFromNBT(CfmStorageMigration.transferInventory(cabinet, false, java.util.Collections.emptyMap()));
+		converted.readFromNBT(CfmStorageMigration.transferInventory(cabinet, false, Collections.emptyMap()));
 
 		NBTTagCompound retained = converted.getUnresolvedItems().getTagList("ItemsUnresolved", 10).getCompoundTagAt(0);
 		NBTTagCompound expected = raw.copy();
@@ -123,7 +169,7 @@ public class CfmChairMigrationTest {
 		items.appendTag(sample);
 		tag.setTag("Items", items);
 		crate.setTag("tag", tag);
-		Map<String, String> ids = java.util.Collections.singletonMap("cfm:crate",
+		Map<String, String> ids = Collections.singletonMap("cfm:crate",
 				"ironagefurniture:crate_wood_ironage_big_oak");
 
 		assertEquals(1, CfmChairMigration.rewriteItemStacks(crate, ids));
@@ -147,28 +193,100 @@ public class CfmChairMigrationTest {
 
 	@Test
 	public void forcedConversionRequiresBothCfmAndTheOptIn() {
-		assertFalse(CfmChairMigration.shouldForceConversion(false, false));
-		assertFalse(CfmChairMigration.shouldForceConversion(false, true));
-		assertFalse(CfmChairMigration.shouldForceConversion(true, false));
-		assertTrue(CfmChairMigration.shouldForceConversion(true, true));
+		assertTrue(CfmChairMigration.forcedMappings(false, false, false).isEmpty());
+		assertTrue(CfmChairMigration.forcedMappings(false, true, true).isEmpty());
+		assertTrue(CfmChairMigration.forcedMappings(true, false, false).isEmpty());
+		assertEquals(CfmChairMigration.chairMappings(), CfmChairMigration.forcedMappings(true, false, true));
+
+		Map<String, String> all = CfmChairMigration.forcedMappings(true, true, false);
+		assertEquals("chair_wood_ironage_bench_single_oak", all.get("cfm:bench"));
+		assertEquals("cabinet_wood_ironage_oak", all.get("cfm:cabinet_kitchen"));
+		assertEquals("half_cabinet_wood_ironage_oak", all.get("cfm:wall_cabinet"));
+		assertEquals("light_metal_ironage_candle_floor", all.get("cfm:candle"));
+		assertEquals(all, CfmChairMigration.forcedMappings(true, true, true));
 	}
 
 	@Test
 	public void chairRotationSurvivesChunkConversion() {
-		Chair source = new Chair(Material.WOOD, "source", 1.0f, 1.0f);
 		Chair target = new Chair(Material.WOOD, "target", 1.0f, 1.0f);
-		ExtendedBlockStorage section = new ExtendedBlockStorage(0, true);
-		Map<Block, Block> replacements = new IdentityHashMap<>();
-		replacements.put(source, target);
-		for (int facing = 0; facing < 4; ++facing) {
-			section.set(facing, 0, 0, source.getStateFromMeta(facing));
-		}
+		ExtendedBlockStorage section = forceAllFacings(target);
 
-		assertEquals(4, CfmChairMigration.migrateSectionBlocks(section, replacements));
-		assertEquals(0, CfmChairMigration.migrateSectionBlocks(section, replacements));
 		for (int facing = 0; facing < 4; ++facing) {
 			assertEquals(target, section.get(facing, 0, 0).getBlock());
 			assertEquals(facing, target.getMetaFromState(section.get(facing, 0, 0)));
+		}
+	}
+
+	@Test
+	public void onlyAdjacentConvertedBenchesJoin() {
+		Bench target = new Bench(Material.WOOD, 1.0F, 1.0F);
+		Block source = new Chair(Material.WOOD, "source", 1.0F, 1.0F);
+		Chunk chunk = emptyChunk();
+		ExtendedBlockStorage section = chunk.getBlockStorageArray()[0];
+		int north = EnumFacing.NORTH.getHorizontalIndex();
+		section.set(0, 0, 0, target.getStateFromMeta(north));
+		for (int x = 1; x <= 3; x++) {
+			section.set(x, 0, 0, source.getStateFromMeta(north));
+		}
+		section.set(4, 0, 0, source.getStateFromMeta(EnumFacing.EAST.getHorizontalIndex()));
+
+		assertEquals(4, CfmChairMigration.migrateLoadedBlocks(chunk, new NBTTagCompound(),
+			Collections.singletonMap(source, target), Collections.emptyMap()));
+
+		assertEquals(BenchType.SINGLE, section.get(0, 0, 0).getValue(Bench.TYPE));
+		assertEquals(BenchType.LEFT, section.get(1, 0, 0).getValue(Bench.TYPE));
+		assertEquals(BenchType.MIDDLE, section.get(2, 0, 0).getValue(Bench.TYPE));
+		assertEquals(BenchType.RIGHT, section.get(3, 0, 0).getValue(Bench.TYPE));
+		assertEquals(BenchType.SINGLE, section.get(4, 0, 0).getValue(Bench.TYPE));
+	}
+
+	@Test
+	public void benchFacingAndLitFloorCandleSurviveBothConversionPaths() {
+		Bench bench = new Bench(Material.WOOD, 1.0F, 1.0F);
+		LightSourceCandleFloor candle = new LightSourceCandleFloor(Material.CLOTH, "candle", 1.0F, 1.0F);
+
+		for (ExtendedBlockStorage section : new ExtendedBlockStorage[] { forceAllFacings(bench), recoverAllFacings(bench) }) {
+			for (int meta = 0; meta < 4; meta++) {
+				assertEquals(bench.getStateFromMeta(meta), section.get(meta, 0, 0));
+			}
+		}
+
+		assertEquals(12, candle.getLightValue(candle.getDefaultState()));
+		assertEquals(candle.getDefaultState(), forceAllFacings(candle).get(0, 0, 0));
+		assertEquals(candle.getDefaultState(), recoverAllFacings(candle).get(0, 0, 0));
+	}
+
+	@Test
+	public void forcedConversionKeepsCabinetDoorsAndDrawersFacingThePlayer() {
+		for (Block target : cabinetTypes()) {
+			assertCabinetFronts(target, forceAllFacings(target));
+		}
+	}
+
+	@Test
+	public void missingModRecoveryKeepsCabinetDoorsAndDrawersFacingThePlayer() {
+		for (Block target : cabinetTypes()) {
+			assertCabinetFronts(target, recoverAllFacings(target));
+		}
+	}
+
+	private static Block[] cabinetTypes() {
+		return new Block[] {
+			new Cabinet(Material.WOOD, 1.0F, 1.0F),
+			new HalfCabinet(Material.WOOD, "half", 1.0F, 1.0F),
+			new BedsideCabinet(Material.WOOD, 1.0F, 1.0F)
+		};
+	}
+
+	private static void assertCabinetFronts(Block target, ExtendedBlockStorage section) {
+		// In CFM 4.1.2, metadata 0 through 3 means the player looked south, west, north and east.
+		EnumFacing[] fronts = { EnumFacing.NORTH, EnumFacing.EAST, EnumFacing.SOUTH, EnumFacing.WEST };
+
+		for (int meta = 0; meta < fronts.length; meta++) {
+			IBlockState state = section.get(meta, 0, 0);
+			assertEquals(target, state.getBlock());
+			assertEquals(fronts[meta], state.getValue(target instanceof BedsideCabinet ? BedsideCabinet.FACING : CabinetBlock.FACING));
+			assertEquals(state, target.getStateFromMeta(target.getMetaFromState(state)));
 		}
 	}
 
@@ -177,31 +295,7 @@ public class CfmChairMigrationTest {
 		for (Block target : new Block[] {
 				new DiningTable(Material.WOOD, 1.0F, 1.0F),
 				new LowTable(Material.WOOD, "low", 1.0F, 1.0F) }) {
-			Chunk chunk = new Chunk(null, 0, 0);
-			ExtendedBlockStorage section = new ExtendedBlockStorage(0, true);
-			chunk.getBlockStorageArray()[0] = section;
-			NBTTagCompound raw = new NBTTagCompound();
-			NBTTagCompound level = new NBTTagCompound();
-			NBTTagCompound rawSection = new NBTTagCompound();
-			NBTTagList sections = new NBTTagList();
-			byte[] blocks = new byte[4096];
-			byte[] metadata = new byte[2048];
-
-			for (int facing = 0; facing < 4; facing++) {
-				blocks[facing] = 42;
-				metadata[facing / 2] |= facing << ((facing % 2) * 4);
-			}
-
-			rawSection.setByte("Y", (byte)0);
-			rawSection.setByteArray("Blocks", blocks);
-			rawSection.setByteArray("Data", metadata);
-			sections.appendTag(rawSection);
-			level.setTag("Sections", sections);
-			raw.setTag("Level", level);
-			Map<Integer, Block> replacements = new HashMap<>();
-			replacements.put(42, target);
-
-			assertEquals(4, CfmChairMigration.migrateMissingChairBlocks(chunk, raw, replacements));
+			ExtendedBlockStorage section = recoverAllFacings(target);
 
 			for (int facing = 0; facing < 4; facing++) {
 				assertEquals(target.getDefaultState(), section.get(facing, 0, 0));
@@ -212,8 +306,44 @@ public class CfmChairMigrationTest {
 	@Test
 	public void missingModMigrationReadsOldNumericIdsBeforeForgeReusesThem() {
 		Chair target = new Chair(Material.WOOD, "target", 1.0f, 1.0f);
-		Chunk chunk = new Chunk(null, 0, 0);
+		ExtendedBlockStorage section = recoverAllFacings(target);
+		for (int facing = 0; facing < 4; ++facing) {
+			assertEquals(target, section.get(facing, 0, 0).getBlock());
+			assertEquals(facing, target.getMetaFromState(section.get(facing, 0, 0)));
+		}
+	}
+
+	private static Chunk emptyChunk() {
+		Chunk chunk = new Chunk(null, 0, 0) {
+			// addTileEntity looks up the new block. There is no World to query for debug terrain here.
+			@Override
+			public IBlockState getBlockState(BlockPos pos) {
+				return getBlockStorageArray()[0].get(pos.getX(), pos.getY(), pos.getZ());
+			}
+		};
 		chunk.getBlockStorageArray()[0] = new ExtendedBlockStorage(0, true);
+		return chunk;
+	}
+
+	private static ExtendedBlockStorage forceAllFacings(Block target) {
+		Chunk chunk = emptyChunk();
+		ExtendedBlockStorage section = chunk.getBlockStorageArray()[0];
+
+		// The chair uses the same horizontal metadata as CFM's BlockFurniture.
+		Block source = new Chair(Material.WOOD, "source", 1.0F, 1.0F);
+		for (int meta = 0; meta < 4; meta++) {
+			section.set(meta, 0, 0, source.getStateFromMeta(meta));
+		}
+
+		Map<Block, Block> replacements = Collections.singletonMap(source, target);
+		NBTTagCompound raw = new NBTTagCompound();
+		assertEquals(4, CfmChairMigration.migrateLoadedBlocks(chunk, raw, replacements, Collections.emptyMap()));
+		assertEquals(0, CfmChairMigration.migrateLoadedBlocks(chunk, raw, replacements, Collections.emptyMap()));
+		return section;
+	}
+
+	private static ExtendedBlockStorage recoverAllFacings(Block target) {
+		Chunk chunk = emptyChunk();
 		NBTTagCompound raw = new NBTTagCompound();
 		NBTTagCompound level = new NBTTagCompound();
 		NBTTagList sections = new NBTTagList();
@@ -233,15 +363,10 @@ public class CfmChairMigrationTest {
 		sections.appendTag(section);
 		level.setTag("Sections", sections);
 		raw.setTag("Level", level);
-		Map<Integer, Block> targets = new HashMap<>();
-		targets.put(300, target);
+		Map<Integer, Block> targets = Collections.singletonMap(300, target);
 
-		assertEquals(4, CfmChairMigration.migrateMissingChairBlocks(chunk, raw, targets));
-		for (int facing = 0; facing < 4; ++facing) {
-			assertEquals(target, chunk.getBlockStorageArray()[0].get(facing, 0, 0).getBlock());
-			assertEquals(facing, target.getMetaFromState(
-					chunk.getBlockStorageArray()[0].get(facing, 0, 0)));
-		}
+		assertEquals(4, CfmChairMigration.migrateMissingBlocks(chunk, raw, targets, Collections.emptyMap()));
+		return chunk.getBlockStorageArray()[0];
 	}
 
 	@Test
@@ -269,7 +394,7 @@ public class CfmChairMigrationTest {
 		chair.setTag("tag", custom);
 		items.appendTag(chair);
 		root.setTag("Items", items);
-		Map<String, String> ids = new java.util.HashMap<>();
+		Map<String, String> ids = new HashMap<>();
 		ids.put("cfm:chair_dark_oak", "ironagefurniture:chair_wood_ironage_classic_big_oak");
 
 		assertEquals(1, CfmChairMigration.rewriteItemStacks(root, ids));

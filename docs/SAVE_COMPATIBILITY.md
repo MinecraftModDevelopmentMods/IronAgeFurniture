@@ -70,20 +70,25 @@ container or portable item that still holds unresolved contents.
 
 ## MrCrayfish's Furniture Mod
 
-The supported conversions are:
+IAF recognises these blocks and items from CFM 4.1.2.
 
 | Crayfish furniture | Iron Age Furniture equivalent |
 | --- | --- |
 | Wooden chair | Classic chair of the same wood |
+| Bench | Oak bench without a back |
 | Wooden cabinet | Full-depth cabinet of the same wood |
-| Wooden bedside cabinet | Bedside cabinet of the same wood; existing items go in the upper drawer |
+| Kitchen cabinet | Full-depth oak cabinet |
+| Wall cabinet | Half-depth oak cabinet |
+| Wooden bedside cabinet | Bedside cabinet of the same wood, with items in the upper drawer |
 | Wooden dining table | Dining table of the same wood |
 | Wooden coffee table | Low table of the same wood |
 | Placed or packed crate | Dark oak shipping crate, preserving contents and seal |
+| Candle | One lit floor candle per placed block, or one candle per item |
 
-The wooden conversions cover oak, spruce, birch, jungle, acacia and dark oak.
-CFM's `dark_oak` maps to IAF's `big_oak` suffix. The target furniture must be
-enabled and registered for its conversion to be available.
+Where CFM offers wood variants, IAF matches oak, spruce, birch, jungle,
+acacia and dark oak. CFM's `dark_oak` maps to IAF's `big_oak` suffix.
+The bench, kitchen cabinet and wall cabinet have no wood variant in CFM,
+so they use oak. The target furniture must be enabled and registered.
 
 When CFM is absent, recovery of supported missing furniture runs automatically,
 regardless of the force-conversion options. IAF retains the old numeric block
@@ -94,13 +99,17 @@ To convert while CFM remains installed, enable
 `options.FORCE_CFM_FURNITURE_CONVERSION` in `config/ironagefurniture.cfg` before
 loading the world. It defaults to false and converts supported furniture as
 chunks load. The older `FORCE_CFM_CHAIR_CONVERSION` option remains available for
-chair-only conversion. Cabinet slots are preserved; bedside contents are
-placed in the upper drawer rather than split across both drawers.
+chair-only conversion.
+
+Both methods keep cabinets in place with their doors or drawers facing
+the original direction. Kitchen cabinets keep all 15 slots and wall cabinets
+keep all nine, with the extra space empty. Bedside cabinets keep their
+original nine slots in the upper drawer, leaving the lower drawer empty.
 
 `CFM_CONVERSION_RECIPES` controls the optional wooden-chair conversion recipes
-when CFM is installed. It does not disable missing-furniture recovery. Other
-CFM furniture has no implied replacement: this is a mapping for the types
-listed above, not a general conversion of everything CFM registers.
+when CFM is installed. It does not disable missing-furniture recovery.
+Check for other CFM furniture before removing the mod. Only the types
+listed above have replacements.
 
 ## Earlier development saves with brewing content
 

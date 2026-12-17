@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import zone.moddev.mc.ironagefurniture.api.Blocks.BedsideCabinet;
+import zone.moddev.mc.ironagefurniture.api.Blocks.HalfCabinet;
 import zone.moddev.mc.ironagefurniture.api.Blocks.StorageCrate;
 import zone.moddev.mc.ironagefurniture.api.tile.TileEntityBedsideCabinet;
 import zone.moddev.mc.skysfurniturecore.api.block.CabinetBlock;
@@ -38,7 +39,8 @@ final class CfmStorageMigration {
 
 	static boolean isStorageTile(NBTTagCompound tile) {
 		String id = tile.getString("id");
-		return "cfmCabinet".equals(id) || "cfmBedsideCabinet".equals(id) || "cfmCrate".equals(id);
+		return "cfmCabinet".equals(id) || "cfmCabinetKitchen".equals(id) || "cfmWallCabinet".equals(id)
+			|| "cfmBedsideCabinet".equals(id) || "cfmCrate".equals(id);
 	}
 
 	static void saveRestoredInventories(Chunk chunk) {
@@ -71,18 +73,18 @@ final class CfmStorageMigration {
 
 		TileEntity destination = target.getBlock().createTileEntity(chunk.getWorld(), target);
 		if (source != null) {
-			NBTTagCompound data = crate ? transferCrate(source, itemIds) : transferInventory(source, bedside, itemIds);
-			destination.readFromNBT(data);
+			if (crate || target.getBlock() instanceof HalfCabinet) {
+				// Wall cabinets and crates already use Minecraft's Items list and Slot numbers.
+				requireTile(source, crate ? "cfmCrate" : "cfmWallCabinet");
+				NBTTagCompound data = source.copy();
+				CfmChairMigration.rewriteItemStacks(data, itemIds);
+				destination.readFromNBT(data);
+			} else {
+				destination.readFromNBT(transferInventory(source, bedside, itemIds));
+			}
 		}
 
 		return destination;
-	}
-
-	static NBTTagCompound transferCrate(NBTTagCompound source, Map<String, String> itemIds) {
-		requireTile(source, "cfmCrate");
-		NBTTagCompound data = source.copy();
-		CfmChairMigration.rewriteItemStacks(data, itemIds);
-		return data;
 	}
 
 	static void migrateCrateItemTag(NBTTagCompound stack) {
@@ -105,7 +107,11 @@ final class CfmStorageMigration {
 	}
 
 	static NBTTagCompound transferInventory(NBTTagCompound source, boolean bedside, Map<String, String> itemIds) {
-		requireTile(source, bedside ? "cfmBedsideCabinet" : "cfmCabinet");
+		if (bedside) {
+			requireTile(source, "cfmBedsideCabinet");
+		} else {
+			requireTile(source, "cfmCabinet", "cfmCabinetKitchen");
+		}
 
 		NBTTagCompound data = source.copy();
 		NBTTagList oldItems = data.getTagList("cabinetItems", 10);
@@ -125,10 +131,13 @@ final class CfmStorageMigration {
 		return data;
 	}
 
-	private static void requireTile(NBTTagCompound source, String expected) {
-		if (!expected.equals(source.getString("id"))) {
-			throw new IllegalStateException("Unexpected CFM storage tile " + source.getString("id")
-				+ " at " + source.getInteger("x") + "," + source.getInteger("y") + "," + source.getInteger("z"));
+	private static void requireTile(NBTTagCompound source, String... allowedIds) {
+		String id = source.getString("id");
+		for (String allowed : allowedIds) {
+			if (allowed.equals(id)) return;
 		}
+
+		throw new IllegalStateException("Unexpected CFM storage tile " + id
+			+ " at " + source.getInteger("x") + "," + source.getInteger("y") + "," + source.getInteger("z"));
 	}
 }

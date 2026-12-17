@@ -280,9 +280,11 @@ loaded:
 - MrCrayfish's Furniture Mod (chair conversion recipes and saved-furniture migration)
 
 IAF converts the six wooden variants of CFM chairs, cabinets, bedside
-cabinets, dining tables and coffee tables when CFM is absent. Placed
-and packed CFM crates convert to dark oak shipping crates with their slots
-and seal preserved. To convert this furniture
+cabinets, dining tables and coffee tables when CFM is absent. Benches and
+kitchen cabinets use oak, wall cabinets become half-depth oak cabinets,
+and candles become standalone candles. Placed and packed CFM crates
+convert to dark oak shipping crates with their slots and seal preserved.
+To convert this furniture
 with CFM installed, enable `FORCE_CFM_FURNITURE_CONVERSION` in
 `config/ironagefurniture.cfg` before loading the world. Conversion happens
 as chunks load. Cabinet slots are preserved, and the original bedside
@@ -304,9 +306,9 @@ The persistent mod ID, registry names, resource paths, configuration names,
 entities, and saved-world identity remain under `ironagefurniture`.
 Older worlds therefore retain their existing furniture
 identities. Untagged older furniture uses red upholstery or a plain shield;
-older sconces with no metal data remain iron. When CFM is absent, its six
-wooden chair block and saved item identities are recovered as classic chairs;
-IAF records the old numeric IDs in the world so unopened chunks still migrate
+older sconces with no metal data remain iron. When CFM is absent, IAF records
+the old numeric IDs of [supported furniture](docs/SAVE_COMPATIBILITY.md#mrcrayfishs-furniture-mod)
+in the world so unopened chunks still migrate
 after a restart. Forced conversion while CFM remains installed is a separate,
 default-off option. Back up a world before updating or changing its mod set.
 

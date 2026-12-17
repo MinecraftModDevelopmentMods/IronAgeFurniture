@@ -79,7 +79,7 @@ public class IronAgeFurnitureConfiguration {
 		CFM_CONVERSION_RECIPES = config.getBoolean("CFM_CONVERSION_RECIPES", "options", CFM_CONVERSION_RECIPES, "If true, recipes for converting chairs from Crayfish Furniture Mod will be added");
 		FORCE_CFM_CHAIR_CONVERSION = config.getBoolean("FORCE_CFM_CHAIR_CONVERSION", "options", false, "Convert CFM wooden chairs to classic chairs even while CFM is installed");
 		FORCE_CFM_FURNITURE_CONVERSION = config.getBoolean("FORCE_CFM_FURNITURE_CONVERSION", "options", false,
-			"Convert supported CFM wooden furniture when loading chunks even while CFM is installed");
+			"Convert supported CFM furniture and candles when loading chunks even while CFM is installed");
 		VANILLA_FOOD_SURFACES = config.getBoolean("VANILLA_FOOD_SURFACES", "options", true,
 			"Sneak-right-click a full-height vanilla surface with a known vanilla food to display one portion; ordinary item use and IAF furniture are unchanged");
 		GENERATE_DINING_TABLES = config.getBoolean("GENERATE_DINING_TABLES", "options", true, "Generate dining tables for enabled woods");

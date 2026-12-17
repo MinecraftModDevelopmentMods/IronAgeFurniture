@@ -1,5 +1,10 @@
 # IronAgeFurniture 0.5.0.110021 (unreleased)
 
+- Convert Crayfish benches, kitchen cabinets, wall cabinets and candles when
+  the mod is removed or forced conversion is enabled. Cabinet items keep
+  their original slots.
+- Keep cabinet doors and bedside drawers facing the same way when converting
+  wooden furniture from MrCrayfish's Furniture Mod.
 - Craft two matching half-depth drawer units from one full-depth drawer unit,
   replacing the separate plank-and-stick recipe.
 - Keep full-depth and half-depth drawer units horizontally separate when
