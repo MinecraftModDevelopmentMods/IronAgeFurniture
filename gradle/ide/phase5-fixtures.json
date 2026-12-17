@@ -2,6 +2,7 @@
   "minecraft": "1.10.2",
   "forge": "12.18.3.2511",
   "fixtures": {
+    "actuallyadditions": {"modId":"actuallyadditions","slug":"actually-additions","project":228404,"file":2392124,"version":"1.10.2-r105","sha256":"D22BB48ABC1DC1B5958AACDB08FD63A6B59546CB190BBF0BE40D49885A5D93ED"},
     "codechickencore": {"modId":"CodeChickenCore","slug":"codechicken-core-1-8","project":243822,"file":2400103,"version":"2.4.1.102","sha256":"8821E6D05035C1734E3EE8709CD37BC00CF2BD690385C3B217FAF6FF4D6E9124"},
     "translocators": {"modId":"Translocator","slug":"translocators-1-8","project":247695,"file":2403828,"version":"2.1.4.55","sha256":"B97FBDD2F900BC929C82F68D6BCF6CB6D4576BD35F56E1E286C9F5DFE87AE0DE"},
     "codechickenlib": {"modId":"CodeChickenLib","additionalModIds":["ccl-entityhook"],"slug":"codechicken-lib-1-8","project":242818,"file":2509806,"version":"2.5.9.320","sha256":"E265A9B9F3E2ED4302CADAFDBC8520E90F12CF06BC60F267466AF8E6B752C8FC"},
@@ -50,6 +51,7 @@
     "brewing-extra-utilities-2": ["ironagebrewing", "iafphcaddon", "harvestcraft", "extrautils2"],
     "brewing-xnet": ["ironagebrewing", "iafphcaddon", "harvestcraft", "compatlayer", "mcjtylib", "xnet", "rftools"],
     "brewing-translocators": ["ironagebrewing", "iafphcaddon", "harvestcraft", "codechickenlib", "codechickencore", "translocators"],
+    "brewing-actually-additions": ["ironagebrewing", "iafphcaddon", "harvestcraft", "actuallyadditions"],
     "furniture-modern-metals": ["basemetalsCurrent", "modernmetals", "orespawnModernMetals"],
     "furniture-base-gems": ["basemetalsCurrent", "basegems", "orespawnModernMetals"],
     "furniture-base-minerals": ["basemetalsCurrent", "baseminerals", "orespawnModernMetals"],
@@ -67,6 +69,7 @@
     "brewing-extra-utilities-2": ["jei"],
     "brewing-xnet": ["jei"],
     "brewing-translocators": ["jei"],
+    "brewing-actually-additions": ["jei"],
     "full-modern-advantage": ["jei"],
     "brewing-modern-advantage": ["jei"]
   },
@@ -79,6 +82,7 @@
     "brewing-extra-utilities-2": "4G",
     "brewing-xnet": "4G",
     "brewing-translocators": "4G",
+    "brewing-actually-additions": "4G",
     "optional-woods": "8G"
   }
 }

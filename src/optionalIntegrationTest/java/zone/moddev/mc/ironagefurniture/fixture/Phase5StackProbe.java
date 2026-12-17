@@ -54,6 +54,9 @@ final class Phase5StackProbe {
 			} else if (expected.contains("Translocator") && expected.contains("ironagebrewing")) {
 				TranslocatorProbe.start(server, () -> passed(expected));
 				ticking = true;
+			} else if (expected.contains("actuallyadditions") && expected.contains("ironagebrewing")) {
+				ActuallyAdditionsProbe.start(server, () -> passed(expected));
+				ticking = true;
 			} else {
 				passed(expected);
 			}

@@ -54,6 +54,7 @@ the sibling checkout or the configured artifact source.
 | `brewing-extra-utilities-2` | Brewing, HarvestCraft and its addon, Extra Utilities 2 1.9.9. JEI on the client. |
 | `brewing-xnet` | Brewing, HarvestCraft and its addon, XNet 1.5.0, McJtyLib 2.5.3, CompatLayer 0.3.1 and RFTools 7.16. JEI on the client. |
 | `brewing-translocators` | Brewing, HarvestCraft and its addon, Translocators 2.1.4.55, CodeChicken Core 2.4.1.102 and CodeChicken Lib 2.5.9.320. JEI on the client. |
+| `brewing-actually-additions` | Brewing, HarvestCraft and its addon, Actually Additions 1.10.2-r105. JEI on the client. |
 | `furniture-modern-metals` | Modern Metals 2.5.2.110021, Base Metals 2.6.0.110021 and OreSpawn 4.1.6.110021 |
 | `furniture-base-gems` | Base Gems 2.5.0.110021, Base Metals 2.6.0.110021 and OreSpawn 4.1.6.110021 |
 | `furniture-base-minerals` | Base Minerals 2.5.1.110021, Base Metals 2.6.0.110021 and OreSpawn 4.1.6.110021 |
@@ -69,8 +70,8 @@ Ordinary `prepareEclipse` and Buildship sync still work with IAF alone.
 
 The `optional-woods` client uses an 8 GB heap because baking all of the
 enabled furniture models exceeds 4 GB. The Immersive Engineering, Ender IO,
-Mekanism, Thermal Dynamics, Extra Utilities 2, XNet and Translocators brewing clients use
-4 GB. Other clients and all servers use 2 GB.
+Mekanism, Thermal Dynamics, Extra Utilities 2, XNet, Translocators and
+Actually Additions brewing clients use 4 GB. Other clients and all servers use 2 GB.
 These limits are recorded in the fixture manifest and regenerated
 with the launches.
 
@@ -146,6 +147,21 @@ it. Leave the foudre's plate raised. Select **Flood** on the still and
 to the raised plate. To fill a foudre with water, use an open water barrel
 as the source and recess the plate on the foudre's upper inlet instead.
 
+For Actually Additions, run `Phase5-brewing-actually-additions-client`.
+Place a **Fluid Collector** with its intake facing a corner of a 2×2 pool
+of water sources. Put a **Fluid Laser Relay** on its back and another on
+the foudre's upper rear inlet. Sneak-right-click to place a relay without
+opening the vessel. Use a **Laser Wrench** to right-click the first relay
+and then the second. Leave both on **Both Directions** and select **Flood**
+on the open foudre.
+
+For drinks, link a separate pair of relays on the foudre's lower outlet and
+the pot still's upper inlet. Choose **Flood** on the still and **Drain** on
+the foudre. An ordinary barrel needs active extraction. Right-click its
+source relay with a **Compass** twice from the default mode to select
+**Only out of adjacent Blocks**. Click the receiving relay once with the
+compass for **Only into adjacent Blocks**. Hold the wrench to check the modes.
+
 After changing furniture family templates or wood catalog, run
 `gradlew.bat updateWoodFurnitureAssets updateFurnitureCatalog` and
 review the generated resource changes. Ordinary builds verify those files
@@ -215,3 +231,8 @@ The Translocators test pairs Liquid Translocators across a single block.
 It checks normal and glowstone transfer rates, a closed still, water from
 a barrel, tagged drinks in both directions and a barrel with only 75 mB
 of space remaining.
+
+The Actually Additions test connects real Fluid Laser Relays with a Laser
+Wrench. It counts water in both the collector and the foudre, checks tagged
+drinks over multiple transfers, and uses active extraction between barrels
+to verify that a nearly full destination accepts only the remaining space.
