@@ -262,9 +262,11 @@ tasks.register('verifyWorkflowPins') {
         if (!workflows.isDirectory()) {
             throw new GradleException('Missing GitHub Actions workflows')
         }
-        fileTree(workflows) { include '*.yml'; include '*.yaml' }.each { File workflow ->
+        fileTree('.github') {
+            include 'workflows/*.yml', 'workflows/*.yaml', 'actions/**/action.yml', 'actions/**/action.yaml'
+        }.each { File workflow ->
             workflow.readLines('UTF-8').eachWithIndex { String line, int index ->
-                def match = line =~ /^\s*uses:\s*([^#\s]+).*/
+                def match = line =~ /^\s*(?:-\s+)?uses:\s*([^#\s]+).*/
                 if (match.matches()) {
                     String action = match.group(1)
                     if (!action.startsWith('./') && !(action ==~ /[^@]+@[0-9a-f]{40}/)) {

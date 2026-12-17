@@ -35,6 +35,12 @@ repository, set `FURNITURE_CORE_MAVEN_URL` or pass
 `-PfurnitureCoreMavenUrl=<url>`. That repository must contain the runtime,
 `deobf` and `sources` artifacts for the pinned version.
 
+When no Maven URL is configured, CI and CodeQL build the
+[pinned Core revision](../.github/actions/checkout-furniture-core/action.yml)
+from [MMD's Core repository](https://github.com/MinecraftModDevelopmentMods/SkysFurnitureCore).
+To reproduce either build locally, check out that revision in the sibling
+directory above. Update the pin when Furniture starts using a newer Core API.
+
 ## Choosing a furniture base
 
 | Furniture | Core base and definition | The content mod supplies |
