@@ -210,6 +210,7 @@ def buildAddons = tasks.register('buildPhase5AddonJars') {
             "-PxnetJar=${original('xnet').absolutePath}",
             "-PmcjtylibJar=${original('mcjtylib').absolutePath}",
             "-PrefinedStorageJar=${original('refinedstorage').absolutePath}",
+            "-PcraftTweakerJar=${original('crafttweaker').absolutePath}",
             "-PmcmultipartJar=${original('mcmultipart').absolutePath}"])
         runAddonBuild(harvestProject.get(), ['check', 'build', 'javadoc', iaf, core,
             "-PiabDeobfJar=${addonArtifact(brewingProject.get(), true).absolutePath}",

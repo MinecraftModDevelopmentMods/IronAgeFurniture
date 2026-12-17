@@ -53,11 +53,16 @@ foreach ($name in $Profile) {
         $fixture = $manifest.fixtures[$_]
         if ($fixture -and $fixture.modId) { $fixture.modId } else { $_ }
         if ($fixture -and $fixture.additionalModIds) { $fixture.additionalModIds }
+        if ($side -eq 'client' -and $fixture.clientModIds) { $fixture.clientModIds }
     })
     $run = (New-Item -ItemType Directory -Path (Join-Path $receipt $name)).FullName
     $stage = if ($Mode -eq 'PackagedServer') { Join-Path $root "packaged/$name" } else { Join-Path $root "profiles/$name/$side" }
     if (!(Test-Path -LiteralPath (Join-Path $stage 'mods'))) { throw "Prepare the staged profile first: $stage" }
     Copy-Item -LiteralPath (Join-Path $stage 'mods') -Destination $run -Recurse
+    if ($name -eq 'brewing-crafttweaker') {
+        $scripts = New-Item -ItemType Directory -Path (Join-Path $run 'scripts')
+        Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'crafttweaker.zs') -Destination $scripts.FullName
+    }
     if ($WorldFixture) {
         $worldDestination = Join-Path $run 'smoke-world'
         if ($side -eq 'client') {

@@ -57,6 +57,7 @@ the sibling checkout or the configured artifact source.
 | `brewing-actually-additions` | Brewing, HarvestCraft and its addon, Actually Additions 1.10.2-r105. JEI on the client. |
 | `brewing-refined-storage` | Brewing, HarvestCraft and its addon, Refined Storage 1.2.5 and MCMultiPart 1.4.0. JEI on the client. |
 | `brewing-pressure-pipes` | Brewing, HarvestCraft and its addon, Pressure Pipes 1.3.1.27 and BdLib 1.12.5.1. JEI on the client. |
+| `brewing-crafttweaker` | Brewing, HarvestCraft and its addon, CraftTweaker 3.0.26. JEI on the client. |
 | `furniture-modern-metals` | Modern Metals 2.5.2.110021, Base Metals 2.6.0.110021 and OreSpawn 4.1.6.110021 |
 | `furniture-base-gems` | Base Gems 2.5.0.110021, Base Metals 2.6.0.110021 and OreSpawn 4.1.6.110021 |
 | `furniture-base-minerals` | Base Minerals 2.5.1.110021, Base Metals 2.6.0.110021 and OreSpawn 4.1.6.110021 |
@@ -73,7 +74,7 @@ Ordinary `prepareEclipse` and Buildship sync still work with IAF alone.
 The `optional-woods` client uses an 8 GB heap because baking all of the
 enabled furniture models exceeds 4 GB. The Immersive Engineering, Ender IO,
 Mekanism, Thermal Dynamics, Extra Utilities 2, XNet, Translocators,
-Actually Additions, Refined Storage and Pressure Pipes brewing clients use 4 GB.
+Actually Additions, Refined Storage, Pressure Pipes and CraftTweaker brewing clients use 4 GB.
 Other clients and all servers use 2 GB.
 These limits are recorded in the fixture manifest and regenerated
 with the launches.
@@ -196,6 +197,18 @@ For Pressure Pipes, run `Phase5-brewing-pressure-pipes-client`.
   still's upper inlet. Point both connectors towards the still. Select
   **Flood** on the idle still, then **Drain** on the open foudre. The
   foudre pushes the drink into the line without a pump or redstone.
+
+For CraftTweaker, run `Phase5-brewing-crafttweaker-client`. Put your
+`.zs` files in `run-phase5/profiles/brewing-crafttweaker/client/scripts/`.
+The dedicated server uses the corresponding `server/scripts/` folder.
+Preparing Eclipse leaves your scripts alone.
+
+The [sample script](verification/crafttweaker.zs) changes crafting,
+brewing and distilling. The smoke runner installs it only in disposable
+test directories. To try it in Eclipse, copy it into the client's scripts
+folder and start a world. Check the foudre and still in JEI, then remove
+the file and run `/mt reload` to restore the normal recipes. Use an idle
+vessel when changing recipes during play.
 
 After changing furniture family templates or wood catalog, run
 `gradlew.bat updateWoodFurnitureAssets updateFurnitureCatalog` and

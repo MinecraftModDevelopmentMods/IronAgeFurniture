@@ -85,6 +85,9 @@ final class Phase5StackProbe {
 		if (!expectedProperty.isEmpty()) expected.addAll(Arrays.asList(expectedProperty.split(",")));
 		require(actual.equals(expected), "Expected Phase 5 mods " + expected + ", got " + actual);
 		Phase5FurnitureProbe.verify(server.worldServerForDimension(0), expected);
+		if (expected.contains("MineTweaker3") && expected.contains("ironagebrewing")) {
+			CraftTweakerProbe.verify(server.worldServerForDimension(0));
+		}
 		if (expected.contains("ironagebrewing")) {
 			require(FluidRegistry.getFluid(WASH) != null, "Brewing did not register its wash");
 		}
