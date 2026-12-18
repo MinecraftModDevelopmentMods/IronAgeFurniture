@@ -280,9 +280,20 @@ tasks.register('verifyFurnitureCatalog') {
                 != catalogWoods.size()) {
             throw new GradleException('Every padded registration must use its padded-specific subclass')
         }
-        if ((recipeSource =~ /SeatingFactory\.AddPaddedBenchRecipe\(/).count
-                != expectedPaddedIds.size()) {
-            throw new GradleException('Every padded block must have one sixteen-colour recipe family')
+        def paddedRecipes = recipeSource =~ /SeatingFactory\.AddPaddedBenchRecipe\(\s*BlockObjectHolder\.(\w+),\s*BlockObjectHolder\.(\w+)\s*\)/
+        Set<String> paddedOutputs = [] as Set
+        paddedRecipes.each { call, input, output ->
+            String expected = input.replace('_single_', '_padded_single_')
+            if (output != expected) {
+                throw new GradleException("Padding ${input} must produce ${expected}, found ${output}")
+            }
+            if (!paddedOutputs.add(output)) {
+                throw new GradleException("Duplicate padded bench recipe for ${output}")
+            }
+        }
+        if (paddedOutputs != expectedPaddedIds) {
+            throw new GradleException("Missing padded bench recipes: ${expectedPaddedIds - paddedOutputs}, "
+                    + "unexpected recipes: ${paddedOutputs - expectedPaddedIds}")
         }
         if (!seatingFactorySource.contains('for (PaddedBenchColour colour : PaddedBenchColour.values())')
                 || !seatingFactorySource.contains('PaddedBenchColourHelper.createStack(chairOut, 1, colour)')
