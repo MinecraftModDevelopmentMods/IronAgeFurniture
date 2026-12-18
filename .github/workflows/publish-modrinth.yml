@@ -67,6 +67,7 @@ jobs:
       RELEASE_VERSION: ${{ matrix.version }}
       RELEASE_ARTIFACT: ${{ inputs.artifact_name }}
       RELEASE_TYPE: ${{ inputs.release_type || 'release' }}
+      FURNITURE_CORE_MODRINTH_ID: ${{ vars.FURNITURE_CORE_MODRINTH_ID }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Download verified build artifact

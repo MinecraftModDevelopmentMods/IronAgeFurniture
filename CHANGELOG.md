@@ -1,4 +1,8 @@
-# IronAgeFurniture 0.5.0.110021 (unreleased)
+# IronAgeFurniture 0.5.0.110021
+
+**New required dependency** — Install [Skys Furniture Core 0.1.0.110021](https://www.curseforge.com/minecraft/mc-mods/skysfurniturecore/files/10394577)
+on both the client and the server before loading a world. Back up your world
+before enabling automatic conversion of MrCrayfish's Furniture Mod blocks.
 
 - Convert Crayfish benches, kitchen cabinets, wall cabinets and candles when
   the mod is removed or forced conversion is enabled. Cabinet items keep

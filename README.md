@@ -5,13 +5,14 @@
 # IronAgeFurniture
 
 IronAgeFurniture adds functional seating, beds, lighting and storage to
-Minecraft 1.10.2 with Forge 12.18.3.2511. The current development version is
-`0.5.0.110021`. It includes tables, shelves, cabinets and other storage, with
+Minecraft 1.10.2 with Forge 12.18.3.2511. Version
+`0.5.0.110021` includes tables, shelves, cabinets and other storage, with
 shared item displays and support for the same enabled vanilla and optional
 wood variants as the chairs.
 
-This version requires the separate
-[Skys Furniture Core](docs/FURNITURE_CORE.md) mod on the client and server.
+Install [Skys Furniture Core 0.1.0.110021](https://www.curseforge.com/minecraft/mc-mods/skysfurniturecore/files/10394577)
+alongside Iron Age Furniture on both the client and the server.
+See the [Core integration guide](docs/FURNITURE_CORE.md) for development setup.
 
 Storage furniture includes half-depth cabinets, upright fluid barrels,
 side barrels and bottle racks in those same woods. Half cabinets hold 18

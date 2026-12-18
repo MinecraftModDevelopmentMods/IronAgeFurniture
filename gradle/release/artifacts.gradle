@@ -44,6 +44,9 @@ tasks.register('verifyReleaseArtifacts') {
         jars.each { File candidate ->
             new ZipFile(candidate).withCloseable { ZipFile zip ->
                 List<String> names = zip.entries().collect { it.name }
+                if (names.any { it.startsWith('zone/moddev/mc/skysfurniturecore/') || it.startsWith('assets/skysfurniturecore/') }) {
+                    throw new GradleException("${candidate.name} bundles Skys Furniture Core")
+                }
                 if (names.any { it.startsWith('com/mcmoddev/ironagefurniture/') }) {
                     throw new GradleException("${candidate.name} contains the legacy IronAgeFurniture namespace")
                 }

@@ -21,6 +21,15 @@ test('tag metadata preserves the target and keeps available integrations optiona
   assert.throws(() => releaseMetadata('0.4.2.121012', properties));
 });
 
+test('a Core-dependent release needs a required Modrinth project before publication', () => {
+  const withCore = properties + '\nfurniture_core_version=0.1.0.121012';
+  assert.throws(() => releaseMetadata(metadata.version, withCore), /FURNITURE_CORE_MODRINTH_ID/);
+  assert.deepEqual(releaseMetadata(metadata.version, withCore, 'CoreId01').dependencies,
+    ['CoreId01(required)', 'HXF82T3G(optional)']);
+  assert.deepEqual(releaseMetadata(metadata.version, properties, 'CoreId01').dependencies,
+    ['HXF82T3G(optional)']);
+});
+
 test('release checksums require an exact filename and one manifest entry', () => {
   const hash = 'ab'.repeat(32);
   assert.equal(checksumFor(`${hash}  main.jar\n`, 'main.jar'), hash);

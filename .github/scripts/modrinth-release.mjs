@@ -25,7 +25,7 @@ export function latestPhaseFour(releases) {
   return [...latest.values()].sort((a, b) => Number(a.split('.')[3]) - Number(b.split('.')[3]));
 }
 
-export function releaseMetadata(version, properties) {
+export function releaseMetadata(version, properties, coreProject = '') {
   assert.match(version, /^\d+\.\d+\.\d+\.\d+$/);
   const values = Object.fromEntries(properties.split(/\r?\n/)
     .filter(line => /^[a-z_]+=/.test(line)).map(line => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1).trim()]));
@@ -38,11 +38,16 @@ export function releaseMetadata(version, properties) {
   assert.equal(version.split('.')[3], suffix, 'Minecraft version or loader differs from the release suffix');
   const base = `${values.mod_archive_name}-${version}`;
   const optional = (values.curseforge_optionals ?? '').split(',').map(slug => slug.trim()).filter(Boolean);
+  const dependencies = optional.filter(slug => optionalProjects[slug]).map(slug => `${optionalProjects[slug]}(optional)`);
+  if (values.furniture_core_version) {
+    assert.match(coreProject, /^[a-zA-Z0-9]+$/, 'Set FURNITURE_CORE_MODRINTH_ID once Core is published on Modrinth');
+    dependencies.unshift(`${coreProject}(required)`);
+  }
   return {
     version, minecraft: values.minecraft_version, loader: values.loader_name,
     name: `IronAgeFurniture ${version} for Minecraft ${values.minecraft_version} (${values.loader_name === 'forge' ? 'Forge' : 'NeoForge'})`,
     files: [`${base}.jar`, `${base}-sources.jar`, `${base}-javadoc.jar`],
-    dependencies: optional.filter(slug => optionalProjects[slug]).map(slug => `${optionalProjects[slug]}(optional)`),
+    dependencies,
     externalOptionals: optional.filter(slug => !optionalProjects[slug]),
   };
 }
@@ -63,7 +68,7 @@ export function matchingVersion(versions, metadata, hashes) {
   assert.deepEqual(existing.game_versions, [metadata.minecraft], 'Existing Modrinth Minecraft metadata differs');
   assert.deepEqual(existing.loaders, [metadata.loader], 'Existing Modrinth loader differs');
   assert.equal(existing.version_type, metadata.releaseType ?? 'release', 'Existing Modrinth release channel differs');
-  const expectedDependencies = metadata.dependencies.map(value => `${value.split('(')[0]}:optional`).sort();
+  const expectedDependencies = metadata.dependencies.map(value => value.replace(/\((required|optional)\)$/, ':$1')).sort();
   const actualDependencies = existing.dependencies.map(value => `${value.project_id}:${value.dependency_type}`).sort();
   assert.deepEqual(actualDependencies, expectedDependencies, 'Existing Modrinth dependencies differ');
   assert.equal(existing.files.length, metadata.files.length, 'Existing Modrinth file set differs');
@@ -117,7 +122,7 @@ async function prepare(directory) {
   const version = process.env.RELEASE_VERSION;
   assert.match(version, /^\d+\.\d+\.\d+\.\d+$/);
   const source = await json(`https://api.github.com/repos/${repository}/contents/gradle.properties?ref=${version}`);
-  const metadata = releaseMetadata(version, Buffer.from(source.content, 'base64').toString('utf8'));
+  const metadata = releaseMetadata(version, Buffer.from(source.content, 'base64').toString('utf8'), process.env.FURNITURE_CORE_MODRINTH_ID);
   metadata.releaseType = process.env.RELEASE_TYPE || 'release';
   assert.ok(['release', 'beta', 'alpha'].includes(metadata.releaseType), 'Invalid release channel');
   await mkdir(directory, { recursive: true });
@@ -134,7 +139,7 @@ async function prepare(directory) {
       if (asset.digest) assert.equal(`sha256:${createHash('sha256').update(bytes).digest('hex')}`, asset.digest);
       await writeFile(join(directory, filename), bytes, { flag: 'wx' });
     }
-    await writeFile(join(directory, 'CHANGELOG.md'), `Phase 4 for Minecraft ${metadata.minecraft} (${metadata.loader === 'forge' ? 'Forge' : 'NeoForge'}).\n\n[Release notes](${release.html_url})\n`, { flag: 'wx' });
+    await writeFile(join(directory, 'CHANGELOG.md'), `${metadata.name}\n\n[Release notes](${release.html_url})\n`, { flag: 'wx' });
   }
   const manifest = await readFile(join(directory, 'SHA256SUMS'), 'utf8');
   const hashes = {};
