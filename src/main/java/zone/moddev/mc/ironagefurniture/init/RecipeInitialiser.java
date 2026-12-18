@@ -168,7 +168,7 @@ public class RecipeInitialiser {
 			SeatingFactory.AddPaddedBenchRecipe(BlockObjectHolder.chair_wood_ironage_bench_single_birch, BlockObjectHolder.chair_wood_ironage_bench_padded_single_birch);
 			SeatingFactory.AddPaddedBenchRecipe(BlockObjectHolder.chair_wood_ironage_bench_single_jungle, BlockObjectHolder.chair_wood_ironage_bench_padded_single_jungle);
 			SeatingFactory.AddPaddedBenchRecipe(BlockObjectHolder.chair_wood_ironage_bench_single_acacia, BlockObjectHolder.chair_wood_ironage_bench_padded_single_acacia);
-			SeatingFactory.AddPaddedBenchRecipe(BlockObjectHolder.chair_wood_ironage_bench_single_big_oak, BlockObjectHolder.chair_wood_ironage_bench_padded_single_oak);
+			SeatingFactory.AddPaddedBenchRecipe(BlockObjectHolder.chair_wood_ironage_bench_single_big_oak, BlockObjectHolder.chair_wood_ironage_bench_padded_single_big_oak);
 
 			SeatingFactory.AddLogBenchRecipe(new ItemStack(Blocks.LOG, 1, 0), BlockObjectHolder.chair_wood_ironage_bench_log_single_oak);
 			SeatingFactory.AddLogBenchRecipe(new ItemStack(Blocks.LOG, 1, 1), BlockObjectHolder.chair_wood_ironage_bench_log_single_spruce);
