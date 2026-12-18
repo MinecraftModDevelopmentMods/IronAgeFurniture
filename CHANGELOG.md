@@ -1,3 +1,16 @@
+# IronAgeFurniture 0.5.1.110021
+
+Crafting a dark oak Bench with any of the 16 carpet colours now gives you a
+dark oak Padded Bench. Previously the frame changed to oak. Benches already
+crafted or placed keep their existing wood and colour.
+
+Install [Skys Furniture Core 0.1.0.110021](https://www.curseforge.com/minecraft/mc-mods/skysfurniturecore/files/10394577)
+on both the client and the server.
+
+**Using Iron Age Brewing?** If your Brewing build requires Iron Age Furniture
+0.5.0.110021 exactly, keep that version installed until you have a compatible
+Brewing build.
+
 # IronAgeFurniture 0.5.0.110021
 
 **New required dependency** — Install [Skys Furniture Core 0.1.0.110021](https://www.curseforge.com/minecraft/mc-mods/skysfurniturecore/files/10394577)

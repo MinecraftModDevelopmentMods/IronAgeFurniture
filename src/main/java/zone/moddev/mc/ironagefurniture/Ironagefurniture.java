@@ -42,7 +42,7 @@ import net.minecraftforge.fml.common.registry.GameRegistry;
 public class Ironagefurniture {
 
 	public static final String MODID = "ironagefurniture";
-	public static final String VERSION = "0.5.0.110021";
+	public static final String VERSION = "0.5.1.110021";
 
 	@Mod.Instance(MODID)
 	public static Ironagefurniture instance;
