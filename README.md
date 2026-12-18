@@ -6,7 +6,7 @@
 
 IronAgeFurniture adds functional seating, beds, lighting and storage to
 Minecraft 1.10.2 with Forge 12.18.3.2511. Version
-`0.5.0.110021` includes tables, shelves, cabinets and other storage, with
+`0.5.1.110021` includes tables, shelves, cabinets and other storage, with
 shared item displays and support for the same enabled vanilla and optional
 wood variants as the chairs.
 
@@ -316,7 +316,7 @@ default-off option. Back up a world before updating or changing its mod set.
 The supported Java namespace is `zone.moddev.mc.ironagefurniture`. Add-ons
 compiled against the former `com.mcmoddev.ironagefurniture` packages must
 update their imports. The Maven coordinate is
-`zone.moddev.mc:iron-age-furniture:0.5.0.110021`.
+`zone.moddev.mc:iron-age-furniture:0.5.1.110021`.
 
 See the [documentation index](docs/README.md) for developer and compatibility guides.
 See [CHANGELOG.md](CHANGELOG.md) for release notes and
