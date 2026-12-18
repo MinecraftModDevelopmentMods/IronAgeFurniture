@@ -1,4 +1,4 @@
-// Use the sibling build during development and the same pinned Maven version in CI.
+// The Eclipse workspace can build Core from source. Clean checkouts use MMD Maven.
 def coreBuild = gradle.includedBuilds.find { it.name == 'SkysFurnitureCore' }
 def coreVersion = project.furniture_core_version.toString()
 def coreCoordinate = "zone.moddev.mc:skys-furniture-core:${coreVersion}"
@@ -6,16 +6,14 @@ def coreMavenUrl = providers.gradleProperty('furnitureCoreMavenUrl')
         .orElse(providers.environmentVariable('FURNITURE_CORE_MAVEN_URL')).getOrElse('')
 
 repositories {
-    if (coreMavenUrl) {
-        maven {
-            name = 'FurnitureCore'
-            url = uri(coreMavenUrl)
-            content { includeModule('zone.moddev.mc', 'skys-furniture-core') }
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'FurnitureCore'
+                url = uri(coreMavenUrl ?: 'https://maven.moddev.zone/releases')
+            }
         }
-    } else {
-        mavenLocal {
-            content { includeModule('zone.moddev.mc', 'skys-furniture-core') }
-        }
+        filter { includeModule('zone.moddev.mc', 'skys-furniture-core') }
     }
 }
 
@@ -41,6 +39,26 @@ def coreArtifacts = { String propertyName, String name, String task, boolean dev
 
 ext.furnitureCoreDevFiles = coreArtifacts('furnitureCoreDeobfJar', 'coreDevelopment', ':jar', true)
 ext.furnitureCoreRuntimeFiles = coreArtifacts('furnitureCoreRuntimeJar', 'coreDistribution', ':renameJar', false)
+
+if (coreBuild == null && !providers.gradleProperty('furnitureCoreDeobfJar').isPresent()) {
+    def verifyCore = tasks.register('verifyPublishedFurnitureCore') {
+        group = 'verification'
+        description = 'Verifies the Core compiler and runtime JARs before compilation.'
+        inputs.files furnitureCoreRuntimeFiles, furnitureCoreDevFiles
+        inputs.property 'sha256', project.furniture_core_sha256
+        inputs.property 'deobfSha256', project.furniture_core_deobf_sha256
+        doLast {
+            def sha256 = project.iafBuild.sha256Of
+            if (!sha256(furnitureCoreRuntimeFiles.singleFile).equalsIgnoreCase(project.furniture_core_sha256)) {
+                throw new GradleException("Core ${coreVersion} must match CurseForge file ${project.furniture_core_curseforge_file_id}")
+            }
+            if (!sha256(furnitureCoreDevFiles.singleFile).equalsIgnoreCase(project.furniture_core_deobf_sha256)) {
+                throw new GradleException("Core ${coreVersion} must use the matching Maven development JAR")
+            }
+        }
+    }
+    tasks.named('compileJava') { dependsOn verifyCore }
+}
 
 // File dependencies have no module metadata from which Buildship can discover sources.
 def sourceOverride = providers.gradleProperty('furnitureCoreSourcesJar')

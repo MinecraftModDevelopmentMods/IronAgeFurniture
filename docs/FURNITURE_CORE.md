@@ -29,17 +29,14 @@ To use an existing build, pass `-PfurnitureCoreDeobfJar=<path>` and its matching
 `-PfurnitureCoreRuntimeJar=<path>`: a development JAR is not the distributable
 runtime JAR.
 
-Without a sibling checkout, the build resolves the pinned Maven artifacts.
-Core's `publishToMavenLocal` task can supply a local installation. For a shared
-repository, set `FURNITURE_CORE_MAVEN_URL` or pass
-`-PfurnitureCoreMavenUrl=<url>`. That repository must contain the runtime,
-`deobf` and `sources` artifacts for the pinned version.
-
-When no Maven URL is configured, CI and CodeQL build the
-[pinned Core revision](../.github/actions/checkout-furniture-core/action.yml)
-from [MMD's Core repository](https://github.com/MinecraftModDevelopmentMods/SkysFurnitureCore).
-To reproduce either build locally, check out that revision in the sibling
-directory above. Update the pin when Furniture starts using a newer Core API.
+Clean checkouts, CI and release builds resolve Core from
+[MMD Maven](https://maven.moddev.zone/releases/zone/moddev/mc/skys-furniture-core/0.1.0.110021/).
+The build checks both SHA-256 values before compiling. The runtime matches
+the approved CurseForge file and the development JAR matches the Maven
+`deobf` classifier. To use the published build with a sibling checkout present,
+pass `-PfurnitureCoreMavenUrl=https://maven.moddev.zone/releases`. The same
+option or `FURNITURE_CORE_MAVEN_URL` can select a mirror that carries the
+runtime, `deobf` and `sources` artifacts.
 
 ## Choosing a furniture base
 
@@ -234,7 +231,13 @@ barrel-recipe contributions.
 
 ## Publishing dependencies
 
-Publish the required Core version before Furniture, followed by compatible
-Brewing and addon versions. Set `FURNITURE_CORE_MAVEN_URL` for hosted builds
-and `FURNITURE_CORE_CURSEFORGE_SLUG` to declare Core as a required CurseForge
-dependency. Use artifacts built for the same Minecraft version and loader.
+Publish Core on CurseForge and MMD Maven before releasing Furniture. Record
+the Core version, CurseForge project, file ID and runtime SHA-256 in
+`gradle.properties`. Forge requires the same version on both sides.
+CurseForge links to the required [Core project](https://www.curseforge.com/minecraft/mc-mods/skysfurniturecore)
+using its slug, `skysfurniturecore`.
+
+The release workflow defers Modrinth for builds that depend on Core until
+`FURNITURE_CORE_MODRINTH_ID` is set. Once the matching Core release is
+available there, set that repository variable to Core's Modrinth project ID
+and run the separate Modrinth workflow for the existing Furniture release.

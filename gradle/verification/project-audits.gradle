@@ -183,7 +183,9 @@ tasks.register('verifyVersionMetadata') {
                 gradle_java_version    : '17',
                 mod_group              : 'zone.moddev.mc',
                 mod_archive_name       : 'iron-age-furniture',
-                curseforge_project_id  : '341834'
+                curseforge_project_id  : '341834',
+                furniture_core_curseforge_project_id: '1882883',
+                furniture_core_curseforge_slug: 'skysfurniturecore'
         ]
         expected.each { String key, String value ->
             if (!project.hasProperty(key) || project.property(key).toString() != value) {
@@ -200,6 +202,11 @@ tasks.register('verifyVersionMetadata') {
                 .getText('UTF-8')
         if (!source.contains("VERSION = \"${project.version}\"")) {
             throw new GradleException('Java VERSION constant is not synchronized')
+        }
+        if (!source.contains("required-after:skysfurniturecore@[${project.furniture_core_version}]")
+                || !(project.furniture_core_curseforge_file_id ==~ /[0-9]+/)
+                || !(project.furniture_core_sha256 ==~ /[0-9a-f]{64}/)) {
+            throw new GradleException('Forge and the published Core dependency must use the same release')
         }
         ['README.md', 'CHANGELOG.md', 'docs/VERSIONS.md'].each { String path ->
             if (!file(path).getText('UTF-8').contains(project.version.toString())) {

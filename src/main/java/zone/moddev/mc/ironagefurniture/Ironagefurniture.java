@@ -38,7 +38,7 @@ import net.minecraftforge.fml.common.registry.EntityRegistry;
 import net.minecraftforge.fml.common.registry.GameRegistry;
 
 @Mod(modid = Ironagefurniture.MODID, version = Ironagefurniture.VERSION,
-	dependencies = "required-after:skysfurniturecore@[0.1.0.110021,0.2)")
+	dependencies = "required-after:skysfurniturecore@[0.1.0.110021]")
 public class Ironagefurniture {
 
 	public static final String MODID = "ironagefurniture";

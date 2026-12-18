@@ -19,7 +19,7 @@ on:
           - beta
           - alpha
       confirm_live_publication:
-        description: Confirm publication to Maven, CurseForge, Modrinth, and GitHub after the build passes.
+        description: Publish to Maven, CurseForge and GitHub. Include Modrinth when required dependencies are available there.
         required: true
         default: false
         type: boolean
@@ -27,9 +27,6 @@ on:
 permissions:
   actions: read
   contents: read
-
-env:
-  FURNITURE_CORE_MAVEN_URL: ${{ vars.FURNITURE_CORE_MAVEN_URL }}
 
 concurrency:
   group: iron-age-furniture-release-${{ inputs.release_version }}
@@ -55,6 +52,7 @@ jobs:
       install_gradle_java: ${{ steps.validate.outputs.install_gradle_java }}
       curseforge_project_id: ${{ steps.validate.outputs.curseforge_project_id }}
       curseforge_dependencies: ${{ steps.validate.outputs.curseforge_dependencies }}
+      publish_modrinth: ${{ steps.validate.outputs.publish_modrinth }}
       mod_group: ${{ steps.validate.outputs.mod_group }}
       archive_name: ${{ steps.validate.outputs.archive_name }}
       main_jar: ${{ steps.validate.outputs.main_jar }}
@@ -135,7 +133,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REQUESTED_VERSION: ${{ inputs.release_version }}
-          FURNITURE_CORE_CURSEFORGE_SLUG: ${{ vars.FURNITURE_CORE_CURSEFORGE_SLUG }}
+          FURNITURE_CORE_MODRINTH_ID: ${{ vars.FURNITURE_CORE_MODRINTH_ID }}
         run: |
           set -euo pipefail
 
@@ -239,13 +237,28 @@ jobs:
           fi
 
           curseforge_dependencies=
+          publish_modrinth=true
           if [[ -n "$(value furniture_core_version)" ]]; then
-            if [[ ! "${FURNITURE_CORE_CURSEFORGE_SLUG:-}" =~ ^[a-z0-9][a-z0-9-]*$ ]]; then
-              echo "Set FURNITURE_CORE_CURSEFORGE_SLUG to the published Core project before releasing this Furniture build" >&2
+            core_slug="$(value furniture_core_curseforge_slug)"
+            core_project="$(value furniture_core_curseforge_project_id)"
+            core_file="$(value furniture_core_curseforge_file_id)"
+            core_sha="$(value furniture_core_sha256)"
+            if [[ "$core_slug" != skysfurniturecore || "$core_project" != 1882883 ||
+                  ! "$core_file" =~ ^[0-9]+$ || ! "$core_sha" =~ ^[a-f0-9]{64}$ ]]; then
+              echo "Missing or invalid Skys Furniture Core release pin" >&2
               exit 1
             fi
-            curseforge_dependencies="$FURNITURE_CORE_CURSEFORGE_SLUG(required)"
+            coordinate="$core_slug-$core_project"
+            curl -fsSL --retry 3 "https://www.cursemaven.com/curse/maven/$coordinate/$core_file/$coordinate-$core_file.jar" -o "$RUNNER_TEMP/core.jar"
+            echo "$core_sha  $RUNNER_TEMP/core.jar" | sha256sum --check
+            curseforge_dependencies="$core_slug(required)"
+            echo "Required CurseForge dependency: $core_slug ($core_project, file $core_file)" >> "$GITHUB_STEP_SUMMARY"
+            if [[ -z "$FURNITURE_CORE_MODRINTH_ID" ]]; then
+              publish_modrinth=false
+              echo "Modrinth deferred until Skys Furniture Core is available there." >> "$GITHUB_STEP_SUMMARY"
+            fi
           fi
+          echo "publish_modrinth=$publish_modrinth" >> "$GITHUB_OUTPUT"
           if [[ -n "$curseforge_optionals" ]]; then
             IFS=',' read -ra optional_projects <<<"$curseforge_optionals"
             for project_slug in "${optional_projects[@]}"; do
@@ -679,6 +692,7 @@ jobs:
 
   publish_modrinth:
     name: Publish Modrinth
+    if: needs.preflight.outputs.publish_modrinth == 'true'
     needs:
       - preflight
       - build
@@ -694,6 +708,11 @@ jobs:
 
   publish_github:
     name: Publish GitHub Release
+    if: >-
+      !cancelled() && needs.preflight.result == 'success' && needs.build.result == 'success' &&
+      needs.publish_curseforge.result == 'success' &&
+      (needs.publish_modrinth.result == 'success' ||
+       (needs.preflight.outputs.publish_modrinth == 'false' && needs.publish_modrinth.result == 'skipped'))
     needs:
       - preflight
       - build

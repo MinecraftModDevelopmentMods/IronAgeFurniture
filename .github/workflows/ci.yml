@@ -12,9 +12,6 @@ on:
 permissions:
   contents: read
 
-env:
-  FURNITURE_CORE_MAVEN_URL: ${{ vars.FURNITURE_CORE_MAVEN_URL }}
-
 concurrency:
   group: iron-age-furniture-1.10-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -99,10 +96,6 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-
-      - name: Check out Skys Furniture Core
-        if: env.FURNITURE_CORE_MAVEN_URL == ''
-        uses: ./.github/actions/checkout-furniture-core
 
       - name: Install pinned Java 25 ForgeGradle Mavenizer runtime
         uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
