@@ -1,0 +1,9 @@
+{
+    "parent": "ironagefurniture:block/template_bed_wood_head",
+    "textures": {
+        "log": "minecraft:block/poplar_log",
+        "planks": "minecraft:block/poplar_planks",
+        "particle": "minecraft:block/poplar_log",
+        "cloth": "minecraft:block/light_blue_wool"
+    }
+}

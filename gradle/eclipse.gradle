@@ -1,5 +1,6 @@
 import groovy.json.JsonSlurper
 import groovy.xml.XmlSlurper
+import groovy.xml.XmlUtil
 import java.nio.charset.StandardCharsets
 import java.security.MessageDigest
 import java.util.Arrays
@@ -10,14 +11,14 @@ import org.gradle.api.publish.maven.tasks.PublishToMavenRepository
 import org.gradle.jvm.toolchain.JvmVendorSpec
 
 // Eclipse launches use the same production output as Gradle.
-tasks.register('syncForge66EclipseLaunches') {
+tasks.register('syncForge67EclipseLaunches') {
     group = 'ide'
-    description = 'Synchronizes processed resources and hardens Forge 66 Eclipse launches.'
+    description = 'Synchronizes processed resources and hardens Forge 67 Eclipse launches.'
     dependsOn tasks.named('classes')
     dependsOn tasks.named('verifyBuildEnvironment')
     mustRunAfter tasks.named('genEclipseRuns')
     doLast {
-        String mainClass = 'net.minecraftforge.userdev.LaunchTesting'
+        String mainClass = 'net.minecraftforge.launcher.Main'
         String mainOutput = new File(projectDir, 'bin/main').absolutePath
         String modClasses = "${project.mod_id}%%${mainOutput}"
         String eclipseGradleJavaHome = java25Compiler.get().metadata.installationPath.asFile.absolutePath
@@ -108,6 +109,30 @@ tasks.register('syncForge66EclipseLaunches') {
             text = text.replace(programArguments[0][0],
                     programArguments[0][1] + arguments + programArguments[0][3])
 
+            // Buildship's compile classpath also exposes compile-only MixinExtras.
+            // Use the run task's runtime libraries so Forge's bundled copy is unique.
+            Set<File> splitOutputs = sourceSets.main.output.files.collect { it.canonicalFile } as Set
+            List<File> runtimeFiles = ([file(mainOutput)] + tasks.named("run${runName}", JavaExec).get()
+                    .classpath.files.findAll { !splitOutputs.contains(it.canonicalFile) })
+                    .collect { it.canonicalFile }.unique()
+            String runtimeEntries = runtimeFiles.collect { entry ->
+                StringWriter writer = new StringWriter()
+                new groovy.xml.MarkupBuilder(writer).runtimeClasspathEntry(
+                        externalArchive: entry.absolutePath, type: '2', path: '5')
+                '    <listEntry value="' + XmlUtil.escapeXml(writer.toString()) + '"/>'
+            }.join('\r\n')
+            def launchXml = new XmlSlurper(false, false).parseText(text)
+            def jreEntry = launchXml.listAttribute.find {
+                it.@key.text() == 'org.eclipse.jdt.launching.CLASSPATH'
+            }.listEntry.find { it.@value.text().contains('org.eclipse.jdt.launching.JRE_CONTAINER/') }
+            if (jreEntry == null) throw new GradleException("Missing Eclipse JRE in ${launch.name}")
+            String runtimeClasspath = '<listAttribute key="org.eclipse.jdt.launching.CLASSPATH">\r\n' +
+                    runtimeEntries + '\r\n    <listEntry value="' + XmlUtil.escapeXml(jreEntry.@value.text()) +
+                    '"/>\r\n  </listAttribute>'
+            text = text.replaceFirst(
+                    /(?s)<listAttribute key="org\.eclipse\.jdt\.launching\.CLASSPATH">.*?<\/listAttribute>/,
+                    java.util.regex.Matcher.quoteReplacement(runtimeClasspath))
+
             String legacyPrefix = '-DlegacyClassPath.file='
             int legacyStart = text.indexOf(legacyPrefix)
             if (legacyStart >= 0) {
@@ -134,7 +159,7 @@ tasks.register('syncForge66EclipseLaunches') {
 
 tasks.register('verifyEclipseProductionClasspath') {
     group = 'verification'
-    description = 'Verifies Buildship and production-only Forge 66 launch metadata.'
+    description = 'Verifies Buildship and production-only Forge 67 launch metadata.'
     dependsOn tasks.named('eclipseClasspath')
     dependsOn tasks.named('eclipseProject')
     dependsOn tasks.named('isolateEclipseProductionRuns')
@@ -210,6 +235,8 @@ tasks.register('verifyEclipseProductionClasspath') {
                     .find { it.isFile() }
             String text = launch.getText('UTF-8')
             if (!text.contains('ATTR_EXCLUDE_TEST_CODE')
+                    || !text.contains('key="org.eclipse.jdt.launching.MAIN_TYPE" value="net.minecraftforge.launcher.Main"')
+                    || !text.contains('--mixin ironagefurniture.mixins.json')
                     || text ==~ /(?s).*(?:junit|mockito|src[\\\/]test).*/
                     || !text.contains("key=\"MOD_CLASSES\" value=\"${project.mod_id}%%${new File(projectDir, 'bin/main').absolutePath}\"")
                     || !text.contains("key=\"org.eclipse.jdt.launching.PROJECT_ATTR\" value=\"${eclipseWorkspaceProjectName}\"")) {
@@ -219,6 +246,19 @@ tasks.register('verifyEclipseProductionClasspath') {
                 if (!text.contains("--${flag} &quot;")) {
                     throw new GradleException("Eclipse launch does not quote --${flag}: ${launch.name}")
                 }
+            }
+            def launchXml = new XmlSlurper(false, false).parseText(text)
+            Set<String> actualRuntime = launchXml.listAttribute.find {
+                it.@key.text() == 'org.eclipse.jdt.launching.CLASSPATH'
+            }.listEntry.collect { new XmlSlurper(false, false).parseText(it.@value.text()) }
+                    .findAll { !it.@externalArchive.text().isEmpty() }
+                    .collect { new File(it.@externalArchive.text()).canonicalPath } as Set
+            Set<File> splitOutputs = sourceSets.main.output.files.collect { it.canonicalFile } as Set
+            Set<String> expectedRuntime = ([file('bin/main')] + tasks.named("run${runName}", JavaExec).get()
+                    .classpath.files.findAll { !splitOutputs.contains(it.canonicalFile) })
+                    .collect { it.canonicalPath } as Set
+            if (actualRuntime != expectedRuntime || text.contains('gradleclasspathcontainer')) {
+                throw new GradleException("Eclipse runtime differs from Gradle: ${launch.name}")
             }
             ['to-srg', 'to-obf'].each { flag ->
                 if (text.contains("--${flag} ") && !text.contains("--${flag} &quot;")) {
@@ -241,13 +281,13 @@ tasks.register('verifyEclipseProductionClasspath') {
 }
 
 tasks.matching { it.name == 'genEclipseRuns' }.configureEach {
-    finalizedBy tasks.named('syncForge66EclipseLaunches')
+    finalizedBy tasks.named('syncForge67EclipseLaunches')
 }
 
 tasks.register('isolateEclipseProductionRuns') {
     group = 'ide'
     dependsOn tasks.named('genEclipseRuns')
-    dependsOn tasks.named('syncForge66EclipseLaunches')
+    dependsOn tasks.named('syncForge67EclipseLaunches')
 }
 
 tasks.register('prepareEclipse') {

@@ -66,7 +66,7 @@ public final class ReleasedLavaLamp extends Entity {
                 var fire = BaseFireBlock.getState(server, pos);
                 if (server.getBlockState(pos).canBeReplaced() && fire.canSurvive(server, pos)) server.setBlockAndUpdate(pos, fire);
             }
-            if (!preserveOnLanding) server.playSound(null, pos, SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 1, 1);
+            if (!preserveOnLanding) server.playSound(null, pos, SoundEvents.GLASS.breakSound().orElseThrow().value(), SoundSource.BLOCKS, 1, 1);
             discard();
         }
     }

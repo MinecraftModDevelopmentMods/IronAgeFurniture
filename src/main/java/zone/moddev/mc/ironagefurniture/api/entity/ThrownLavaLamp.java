@@ -80,7 +80,7 @@ public class ThrownLavaLamp extends ThrowableItemProjectile {
 		super.onHit(result);
 
 		if (!level().isClientSide()) {
-			level().playSound(null, getX(), getY(), getZ(), SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 1.0F, 1.0F);
+			level().playSound(null, getX(), getY(), getZ(), SoundEvents.GLASS.breakSound().orElseThrow().value(), SoundSource.BLOCKS, 1.0F, 1.0F);
 			level().broadcastEntityEvent(this, (byte)3);
 			discard();
 		}

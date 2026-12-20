@@ -1,7 +1,7 @@
 package zone.moddev.mc.ironagefurniture.api.tile;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.item.ItemStack;
@@ -32,7 +32,7 @@ public final class ShieldChairBlockEntity extends BlockEntity {
         super.saveAdditional(output);
         output.store("Shield", ItemStack.OPTIONAL_CODEC, shield);
     }
-    @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) { return saveCustomOnly(registries); }
+    @Override public CompoundTag getUpdateTag(HolderGetter.Provider registries) { return saveCustomOnly(registries); }
     @Override public ClientboundBlockEntityDataPacket getUpdatePacket() { return ClientboundBlockEntityDataPacket.create(this); }
     @Override public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         ItemStack stored = shield;

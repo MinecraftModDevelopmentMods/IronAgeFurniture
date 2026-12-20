@@ -48,14 +48,14 @@ public final class LavaSconceBehaviour {
         return level.addFreshEntity(new ReleasedLavaLamp(level, x, pos.getY() + .3125, z, pos.getY(), preserve));
     }
     public static void shatter(Level level, BlockPos pos) {
-        level.playSound(null, pos, SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 1, 1);
+        level.playSound(null, pos, SoundEvents.GLASS.breakSound().orElseThrow().value(), SoundSource.BLOCKS, 1, 1);
         level.setBlockAndUpdate(pos, Blocks.FIRE.defaultBlockState());
     }
     public static boolean water(LevelAccessor level, BlockPos pos, BlockState state, FluidState fluid, boolean wall) {
         if (state.getValue(FurnitureBlock.WATERLOGGED) || !fluid.is(Fluids.WATER)) return false;
         if (!level.isClientSide()) {
             level.setBlock(pos, SconceMetalData.empty(state, wall).setValue(FurnitureBlock.WATERLOGGED, true), Block.UPDATE_ALL);
-            level.playSound(null, pos, SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 1, 1);
+            level.playSound(null, pos, SoundEvents.GLASS.breakSound().orElseThrow().value(), SoundSource.BLOCKS, 1, 1);
             level.playSound(null, pos, SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, .5F, 2.6F);
             if (level instanceof ServerLevel server) Block.popResource(server, pos, new ItemStack(ModVanillaLights.obsidian_chunk.get()));
             level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));

@@ -1,12 +1,15 @@
 package zone.moddev.mc.ironagefurniture.api.blocks.furniture;
 
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+
+import net.minecraft.resources.ResourceKey;
+
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import zone.moddev.mc.ironagefurniture.api.entity.Seat;
 
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.core.Direction;
@@ -21,7 +24,7 @@ import net.minecraft.world.level.Level;
 
 public class LogBench extends BackBench {
 
-	public LogBench(float hardness, float blastResistance, SoundType sound, String name) {
+	public LogBench(float hardness, float blastResistance, ResourceKey<BlockSoundSet> sound, String name) {
 		super(hardness, blastResistance, sound, name);
 	}
 

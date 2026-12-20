@@ -1,5 +1,9 @@
 package zone.moddev.mc.ironagefurniture.api.blocks.lightholder;
 
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+
+import net.minecraft.resources.ResourceKey;
+
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import zone.moddev.mc.ironagefurniture.init.ModVanillaLights;
@@ -7,7 +11,6 @@ import zone.moddev.mc.ironagefurniture.init.ModVanillaLights;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.core.Direction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.shapes.BooleanOp;
@@ -19,7 +22,7 @@ import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.util.RandomSource;
 
 public class LightHolderSconceWall extends LightHolderSconceFloor {
-	public LightHolderSconceWall(float hardness, float blastResistance, SoundType sound, String name) {
+	public LightHolderSconceWall(float hardness, float blastResistance, ResourceKey<BlockSoundSet> sound, String name) {
 		super(zone.moddev.mc.ironagefurniture.init.RegistrationProperties.block(Block.Properties.of().strength(hardness, blastResistance).sound(sound), name));
 
 		this.registerDefaultState(this.defaultBlockState().setValue(DIRECTION, Direction.NORTH));

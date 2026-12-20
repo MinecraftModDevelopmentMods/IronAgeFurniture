@@ -2,7 +2,7 @@ package zone.moddev.mc.ironagefurniture.api.tile;
 
 import java.util.List;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.item.ItemStack;
@@ -45,7 +45,7 @@ public final class CandleSconceBlockEntity extends BlockEntity {
         super.saveAdditional(output);
         output.store("Candles", ItemStack.CODEC.listOf(), candles.snapshot());
     }
-    @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) { return saveCustomOnly(registries); }
+    @Override public CompoundTag getUpdateTag(HolderGetter.Provider registries) { return saveCustomOnly(registries); }
     @Override public ClientboundBlockEntityDataPacket getUpdatePacket() { return ClientboundBlockEntityDataPacket.create(this); }
     @Override public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         // This hook runs before chunk removal discards the block entity. The

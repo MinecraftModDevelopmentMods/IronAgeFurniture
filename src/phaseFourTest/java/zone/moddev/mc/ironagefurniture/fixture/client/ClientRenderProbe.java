@@ -62,8 +62,9 @@ public final class ClientRenderProbe {
         try {
             var coreFile = net.minecraftforge.fml.ModList.getModContainerById("ironagefurniture").orElseThrow()
                     .getModInfo().getOwningFile().getFile().getFilePath();
-            require(Files.isSameFile(coreFile, client.gameDirectory.toPath().resolve("mods/iron-age-furniture-0.4.0.2603001.jar")),
-                    "The client is running the packaged core jar, not project classes");
+            var expectedCore = client.gameDirectory.toPath().resolve(System.getProperty("iaf.probe.expectedCorePath",
+                    "mods/iron-age-furniture-0.4.0.2604001.jar"));
+            require(Files.isSameFile(coreFile, expectedCore), "The client is running the selected core output");
             if (!verifyShieldClickPath(client)) return;
             if (Boolean.getBoolean("iaf.probe.candleGallery")) {
                 client.player.setPos(4.5, 100.5, 14);
@@ -115,7 +116,8 @@ public final class ClientRenderProbe {
                 var storage = client.level.getBlockEntity(ClientScene.shieldPosition(index));
                 require(storage instanceof zone.moddev.mc.ironagefurniture.api.tile.ShieldChairBlockEntity, "Client receives each core/add-on shield chair");
                 var shield = (zone.moddev.mc.ironagefurniture.api.tile.ShieldChairBlockEntity)storage;
-                require(ItemStack.matches(shield.shield(), ClientScene.shield(index, network)), "Shield components synchronize to the client");
+                require(sameSavedComponents(client, shield.shield(), ClientScene.shield(index, network)),
+                        "Shield item and every persistent component synchronize to the client: index=" + index);
                 var renderer = (zone.moddev.mc.ironagefurniture.client.renderer.ShieldChairRenderer)(Object)client.getBlockEntityRenderDispatcher().getRenderer(shield);
                 require(renderer != null, "Core renderer is registered for every core/add-on shield chair");
                 var state = renderer.createRenderState();
@@ -197,6 +199,19 @@ public final class ClientRenderProbe {
     }
     private static Object field(Object value, String name) throws ReflectiveOperationException {
         Field field = value.getClass().getDeclaredField(name); field.setAccessible(true); return field.get(value);
+    }
+    private static boolean sameSavedComponents(Minecraft client, ItemStack actual, ItemStack expected) {
+        // After reconnect, native stack equality also compares its prototype/patch
+        // layout. Compare every effective saved component through the game codec.
+        var ops = client.level.registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE);
+        var codec = net.minecraft.core.component.DataComponentMap.CODEC;
+        var actualData = codec.encodeStart(ops, actual.getComponents()).getOrThrow();
+        var expectedData = codec.encodeStart(ops, expected.getComponents()).getOrThrow();
+        boolean matches = ItemStack.isSameItem(actual, expected) && actual.getCount() == expected.getCount()
+                && actualData.equals(expectedData);
+        if (matches && !ItemStack.matches(actual, expected))
+            System.out.println("IAF_NATIVE_STACK_LAYOUT_DIFFERENCE savedComponentsEqual=true");
+        return matches;
     }
     private static void verifyItemRegressions(Minecraft client) throws ReflectiveOperationException {
         if (!Boolean.getBoolean("iaf.probe.skipShieldItem")) for (var block : ClientScene.shieldChairs())

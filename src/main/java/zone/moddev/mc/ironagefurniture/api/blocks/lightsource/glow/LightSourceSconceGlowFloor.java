@@ -1,5 +1,9 @@
 package zone.moddev.mc.ironagefurniture.api.blocks.lightsource.glow;
 
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+
+import net.minecraft.resources.ResourceKey;
+
 import zone.moddev.mc.ironagefurniture.api.blocks.base.FurnitureBlock;
 import zone.moddev.mc.ironagefurniture.api.blocks.lightsource.torch.LightSourceSconceTorchFloor;
 import zone.moddev.mc.ironagefurniture.init.ModVanillaLights;
@@ -8,7 +12,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LiquidBlockContainer;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
 import com.google.common.collect.ImmutableList;
@@ -45,7 +48,7 @@ public class LightSourceSconceGlowFloor extends LightSourceSconceTorchFloor impl
         this.generateShapes(this.getStateDefinition().getPossibleStates());
 	}
 
-	public LightSourceSconceGlowFloor(float hardness, float blastResistance, SoundType sound, String name) {
+	public LightSourceSconceGlowFloor(float hardness, float blastResistance, ResourceKey<BlockSoundSet> sound, String name) {
 		super(zone.moddev.mc.ironagefurniture.init.RegistrationProperties.block(Block.Properties.of().strength(hardness, blastResistance).sound(sound).lightLevel((p_50886_) -> 14) , name));
 
 		this.registerDefaultState(this.defaultBlockState().setValue(FurnitureBlock.DIRECTION, Direction.NORTH));

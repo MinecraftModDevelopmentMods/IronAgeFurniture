@@ -1,5 +1,9 @@
 package zone.moddev.mc.ironagefurniture.api.blocks.furniture;
 
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+
+import net.minecraft.resources.ResourceKey;
+
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import zone.moddev.mc.ironagefurniture.api.blocks.base.FallingFurnitureBlock;
@@ -20,7 +24,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootParams.Builder;
 import net.minecraft.world.phys.BlockHitResult;
@@ -89,7 +92,7 @@ public class Chair extends FallingFurnitureBlock implements SimpleWaterloggedBlo
 		this.generateShapes(this.getStateDefinition().getPossibleStates());
 	}
 
-	public Chair(float hardness, float blastResistance, SoundType sound, String name) {
+	public Chair(float hardness, float blastResistance, ResourceKey<BlockSoundSet> sound, String name) {
 		super(zone.moddev.mc.ironagefurniture.init.RegistrationProperties.block(Block.Properties.of().strength(hardness, blastResistance).sound(sound), name));
 
 		this.registerDefaultState(this.getStateDefinition().any().setValue(DIRECTION, Direction.NORTH));

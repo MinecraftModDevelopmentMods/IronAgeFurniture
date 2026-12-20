@@ -10,75 +10,23 @@ import org.gradle.api.publish.maven.tasks.PublishToMavenRepository
 import org.gradle.jvm.toolchain.JvmVendorSpec
 
 // Check generated resources, namespaces, workflows and packaged files.
-tasks.register('verifyMavenizerCompatibilityFixture') {
-    group = 'verification'
-    description = 'Verifies the sealed target-aware ForgeGradle Mavenizer compatibility tool.'
-    inputs.files mavenizerFixtureChecksums.keySet()
-    doLast {
-        mavenizerFixtureChecksums.each { fixture, expected ->
-            if (!fixture.isFile() || sha256Of(fixture) != expected) {
-                throw new GradleException("Mavenizer fixture is missing or changed: ${fixture}")
-            }
-        }
-        def parsed = new JsonSlurper().parse(mavenizerRuleManifest.asFile)
-        if (parsed.schema != 1 || parsed.targets.keySet() !=
-                ['net.minecraftforge:forge:26.3-66.0.2'] as Set) {
-            throw new GradleException('Mavenizer target-rule manifest has unexpected targets or schema')
-        }
-        def rules = parsed.targets['net.minecraftforge:forge:26.3-66.0.2']
-        if (rules.expectedApplications != 0 || !rules.rules.isEmpty()) {
-            throw new GradleException('Forge 66 Mavenizer target must be an explicit zero-rule qualification')
-        }
-        new ZipFile(mavenizerCompatibilityJar.asFile).withCloseable { ZipFile zip ->
-            def embeddedEntry = zip.getEntry('META-INF/orespawn/minecraft-source-compatibility.json')
-            if (embeddedEntry == null) {
-                throw new GradleException('Mavenizer fixture is missing its embedded target-rule manifest')
-            }
-            byte[] embedded = zip.getInputStream(embeddedEntry).withCloseable { it.readAllBytes() }
-            if (!Arrays.equals(embedded, mavenizerRuleManifest.asFile.bytes)) {
-                throw new GradleException('Embedded and externally audited Mavenizer manifests differ')
-            }
-            def patcherEntry = zip.getEntry(
-                    'net/minecraftforge/mcmaven/impl/util/SourceCompatibilityPatcher.class')
-            byte[] classHeader = zip.getInputStream(patcherEntry).withCloseable { it.readNBytes(8) }
-            int classMajor = ((classHeader[6] & 0xff) << 8) | (classHeader[7] & 0xff)
-            if (classMajor != 69) {
-                throw new GradleException("Mavenizer compatibility tool must use Java 25 bytecode, found ${classMajor}")
-            }
-            Manifest fixtureManifest = new Manifest(
-                    zip.getInputStream(zip.getEntry('META-INF/MANIFEST.MF')))
-            if (fixtureManifest.mainAttributes.getValue('Main-Class') !=
-                    'net.minecraftforge.mcmaven.cli.Main') {
-                throw new GradleException('Mavenizer compatibility fixture has an unexpected main class')
-            }
-        }
-        if (!mavenizerReadme.asFile.getText('UTF-8').contains('Temurin `25.0.3+9`')
-                || !mavenizerReadme.asFile.getText('UTF-8').contains('26.3-66.0.2')
-                || !mavenizerSourcePatch.asFile.getText('UTF-8').contains('SourceCompatibilityPatcher.java')
-                || !mavenizerLicense.asFile.getText('UTF-8').contains('GNU LESSER GENERAL PUBLIC LICENSE')) {
-            throw new GradleException('Mavenizer provenance, patch, or license documentation is incomplete')
-        }
-    }
-}
-
 tasks.register('verifyReleaseConfiguration') {
     group = 'verification'
-    description = 'Verifies the exact IronAgeFurniture 26.3 release identity.'
-    dependsOn tasks.named('verifyMavenizerCompatibilityFixture')
+    description = 'Verifies the exact IronAgeFurniture 26.4 release identity.'
     doLast {
         Map<String, String> expected = [
-                mod_version            : '0.4.2.2603001',
+                mod_version            : '0.4.0.2604001',
                 mod_group              : 'zone.moddev.mc',
                 mod_archive_name       : 'iron-age-furniture',
                 mod_id                 : 'ironagefurniture',
-                minecraft_version      : '26.3',
+                minecraft_version      : '26.4',
                 loader_name            : 'forge',
                 loader_code            : '1',
-                forge_version          : '66.0.2',
-                forge_version_range    : '[66.0.2,67)',
-                loader_version_range   : '[66,)',
+                forge_version          : '67.0.8',
+                forge_version_range    : '[67.0.8,68)',
+                loader_version_range   : '[67,)',
                 mcp_mappings_channel   : 'official',
-                mcp_mappings_version   : '26.3',
+                mcp_mappings_version   : '26.4',
                 java_version           : '25',
                 java_toolchain_version : '25.0.3+9',
                 gradle_java_version    : '25',
@@ -146,8 +94,8 @@ tasks.register('verifyResourceJson') {
             include '**/*.json'
             include 'pack.mcmeta'
         }.files.sort { it.path }
-        if (jsonFiles.size() != 16217) {
-            throw new GradleException("Expected 16217 Phase 4 runtime JSON documents, found ${jsonFiles.size()}")
+        if (jsonFiles.size() != 17420) {
+            throw new GradleException("Expected 17420 Phase 4 runtime JSON documents, found ${jsonFiles.size()}")
         }
         jsonFiles.each { candidate ->
             try {
@@ -160,9 +108,9 @@ tasks.register('verifyResourceJson') {
         List<Map> locales = localeNames.collect { name ->
             new JsonSlurper().parse(file("src/main/resources/assets/ironagefurniture/lang/${name}")) as Map
         }
-        if (!locales.every { it.size() == 4230 }
+        if (!locales.every { it.size() == 4473 }
                 || !locales.tail().every { it.keySet() == locales.first().keySet() }) {
-            throw new GradleException('English locale files must retain 4230 identical Phase 4 and hidden-state translation keys')
+            throw new GradleException('English locale files must retain 4473 identical Phase 4 and hidden-state translation keys')
         }
 
         Map<String, Map<String, Integer>> optionalIntegrations = optionalIntegrationExpectedCounts
@@ -180,19 +128,19 @@ tasks.register('verifyResourceJson') {
         }
         recipeDocuments.each { recipeFile, document ->
             if (document.type == 'forge:conditional' || document.containsKey('recipes')) {
-                throw new GradleException("Forge 66 recipe must use a direct forge:condition: ${recipeFile}")
+                throw new GradleException("Forge 67 recipe must use a direct forge:condition: ${recipeFile}")
             }
             if (document.result instanceof Map
                     && (document.result.id == null || document.result.item != null)) {
                 throw new GradleException(
-                        "Minecraft 26.3 recipe result must use id rather than item: ${recipeFile}")
+                        "Minecraft 26.4 recipe result must use id rather than item: ${recipeFile}")
             }
             Collection ingredients = []
             if (document.key instanceof Map) ingredients.addAll(document.key.values())
             if (document.ingredients instanceof List) ingredients.addAll(document.ingredients)
             if (ingredients.any { !(it instanceof String) || it.isEmpty() }) {
                 throw new GradleException(
-                        "Minecraft 26.3 recipe ingredients must use item or tag strings: ${recipeFile}")
+                        "Minecraft 26.4 recipe ingredients must use item or tag strings: ${recipeFile}")
             }
         }
         def advancementPayloads = { Map document ->
@@ -238,7 +186,7 @@ tasks.register('verifyResourceJson') {
                     if (!(criterion.conditions instanceof Map)
                             || criterion.conditions.containsKey('recipe')
                             || !(criterion.conditions.recipes instanceof String)) {
-                        throw new GradleException("Minecraft 26.3 recipe_unlocked criterion must use " +
+                        throw new GradleException("Minecraft 26.4 recipe_unlocked criterion must use " +
                                 "conditions.recipes as a recipe ID: ${advancementFile}:${criterionName}")
                     }
                 }
@@ -368,8 +316,8 @@ tasks.register('verifyVersionMetadata') {
                 'modId="ironagefurniture"',
                 "version=\"${project.version}\"",
                 'license="LGPL-2.1"',
-                'versionRange="[66.0.2,67)"',
-                'versionRange="[26.3]"'
+                'versionRange="[67.0.8,68)"',
+                'versionRange="[26.4]"'
         ].each { required ->
             if (!metadata.contains(required)) {
                 throw new GradleException("Generated mods.toml is missing ${required}")
@@ -472,8 +420,8 @@ tasks.register('verifyReleaseArtifacts') {
         new ZipFile(mainJar).withCloseable { ZipFile zip ->
             List<String> names = zip.entries().collect { it.name }
             Map pack = new JsonSlurper().parse(zip.getInputStream(zip.getEntry('pack.mcmeta'))) as Map
-            if (pack.pack?.max_format != 121 || pack.pack?.min_format != [121, 0]) {
-                throw new GradleException('Release jar does not use Minecraft 26.3 data format 121.0')
+            if (pack.pack?.max_format != 129 || pack.pack?.min_format != [104, 0]) {
+                throw new GradleException('Release jar does not use Minecraft 26.4 resource/data formats 104.0 and 129.0')
             }
             List<String> legacyDataPaths = names.findAll { name ->
                 name ==~ /data\/[^\/]+\/(?:recipes|advancements|loot_tables)\/.+/
@@ -489,8 +437,8 @@ tasks.register('verifyReleaseArtifacts') {
             List<String> itemDefinitions = names.findAll {
                 it ==~ /(?:resourcepacks\/ironagefurniture_[^\/]+\/)?assets\/ironagefurniture\/items\/[^\/]+\.json/
             }
-            if (itemModels.size() != 1739 || itemDefinitions.size() != 1712) {
-                throw new GradleException('Release jar must contain 1739 item models and 1712 visible-item definitions')
+            if (itemModels.size() != 1876 || itemDefinitions.size() != 1847) {
+                throw new GradleException('Release jar must contain 1876 item models and 1847 visible-item definitions')
             }
             itemDefinitions.each { definitionName ->
                 String id = definitionName.tokenize('/').last().replaceFirst(/\.json$/, '')
@@ -504,7 +452,7 @@ tasks.register('verifyReleaseArtifacts') {
                             && model.on_false == [type: 'minecraft:model', model: "ironagefurniture:item/${id}".toString()]
                         : model == [type: 'minecraft:model', model: "ironagefurniture:item/${id}".toString()]
                 if (!valid) {
-                    throw new GradleException("Invalid Forge 66 item definition: ${definitionName}")
+                    throw new GradleException("Invalid Forge 67 item definition: ${definitionName}")
                 }
             }
             [

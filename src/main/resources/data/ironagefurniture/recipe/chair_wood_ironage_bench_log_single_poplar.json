@@ -1,0 +1,18 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "group": "ironagefurniture:chair_wood_ironage_bench_log_single_poplar",
+    "pattern": [
+        "xxx"
+    ],
+    "key": {
+        "x": "minecraft:poplar_log"
+    },
+    "result": {
+        "count": 3,
+        "id": "ironagefurniture:chair_wood_ironage_bench_log_single_poplar"
+    },
+    "forge:condition": {
+        "type": "ironagefurniture:feature_enabled",
+        "feature": "benches"
+    }
+}

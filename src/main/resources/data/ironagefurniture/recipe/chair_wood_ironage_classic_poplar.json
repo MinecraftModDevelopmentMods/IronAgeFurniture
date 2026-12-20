@@ -1,0 +1,21 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "group": "ironagefurniture:chair_wood_ironage_classic_poplar",
+    "pattern": [
+        "x  ",
+        "xxx",
+        "y y"
+    ],
+    "key": {
+        "y": "#c:rods/wooden",
+        "x": "minecraft:poplar_planks"
+    },
+    "result": {
+        "count": 1,
+        "id": "ironagefurniture:chair_wood_ironage_classic_poplar"
+    },
+    "forge:condition": {
+        "type": "ironagefurniture:feature_enabled",
+        "feature": "classicChairs"
+    }
+}

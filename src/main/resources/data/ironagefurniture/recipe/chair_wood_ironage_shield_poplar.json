@@ -1,0 +1,15 @@
+{
+    "type": "ironagefurniture:shield_chair",
+    "ingredients": [
+        "minecraft:shield",
+        "ironagefurniture:chair_wood_ironage_classic_poplar"
+    ],
+    "result": {
+        "id": "ironagefurniture:chair_wood_ironage_shield_poplar"
+    },
+    "group": "ironagefurniture:chair_wood_ironage_shield_poplar",
+    "forge:condition": {
+        "type": "ironagefurniture:feature_enabled",
+        "feature": "shieldChairs"
+    }
+}

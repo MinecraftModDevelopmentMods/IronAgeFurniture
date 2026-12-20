@@ -1,5 +1,9 @@
 package zone.moddev.mc.ironagefurniture.api.blocks.lightsource.soultorch;
 
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+
+import net.minecraft.resources.ResourceKey;
+
 import zone.moddev.mc.ironagefurniture.api.blocks.base.FurnitureBlock;
 import zone.moddev.mc.ironagefurniture.api.blocks.lightsource.torch.LightSourceSconceTorchWall;
 import net.minecraft.core.BlockPos;
@@ -8,7 +12,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import oshi.util.tuples.Pair;
 
@@ -25,7 +28,7 @@ public class LightSourceSconceSoulTorchWall extends LightSourceSconceTorchWall {
 		this.flameParticle = ParticleTypes.SOUL_FIRE_FLAME;
 	}
 
-	public LightSourceSconceSoulTorchWall(float hardness, float blastResistance, SoundType sound, String name) {
+	public LightSourceSconceSoulTorchWall(float hardness, float blastResistance, ResourceKey<BlockSoundSet> sound, String name) {
 		super(zone.moddev.mc.ironagefurniture.init.RegistrationProperties.block(Block.Properties.of().strength(hardness, blastResistance).sound(sound)
 			.lightLevel((p_50886_) -> 12), name));
 

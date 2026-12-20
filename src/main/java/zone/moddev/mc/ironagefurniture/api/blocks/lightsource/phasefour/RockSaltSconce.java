@@ -1,5 +1,7 @@
 package zone.moddev.mc.ironagefurniture.api.blocks.lightsource.phasefour;
 
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -9,7 +11,6 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -23,7 +24,7 @@ public final class RockSaltSconce extends LightSourceSconceGlowFloor {
     public static final Identifier LAMP = Identifier.parse("mineralogy:rocksaltlamp");
     private final boolean wall;
     public RockSaltSconce(String path, boolean wall) {
-        super(RegistrationProperties.block(Properties.of().strength(1, 10).sound(SoundType.METAL).noOcclusion().lightLevel(state -> 15), path));
+        super(RegistrationProperties.block(Properties.of().strength(1, 10).sound(BlockSoundSets.METAL).noOcclusion().lightLevel(state -> 15), path));
         this.wall = wall;
     }
     @Override protected Block LightDrop() { return BuiltInRegistries.BLOCK.getValue(LAMP); }

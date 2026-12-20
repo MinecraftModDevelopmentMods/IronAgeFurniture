@@ -2,11 +2,11 @@
 
 Iron Age Furniture adds wooden chairs, stools, benches, beds and lighting with a simple, old-fashioned style.
 
-This branch provides Phase 4, version **0.4.2.2603001**, for Minecraft **26.3**, Forge **66** (minimum `66.0.2`), and Java **25**. Install the Forge build of each optional mod; NeoForge jars are not interchangeable.
+This branch provides Phase 4, version **0.4.0.2604001**, for Minecraft **26.4**, Forge **67** (minimum `67.0.8`), and Java **25**. Install the Forge build of each optional mod; NeoForge jars are not interchangeable.
 
-This fixes raw meat turning into tallow when cooked. Minecraft has its own candles now, so the old tallow recipes are no longer needed.
+This port carries the complete Phase 4 furniture, lighting and fixes from Forge 26.3.
 
-If you use the BOP add-on, update it to `0.4.2.2603001` or later on this branch as well.
+Biomes O' Plenty furniture is provided by the separate matching Forge 26.4 add-on. The core works on its own; use the combined BOP profile when testing the add-on.
 
 ## Furniture and lighting
 
@@ -45,7 +45,7 @@ Chair upgrades are shapeless. Beds can still be deliberately recoloured with car
 
 ## Optional integrations and older worlds
 
-The core contains twelve vanilla wood families. Biomes O' Plenty furniture belongs to the separate matching BOP add-on, not this jar. Mineralogy rock-salt lamps can be used in sconces when a compatible Mineralogy release is installed. Base Metals and legacy Crayfish Furniture migration remain optional; Refurbished Furniture is not treated as the old CFM mod.
+The core contains thirteen vanilla wood families. Biomes O' Plenty furniture belongs to the separate matching BOP add-on, not this jar. Mineralogy rock-salt lamps can be used in sconces when a compatible Mineralogy release is installed. Base Metals and legacy Crayfish Furniture migration remain optional; Refurbished Furniture is not treated as the old CFM mod.
 
 Back up worlds before changing Minecraft or mod versions. Old upholstery defaults to red when no colour was saved; old frames default to iron when no metal was saved. Old floor candles become vanilla candles. Old wall candles become iron candle sconces at the same position, deliberately receiving a frame during conversion.
 
@@ -55,7 +55,7 @@ Gameplay choices are synchronised from the server. Disabling a furniture family 
 
 ## Building and contributing
 
-Use the checked-in Gradle wrapper and Temurin Java `25.0.3+9`. This target uses ForgeGradle 7 and its pinned Mavenizer preparation, with Gradle 9.7.1.
+Use the checked-in Gradle wrapper and Temurin Java 25. Local builds accept newer Java 25 patches; release CI pins `25.0.3+9` for reproducibility. This target uses ForgeGradle 7.0.42 with its standard MinecraftMavenizer and Gradle 9.7.1.
 
 ```text
 gradlew.bat clean check build javadoc verifyReleaseArtifacts verifyReleaseChecksums
@@ -69,10 +69,10 @@ Build settings are split under `gradle/`: toolchains and runs, artifact packagin
 Refresh the Gradle Tasks view to find these separate launch tasks:
 
 - `runClientBase` starts the core alone in `run`.
-- `runClientWithBop` starts the core with the matching packaged BOP add-on and the checked Forge dependencies in `run-bop`.
+- `runClientWithBop` starts the core, BOP and its add-on in `run-bop`.
 
-The profiles keep separate worlds and settings and never load development probes. The original `runClient` remains available. Set `bopRuntimeDirectory` and the tested add-on's `bopAddonSha256` in an ignored `local.properties` file, or pass the equivalent `-P` options, to select the verified BOP runtime bundle. Missing, changed or unexpected jars stop the launch; existing worlds and files are never deleted.
+The profiles keep their mods and saves separate and exclude development probes. `prepareBopEclipse` also creates a `runClientWithBop.launch` Java configuration from the verified bundle selected in ignored local settings. The add-on remains a separate project.
 
 Close the previous client and refresh the Gradle project before retesting a new build. Run `prepareEclipse` to synchronise the production classes and resources used by Eclipse.
 
-The Maven coordinate is `zone.moddev.mc:iron-age-furniture:0.4.2.2603001`. The Java API lives under `zone.moddev.mc.ironagefurniture`; persistent mod, registry, resource and save identities remain under `ironagefurniture`. Building locally does not publish or tag a release.
+The Maven coordinate is `zone.moddev.mc:iron-age-furniture:0.4.0.2604001`. The Java API lives under `zone.moddev.mc.ironagefurniture`; persistent mod, registry, resource and save identities remain under `ironagefurniture`. Building locally does not publish or tag a release.

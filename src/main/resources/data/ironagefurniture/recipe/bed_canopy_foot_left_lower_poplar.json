@@ -1,0 +1,16 @@
+{
+    "type": "minecraft:crafting_shapeless",
+    "group": "ironagefurniture:bed_canopy_foot_left_lower_poplar",
+    "ingredients": [
+        "ironagefurniture:bed_canopy_foot_lower_poplar",
+        "ironagefurniture:bed_canopy_foot_lower_poplar"
+    ],
+    "result": {
+        "id": "ironagefurniture:bed_canopy_foot_left_lower_poplar",
+        "count": 1
+    },
+    "forge:condition": {
+        "type": "ironagefurniture:feature_enabled",
+        "feature": "canopyBeds"
+    }
+}
