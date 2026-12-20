@@ -1,5 +1,9 @@
 package zone.moddev.mc.ironagefurniture.api.blocks.furniture;
 
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+
+import net.minecraft.resources.ResourceKey;
+
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import zone.moddev.mc.ironagefurniture.api.blocks.base.FurnitureBlock;
@@ -27,7 +31,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.material.Fluids;
@@ -47,7 +50,7 @@ public class BackBench extends FurnitureBlock {
 
 	public static final net.minecraft.world.level.block.state.properties.EnumProperty<BenchType> TYPE = BenchTypeProperty.create("type", BenchType.SINGLE, BenchType.LEFT, BenchType.MIDDLE, BenchType.RIGHT);
 
-	public BackBench(float hardness, float blastResistance, SoundType sound, String name) {
+	public BackBench(float hardness, float blastResistance, ResourceKey<BlockSoundSet> sound, String name) {
 		super(zone.moddev.mc.ironagefurniture.init.RegistrationProperties.block(Block.Properties.of().strength(hardness, blastResistance).sound(sound), name));
 
 		this.registerDefaultState(this.getStateDefinition().any().setValue(DIRECTION, Direction.NORTH));

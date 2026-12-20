@@ -1,5 +1,9 @@
 package zone.moddev.mc.ironagefurniture.api.blocks.lightsource.lava;
 
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+
+import net.minecraft.resources.ResourceKey;
+
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -13,7 +17,6 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.redstone.Orientation;
@@ -24,7 +27,7 @@ import zone.moddev.mc.ironagefurniture.init.ModVanillaLights;
 import zone.moddev.mc.ironagefurniture.init.RegistrationProperties;
 
 public class LightSourceSconceLavaWall extends LightSourceSconceGlowWall {
-    public LightSourceSconceLavaWall(float hardness, float resistance, SoundType sound, String name) {
+    public LightSourceSconceLavaWall(float hardness, float resistance, ResourceKey<BlockSoundSet> sound, String name) {
         super(RegistrationProperties.block(Properties.of().strength(hardness, resistance).sound(sound).noOcclusion().lightLevel(state -> 14), name));
     }
     @Override protected Block LightDrop() { return ModVanillaLights.light_metal_ironage_block_floor_lava_clear.get(); }

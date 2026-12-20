@@ -158,11 +158,11 @@ final class ShieldChairRenderChecks {
         Draw base = capture.draws.getFirst();
         check.accept(base.sprite.contents().name().equals((patterned ? Sheets.SHIELD_BASE : Sheets.SHIELD_BASE_NO_PATTERN).texture()), "The shield uses the correct resource-pack base sprite");
         if (patterned) {
-            check.accept(capture.draws.get(1).tint == (color == null ? DyeColor.WHITE : color).getTextureDiffuseColor(), "Shield base colour is preserved");
+            check.accept(capture.draws.get(1).tint == net.minecraft.util.CommonColors.TEXTURE_TINT_COLORS.pick(color == null ? DyeColor.WHITE : color), "Shield base colour is preserved");
             for (int index = 0; index < layerCount; index++) {
                 var layer = patterns.layers().get(index);
                 Draw draw = capture.draws.get(index + 2);
-                check.accept(draw.tint == layer.color().getTextureDiffuseColor()
+                check.accept(draw.tint == net.minecraft.util.CommonColors.TEXTURE_TINT_COLORS.pick(layer.color())
                         && draw.sprite.contents().name().equals(Sheets.getShieldSprite(layer.pattern()).texture()), "Shield pattern order, design and colour are preserved");
             }
         }

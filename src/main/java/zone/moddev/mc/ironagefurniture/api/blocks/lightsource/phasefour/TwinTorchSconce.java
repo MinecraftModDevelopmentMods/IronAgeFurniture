@@ -1,5 +1,7 @@
 package zone.moddev.mc.ironagefurniture.api.blocks.lightsource.phasefour;
 
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -17,7 +19,6 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
@@ -36,7 +37,7 @@ import zone.moddev.mc.ironagefurniture.init.RegistrationProperties;
 public final class TwinTorchSconce extends LightHolderSconceFloor {
     private final boolean wall, lit;
     public TwinTorchSconce(String path, boolean wall, boolean lit) {
-        super(RegistrationProperties.block(Block.Properties.of().strength(1, 10).sound(SoundType.METAL)
+        super(RegistrationProperties.block(Block.Properties.of().strength(1, 10).sound(BlockSoundSets.METAL)
                 .noOcclusion().lightLevel(state -> lit ? 15 : 0), path));
         this.wall = wall;
         this.lit = lit;

@@ -1,5 +1,9 @@
 package zone.moddev.mc.ironagefurniture.api.blocks.lightsource.torch;
 
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+
+import net.minecraft.resources.ResourceKey;
+
 import java.util.ArrayList;
 import java.util.List;
 import com.google.common.collect.ImmutableList;
@@ -21,7 +25,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
@@ -41,7 +44,7 @@ public class LightSourceSconceTorchFloor extends LightHolderSconceFloor {
     protected ParticleOptions flameParticle = ParticleTypes.FLAME;
 
     public LightSourceSconceTorchFloor(Properties properties) { super(properties); }
-    public LightSourceSconceTorchFloor(float hardness, float resistance, SoundType sound, String name) {
+    public LightSourceSconceTorchFloor(float hardness, float resistance, ResourceKey<BlockSoundSet> sound, String name) {
         this(RegistrationProperties.block(Properties.of().strength(hardness, resistance).sound(sound).lightLevel(state -> 14), name));
     }
     @Override public List<ItemStack> getDrops(BlockState state, LootParams.Builder builder) {

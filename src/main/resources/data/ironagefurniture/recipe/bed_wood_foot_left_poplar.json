@@ -1,0 +1,16 @@
+{
+    "type": "minecraft:crafting_shapeless",
+    "group": "ironagefurniture:bed_wood_foot_left_poplar",
+    "ingredients": [
+        "ironagefurniture:bed_wood_foot_poplar",
+        "ironagefurniture:bed_wood_foot_poplar"
+    ],
+    "result": {
+        "id": "ironagefurniture:bed_wood_foot_left_poplar",
+        "count": 1
+    },
+    "forge:condition": {
+        "type": "ironagefurniture:feature_enabled",
+        "feature": "woodenBeds"
+    }
+}

@@ -43,7 +43,7 @@ final class LightingProbe {
                 }
                 state = level.getBlockState(pos);
                 check.accept(!state.getShape(level, pos).isEmpty(), "Hit particles have nonempty bounds");
-                check.accept(((SimpleWaterloggedBlock)block).placeLiquid(level, pos, state, net.minecraft.world.level.material.Fluids.WATER.getSource(false)), "Water enters holder: " + state);
+                check.accept(((SimpleWaterloggedBlock)block).placeLiquid(level, pos, state, net.minecraft.world.level.material.Fluids.WATER.getSource()), "Water enters holder: " + state);
                 state = level.getBlockState(pos);
                 check.accept(!lit(state), "Water extinguishes light");
                 level.setBlockAndUpdate(pos.above(), Blocks.REDSTONE_BLOCK.defaultBlockState());

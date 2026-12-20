@@ -51,7 +51,7 @@ public final class Ironagefurniture {
                 zone.moddev.mc.ironagefurniture.compat.FurnitureConfigurationReload::configReloaded);
         context.registerConfig(ModConfig.Type.SERVER, IronAgeFurnitureConfiguration.SYNCED_SPEC);
         if (FMLEnvironment.dist == Dist.CLIENT)
-            net.minecraftforge.client.event.EntityRenderersEvent.RegisterRenderers.BUS.addListener(
+            net.minecraftforge.registries.RegisterEvent.getBus(bus).addListener(
                     zone.moddev.mc.ironagefurniture.client.renderer.ClientHandler::onRegisterRenderers);
     }
 }

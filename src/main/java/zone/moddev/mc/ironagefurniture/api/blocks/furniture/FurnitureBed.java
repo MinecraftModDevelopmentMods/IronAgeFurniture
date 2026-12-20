@@ -1,5 +1,7 @@
 package zone.moddev.mc.ironagefurniture.api.blocks.furniture;
 
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -26,7 +28,6 @@ import net.minecraft.world.level.block.AbstractBedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BedPart;
@@ -58,7 +59,7 @@ public abstract class FurnitureBed extends AbstractBedBlock implements SimpleWat
     protected final boolean doubleBed;
 
     protected FurnitureBed(String name, boolean doubleBed) {
-        super(RegistrationProperties.block(Block.Properties.of().strength(1, 10).sound(SoundType.WOOD)
+        super(RegistrationProperties.block(Block.Properties.of().strength(1, 10).sound(BlockSoundSets.WOOD)
                 .noOcclusion().pushReaction(PushReaction.POPPED), name));
         this.doubleBed = doubleBed;
         BlockState initial = defaultBlockState().setValue(FACING, Direction.NORTH).setValue(SIDE, WoodBedSide.LEFT)
@@ -208,7 +209,7 @@ public abstract class FurnitureBed extends AbstractBedBlock implements SimpleWat
         return state;
     }
     @Override public FluidState getFluidState(BlockState state) {
-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
     }
     @Override public boolean isFlammable(BlockState state, BlockGetter world, BlockPos pos, Direction face) { return !FurnitureWoodProperties.fireproof(this); }
     @Override public int getFlammability(BlockState state, BlockGetter world, BlockPos pos, Direction face) { return FurnitureWoodProperties.fireproof(this) ? 0 : 20; }

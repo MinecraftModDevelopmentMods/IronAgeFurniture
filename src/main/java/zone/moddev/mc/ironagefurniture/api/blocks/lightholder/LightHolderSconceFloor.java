@@ -1,15 +1,19 @@
 package zone.moddev.mc.ironagefurniture.api.blocks.lightholder;
 
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+
+import net.minecraft.resources.ResourceKey;
+
 import zone.moddev.mc.ironagefurniture.api.blocks.base.LightHolderSconce;
 import zone.moddev.mc.ironagefurniture.init.ModVanillaLights;
 
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.Item;
@@ -50,7 +54,7 @@ public class LightHolderSconceFloor extends LightHolderSconce {
 		this.generateShapes(this.getStateDefinition().getPossibleStates());
 	}
 
-	public LightHolderSconceFloor(float hardness, float blastResistance, SoundType sound, String name) {
+	public LightHolderSconceFloor(float hardness, float blastResistance, ResourceKey<BlockSoundSet> sound, String name) {
 		super(zone.moddev.mc.ironagefurniture.init.RegistrationProperties.block(Block.Properties.of().strength(hardness, blastResistance).sound(sound), name));
 
 		this.registerDefaultState(this.defaultBlockState().setValue(DIRECTION, Direction.NORTH));
@@ -115,8 +119,8 @@ public class LightHolderSconceFloor extends LightHolderSconce {
 
 	
 	@Override
-	public boolean canPlaceLiquid(@Nullable LivingEntity player, BlockGetter blockGetter, BlockPos blockPos, BlockState blockState, Fluid fluid) {
-		return fluid == Fluids.WATER && !blockState.getValue(WATERLOGGED);
+	public boolean canPlaceLiquid(@Nullable LivingEntity player, BlockGetter blockGetter, BlockPos blockPos, BlockState blockState, FluidState fluid) {
+		return fluid.getType() == Fluids.WATER && !blockState.getValue(WATERLOGGED);
 	}
 
 	protected Block GetGlowVariant() {
@@ -177,7 +181,7 @@ public class LightHolderSconceFloor extends LightHolderSconce {
 
 		if (stackInHand.is(ModVanillaLights.light_metal_ironage_block_floor_lava_clear.get().asItem())) {
 			if (state.getValue(BlockStateProperties.WATERLOGGED)) {
-				world.playSound(player, pos, SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, friction, explosionResistance);
+				world.playSound(player, pos, SoundEvents.GLASS.breakSound().orElseThrow().value(), SoundSource.BLOCKS, friction, explosionResistance);
 				world.playSound(player, pos, SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, friction, explosionResistance);
 				
 				if (!player.isCreative())

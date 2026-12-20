@@ -1,5 +1,9 @@
 package zone.moddev.mc.ironagefurniture.api.blocks.lightsource.redtorch;
 
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+
+import net.minecraft.resources.ResourceKey;
+
 import zone.moddev.mc.ironagefurniture.api.blocks.base.FurnitureBlock;
 import zone.moddev.mc.ironagefurniture.api.blocks.lightsource.torch.LightSourceSconceTorchFloor;
 import zone.moddev.mc.ironagefurniture.init.ModVanillaLights;
@@ -9,7 +13,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlockContainer;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.redstone.Orientation;
 import org.jetbrains.annotations.Nullable;
@@ -53,7 +56,7 @@ public class LightSourceSconceRedTorchFloor extends LightSourceSconceTorchFloor 
         this.flameParticle = DustParticleOptions.REDSTONE;
 	}
 
-	public LightSourceSconceRedTorchFloor(float hardness, float blastResistance, SoundType sound, String name) {
+	public LightSourceSconceRedTorchFloor(float hardness, float blastResistance, ResourceKey<BlockSoundSet> sound, String name) {
 		super(zone.moddev.mc.ironagefurniture.init.RegistrationProperties.block(Block.Properties.of().strength(hardness, blastResistance).sound(sound).lightLevel((p_50886_) -> 8) , name));
 
 		this.registerDefaultState(this.defaultBlockState().setValue(FurnitureBlock.DIRECTION, Direction.NORTH));

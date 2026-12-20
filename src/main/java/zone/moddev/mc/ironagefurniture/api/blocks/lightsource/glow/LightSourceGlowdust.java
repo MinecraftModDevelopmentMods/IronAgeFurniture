@@ -1,5 +1,9 @@
 package zone.moddev.mc.ironagefurniture.api.blocks.lightsource.glow;
 
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+
+import net.minecraft.resources.ResourceKey;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -13,7 +17,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootParams.Builder;
 import net.minecraft.world.phys.shapes.BooleanOp;
@@ -51,7 +54,7 @@ public class LightSourceGlowdust extends FallingFurnitureBlock {
 		this.generateShapes(this.getStateDefinition().getPossibleStates());
 	}
 
-	public LightSourceGlowdust(float hardness, float blastResistance, SoundType sound, String name) {
+	public LightSourceGlowdust(float hardness, float blastResistance, ResourceKey<BlockSoundSet> sound, String name) {
 		super(zone.moddev.mc.ironagefurniture.init.RegistrationProperties.block(Block.Properties.of().strength(hardness, blastResistance).sound(sound).lightLevel((p_50886_) -> 15), name));
 
 		this.registerDefaultState(this.defaultBlockState().setValue(DIRECTION, Direction.NORTH));

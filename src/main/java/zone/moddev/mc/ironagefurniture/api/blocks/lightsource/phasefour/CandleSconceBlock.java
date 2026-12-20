@@ -1,5 +1,7 @@
 package zone.moddev.mc.ironagefurniture.api.blocks.lightsource.phasefour;
 
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -20,7 +22,6 @@ import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -48,7 +49,7 @@ public final class CandleSconceBlock extends LightHolderSconceFloor implements E
     private final boolean wall;
 
     public CandleSconceBlock(String name, boolean wall) {
-        super(RegistrationProperties.block(Block.Properties.of().strength(1, 10).sound(SoundType.METAL).noOcclusion()
+        super(RegistrationProperties.block(Block.Properties.of().strength(1, 10).sound(BlockSoundSets.METAL).noOcclusion()
                 .lightLevel(state -> state.getValue(LIT) ? 11 + state.getValue(COUNT) : 0), name));
         this.wall = wall;
         registerDefaultState(defaultBlockState().setValue(COUNT, 1).setValue(LIT, false));

@@ -2,7 +2,7 @@ import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
 
 // Keep the same construction costs and colours across core and wood add-ons.
-// Minecraft 26.3 beds use native head/foot parts plus an upper-canopy flag.
+// Minecraft 26.4 beds use native head/foot parts plus an upper-canopy flag.
 ext.renderPhaseFourCatalog = { File outputRoot, Map language, Map catalog ->
     Set<String> generated = new LinkedHashSet<>()
     def write = { String relative, Object document ->

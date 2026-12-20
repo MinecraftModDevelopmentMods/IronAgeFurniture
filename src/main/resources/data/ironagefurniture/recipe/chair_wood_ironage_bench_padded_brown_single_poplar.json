@@ -1,0 +1,15 @@
+{
+    "type": "minecraft:crafting_shapeless",
+    "ingredients": [
+        "minecraft:brown_carpet",
+        "ironagefurniture:chair_wood_ironage_bench_single_poplar"
+    ],
+    "result": {
+        "id": "ironagefurniture:chair_wood_ironage_bench_padded_brown_single_poplar"
+    },
+    "group": "ironagefurniture:chair_wood_ironage_bench_padded_brown_single_poplar",
+    "forge:condition": {
+        "type": "ironagefurniture:feature_enabled",
+        "feature": "benches"
+    }
+}

@@ -21,7 +21,7 @@ import zone.moddev.mc.ironagefurniture.api.items.UpholsteredBlockItem;
 public final class PhaseFourFurniture {
     public static final DeferredRegister<Block> REGISTER = DeferredRegister.create(net.minecraft.core.registries.Registries.BLOCK, Ironagefurniture.MODID);
     public static final String[] VANILLA_WOODS = {"oak", "spruce", "birch", "jungle", "acacia", "dark_oak",
-            "mangrove", "cherry", "bamboo", "pale_oak", "crimson", "warped"};
+            "mangrove", "cherry", "bamboo", "pale_oak", "poplar", "crimson", "warped"};
     static {
         for (String wood : VANILLA_WOODS) registerWood(wood, REGISTER, ModItems.REGISTER);
     }

@@ -31,10 +31,10 @@ def bopPreparation = tasks.register('prepareBopClientMods') {
         // Its published compile dependency keeps its own checksum pin.
         if (!(addonHash ==~ /[A-F0-9]{64}/)) throw new GradleException('Set bopAddonSha256 to the tested add-on checksum in local.properties')
         Map<String, String> expected = [
-            'iron-age-furniture-biomes-o-plenty-addon-0.4.2.2603001.jar': addonHash,
-            'BiomesOPlenty-forge-26.3-26.3.0.0.7.jar': '21FD459CF3A0A9A2AF392729FE1AE6941EEA988FADC0EBC265621E0FA16F8E76',
-            'GlitchCore-forge-26.3-26.3.0.0.5.jar': 'A62915B9D333039D0CC0C520CF999F71CFD5E5AA8BF7406A60F959CC167BDD2A',
-            'TerraBlender-forge-26.3-26.3.0.0.9.jar': 'BFE24B485D0657AC9A398B784242449D7F209CB7A3A8793781D673C73537DAB6'
+            'iron-age-furniture-biomes-o-plenty-addon-0.4.0.2604001.jar': addonHash,
+            'BiomesOPlenty-forge-26.4-26.3.0.0.31.jar': 'CFE607B8F559D3B078920BE601C36A716E139717F60D0A63934E59C395D0DD1E',
+            'GlitchCore-forge-26.4-26.3.0.0.6.jar': '7A73E4A18D8CEE7C100E0FC0EA51658CBFB35DBE58ADD0C0D5365DAA5E7692C2',
+            'TerraBlender-forge-26.4-26.3.0.0.10.jar': '67879EDAC93CB1F2D5EFC27842A054BDD5CB9A365EA21A5A343BABCCE56D6554'
         ]
         File sourceDirectory = file(source).canonicalFile
         File destination = new File(bopDirectory, 'mods').canonicalFile
@@ -67,4 +67,20 @@ if (!packaged) tasks.matching { it.name == 'runClient' }.configureEach {
     // Otherwise JavaExec reports the project root until the launcher starts.
     workingDir(bopSelected ? bopDirectory : baseDirectory)
     dependsOn bopSelected ? bopPreparation : baseCheck
+}
+
+tasks.register('prepareBopEclipse') {
+    group = 'ide'
+    description = 'Prepares the separate combined core/BOP Eclipse client.'
+    dependsOn 'prepareEclipse', bopPreparation
+    doLast {
+        File source = file('runClient.launch')
+        String contents = source.getText('UTF-8')
+        String directory = groovy.xml.XmlUtil.escapeXml(bopDirectory.absolutePath)
+        contents = contents.replaceFirst(
+                /<stringAttribute key="org.eclipse.jdt.launching.WORKING_DIRECTORY" value="[^"]*"\/>/,
+                java.util.regex.Matcher.quoteReplacement(
+                        '<stringAttribute key="org.eclipse.jdt.launching.WORKING_DIRECTORY" value="' + directory + '"/>'))
+        file('runClientWithBop.launch').setText(contents, 'UTF-8')
+    }
 }

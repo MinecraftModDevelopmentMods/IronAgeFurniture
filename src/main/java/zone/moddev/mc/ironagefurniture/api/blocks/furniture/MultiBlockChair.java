@@ -1,5 +1,7 @@
 package zone.moddev.mc.ironagefurniture.api.blocks.furniture;
 
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+
 import java.util.Collections;
 import java.util.List;
 import net.minecraft.util.RandomSource;
@@ -46,7 +48,7 @@ public abstract class MultiBlockChair extends Chair {
     private VoxelShape[][] chairShapes;
 
     protected MultiBlockChair(String name) {
-        super(1, 10, net.minecraft.world.level.block.SoundType.WOOD, name);
+        super(1, 10, net.minecraft.world.level.block.sounds.BlockSoundSets.WOOD, name);
         registerDefaultState(defaultBlockState().setValue(DIRECTION, Direction.SOUTH).setValue(PART, ChairPart.LOWER)
                 .setValue(UpholsteryItemData.COLOUR, UpholsteryColour.RED).setValue(WATERLOGGED, false));
     }

@@ -1,5 +1,9 @@
 package zone.moddev.mc.ironagefurniture.api.blocks.furniture;
 
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+
+import net.minecraft.resources.ResourceKey;
+
 import java.util.List;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
@@ -17,7 +21,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootParams;
@@ -35,7 +38,7 @@ import zone.moddev.mc.ironagefurniture.api.tile.ShieldChairBlockEntity;
 public final class ShieldChair extends Chair implements EntityBlock {
     private final boolean fireproof;
     private ImmutableMap<BlockState, VoxelShape> shieldShapes;
-    public ShieldChair(float hardness, float resistance, SoundType sound, String name) {
+    public ShieldChair(float hardness, float resistance, ResourceKey<BlockSoundSet> sound, String name) {
         super(zone.moddev.mc.ironagefurniture.init.RegistrationProperties.block(
                 Block.Properties.of().strength(hardness, resistance).sound(sound).dynamicShape(), name));
         fireproof = FurnitureWoodProperties.isFireproof(name);

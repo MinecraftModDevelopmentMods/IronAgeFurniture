@@ -1,4 +1,4 @@
-// Forge 66 reads one condition object; combine shared catalog rules explicitly.
+// Forge 67 reads one condition object; combine shared catalog rules explicitly.
 ext.forgeConditionalData = { Object document ->
     def normalize
     normalize = { Object value ->
@@ -19,7 +19,7 @@ ext.forgeConditionalData = { Object document ->
 
 tasks.register('verifyNativeConditions') {
     group = 'verification'
-    description = 'Checks Forge 66 condition objects in recipes and advancements.'
+    description = 'Checks Forge 67 condition objects in recipes and advancements.'
     inputs.dir 'src/main/resources/data/ironagefurniture'
     doLast {
         int count = 0

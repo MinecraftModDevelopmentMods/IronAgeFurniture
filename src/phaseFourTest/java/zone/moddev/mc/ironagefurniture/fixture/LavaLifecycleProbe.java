@@ -35,7 +35,7 @@ final class LavaLifecycleProbe {
             drops.forEach(ItemEntity::discard); level.setBlockAndUpdate(pos.below(2), Blocks.AIR.defaultBlockState());
 
             level.setBlockAndUpdate(support, Blocks.STONE.defaultBlockState()); level.setBlockAndUpdate(pos, state);
-            check.accept(((SimpleWaterloggedBlock)block).placeLiquid(level, pos, state, net.minecraft.world.level.material.Fluids.WATER.getSource(false)),
+            check.accept(((SimpleWaterloggedBlock)block).placeLiquid(level, pos, state, net.minecraft.world.level.material.Fluids.WATER.getSource()),
                     "Water enters a lava holder");
             var cooled = level.getBlockState(pos);
             check.accept(cooled.getBlock() == SconceMetalData.empty(state, wall).getBlock() && SconceMetalData.get(cooled) == metal

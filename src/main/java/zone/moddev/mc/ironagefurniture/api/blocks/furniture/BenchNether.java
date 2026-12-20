@@ -1,14 +1,17 @@
 package zone.moddev.mc.ironagefurniture.api.blocks.furniture;
 
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+
+import net.minecraft.resources.ResourceKey;
+
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.core.Direction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 
 public class BenchNether extends Bench {
 
-	public BenchNether(float hardness, float blastResistance, SoundType sound, String name) {
+	public BenchNether(float hardness, float blastResistance, ResourceKey<BlockSoundSet> sound, String name) {
 		super(hardness, blastResistance, sound, name);
 	}
 

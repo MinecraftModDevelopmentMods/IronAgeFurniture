@@ -1,5 +1,9 @@
 package zone.moddev.mc.ironagefurniture.api.blocks.lightsource.lava;
 
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+
+import net.minecraft.resources.ResourceKey;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -29,7 +33,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.FluidState;
@@ -67,7 +70,7 @@ public class LightSourceLava extends LightSourceGlowdust {
 	}
 
 
-	public LightSourceLava(float hardness, float blastResistance, SoundType sound, String name) {
+	public LightSourceLava(float hardness, float blastResistance, ResourceKey<BlockSoundSet> sound, String name) {
 		super(zone.moddev.mc.ironagefurniture.init.RegistrationProperties.block(Block.Properties.of().strength(hardness, blastResistance).sound(sound).lightLevel((p_50886_) -> 15), name));
 
 		this.registerDefaultState(this.defaultBlockState().setValue(DIRECTION, Direction.NORTH).setValue(WATERLOGGED, false));
@@ -158,7 +161,7 @@ public class LightSourceLava extends LightSourceGlowdust {
 	}
 
 	private void breakIntoFire(Level level, BlockPos pos, Player player) {
-		level.playSound(player, pos, SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 1.0F, 1.0F);
+		level.playSound(player, pos, SoundEvents.GLASS.breakSound().orElseThrow().value(), SoundSource.BLOCKS, 1.0F, 1.0F);
 		level.setBlock(pos, Blocks.FIRE.defaultBlockState(), UPDATE_ALL);
 	}
 
@@ -170,7 +173,7 @@ public class LightSourceLava extends LightSourceGlowdust {
 	}
 
 	private void playWaterBreakSounds(LevelAccessor level, BlockPos pos, Player player) {
-		level.playSound(player, pos, SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 1.0F, 1.0F);
+		level.playSound(player, pos, SoundEvents.GLASS.breakSound().orElseThrow().value(), SoundSource.BLOCKS, 1.0F, 1.0F);
 		level.playSound(player, pos, SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, 0.5F,
 			2.6F + (level.getRandom().nextFloat() - level.getRandom().nextFloat()) * 0.8F);
 	}

@@ -3,7 +3,7 @@ plugins {
     id 'eclipse'
     id 'idea'
     id 'maven-publish'
-    id 'net.minecraftforge.gradle' version '7.0.34'
+    id 'net.minecraftforge.gradle' version '7.0.42'
 }
 
 // Start with the Forge toolchain and the launches used for local testing.

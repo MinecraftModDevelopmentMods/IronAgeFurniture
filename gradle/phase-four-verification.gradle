@@ -34,7 +34,7 @@ tasks.register('verifyShieldChairItems') {
     description = 'Keeps empty shield chairs frame-only and the obsidian chunk angled in inventories.'
     doLast {
         Set<File> chairs = fileTree('src/main/resources/assets/ironagefurniture/items') { include 'chair_wood_ironage_shield_*.json' }.files
-        if (chairs.size() != 12) throw new GradleException('Expected all twelve core shield-chair item definitions')
+        if (chairs.size() != 13) throw new GradleException('Expected all thirteen core shield-chair item definitions')
         chairs.each { source ->
             String id = source.name[0..-6]
             Map model = new JsonSlurper().parse(source).model

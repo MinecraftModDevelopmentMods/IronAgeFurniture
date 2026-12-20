@@ -1,15 +1,14 @@
 # Phase 4 manual testing
 
-Use a disposable world or a complete copy of an existing world. Keep the original installation and backup untouched. Do not reopen a world saved by 26.3 in an older Minecraft version.
+Use a disposable world or a complete copy of an existing world. Keep the original installation and backup untouched. Do not reopen a world saved by 26.4 in an older Minecraft version.
 
-Test the core alone first, then add the matching BOP add-on and its dependencies. Both versions are `0.4.0.2603001`. The BOP stack is stable Biomes O' Plenty `26.3.0.0.7` (also retest newer `.15`), GlitchCore `26.3.0.0.5` and TerraBlender `26.3.0.0.9`. Use Java 25 and Forge `66.0.2` or newer in the 66 series. Use Forge builds of every mod.
+Use Iron Age Furniture `0.4.0.2604001`, Forge `67.0.8` and Java 25. `runClientBase` tests the core alone; `runClientWithBop` uses the separate `run-bop` folder with the matching Forge 26.4 BOP add-on and dependencies.
 
 Restart the client after refreshing Eclipse output or changing jars. Normal launches must not include the development probe mod.
 
 ## Focused checks
 
-- Browse Chairs, Benches, Beds and Lights. Check core and BOP woods, the sixteen upholstery colours, and iron/gold/copper frames. Missing Base Metals variants should not clutter the tabs.
-- Save a disposable core-only world, close the client, then install BOP and the add-on. Open that same world, leave it, and reopen it without restarting the client. Existing furniture and the new BOP catalog should work without a registry error.
+- Browse Chairs, Benches, Beds and Lights. Check the thirteen core woods, the sixteen upholstery colours, and iron/gold/copper frames. Missing Base Metals variants should not clutter the tabs.
 - Craft a coloured wooden bed, canopy, double bed, wingback and throne from the recipe book. Try normal and shift-click crafting. Matching upgrades should appear while the table remains open; obtaining a crafting table must not unlock everything.
 - Place beds and chairs in every direction. Sleep in singles and doubles, including canopies, then check the respawn point. Break different structure parts and confirm one correctly coloured item returns.
 - Attach and remove a named, damaged and patterned shield. Check that its design faces the right way, fills the original chair back and has no hand grip. Drop or let the chair fall, save and reopen, and confirm its appearance and item data are retained.
@@ -27,6 +26,6 @@ Restart the client after refreshing Eclipse output or changing jars. Normal laun
 
 ## Limits to keep in mind
 
-A furniture fixture upgrade does not certify an entire historical modpack. The handover records which Forge upgrades have actually been checked. Install the BOP add-on before loading its furniture. Old BYG and Immersive Engineering furniture is not supplied by these candidates. Base Metals and legacy CFM do not have a verified live 26.3 integration; their conditional registration and migration contracts do not certify a future provider release.
+An upgrade check does not certify an entire historical modpack. Keep source worlds unchanged. BOP is tested through the separate matching add-on. Live Base Metals and legacy CFM combinations have not been verified for this target.
 
 See [the upgrade guide](docs/UPGRADING.md) for the tested migration scope and the documented retired-wood choices.

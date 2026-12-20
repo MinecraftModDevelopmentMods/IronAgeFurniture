@@ -1,3 +1,10 @@
+# Iron Age Furniture 0.4.0.2604001
+
+- Port the complete Phase 4 furniture and lighting from Forge 26.3 to Minecraft 26.4 and Forge 67.
+- Retain the shield, seating, lamp rendering, recipe-book and saved-world fixes.
+- Add furniture for the new vanilla Poplar wood.
+- Update the Gradle and Eclipse setup for the new target.
+
 # IronAgeFurniture 0.4.2.2603001
 
 - Remove the old tallow recipes so raw meat cooks normally again.

@@ -32,7 +32,7 @@ def readFurnitureCatalog = {
     if (parsed.schema != 1) {
         throw new GradleException("Unsupported furniture catalog schema: ${parsed.schema}")
     }
-    if (parsed.dataSchema == 'forge66') parsed.dataSchema = 'forge61'
+    if (parsed.dataSchema in ['forge66', 'forge67']) parsed.dataSchema = 'forge61'
     parsed
 }
 def renderFurnitureText = { String template, Map<String, ?> values ->
@@ -59,7 +59,7 @@ def mappedFurnitureResourcePath = { String relative, def catalog ->
     relative
 }
 def isVisibleItemDefinitionId = { String itemId ->
-    if (itemId ==~ /chair_wood_ironage_bench(?:_back)?_padded_single_(?:oak|spruce|birch|jungle|acacia|dark_oak|mangrove|cherry|bamboo|crimson|warped|pale_oak)/) {
+    if (itemId ==~ /chair_wood_ironage_bench(?:_back)?_padded_single_(?:oak|spruce|birch|jungle|acacia|dark_oak|mangrove|cherry|bamboo|crimson|warped|pale_oak|poplar)/) {
         return false
     }
     ![
@@ -72,7 +72,7 @@ def targetFurnitureJavaSource = { String source, def catalog ->
     if (catalog.loader != 'neoforge') return source
             .replace('import zone.moddev.mc.ironagefurniture.api.blocks.furniture.Chair;',
                     'import zone.moddev.mc.ironagefurniture.api.blocks.furniture.Chair;\nimport zone.moddev.mc.ironagefurniture.api.blocks.furniture.ShieldChair;')
-            .replaceAll(/new Chair(?:Nether)?(?=\(1, 10, SoundType\.WOOD, "chair_wood_ironage_shield_)/, 'new ShieldChair')
+            .replaceAll(/new Chair(?:Nether)?(?=\(1, 10, BlockSoundSets\.WOOD, "chair_wood_ironage_shield_)/, 'new ShieldChair')
     source
             .replace('net.minecraftforge.registries.DeferredRegister',
                     'net.neoforged.neoforge.registries.DeferredRegister')
@@ -85,7 +85,7 @@ def targetFurnitureJavaSource = { String source, def catalog ->
             .replace('RegistryObject<Block>', 'DeferredHolder<Block, Block>')
             .replace('import zone.moddev.mc.ironagefurniture.api.blocks.furniture.Chair;',
                     'import zone.moddev.mc.ironagefurniture.api.blocks.furniture.Chair;\nimport zone.moddev.mc.ironagefurniture.api.blocks.furniture.ShieldChair;')
-            .replaceAll(/new Chair(?:Nether)?(?=\(1, 10, SoundType\.WOOD, "chair_wood_ironage_shield_)/, 'new ShieldChair')
+            .replaceAll(/new Chair(?:Nether)?(?=\(1, 10, BlockSoundSets\.WOOD, "chair_wood_ironage_shield_)/, 'new ShieldChair')
 }
 def renderTargetFurnitureData = { String relative, String rendered, def catalog ->
     if (!(catalog.dataSchema in ['forge50', 'forge52', 'forge61', 'neoforge']) || !relative.endsWith('.json')) {

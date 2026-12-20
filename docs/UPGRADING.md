@@ -1,14 +1,14 @@
-# Upgrading to Forge 26.3 Phase 4
+# Upgrading to Forge 26.4 Phase 4
 
-Keep the original world and its mod installation. Test the upgrade on a copy, and never reopen a world saved by 26.3 in an older Minecraft version.
+Keep the original world and its mod installation. Test the upgrade on a copy, and never reopen a world saved by 26.4 in an older Minecraft version.
 
-Version `0.4.0.2603001` brings the NeoForge Phase 4 furniture and lighting changes to Forge. Use Forge jars throughout the installation; a matching Minecraft version does not make a NeoForge dependency usable on Forge.
+Version `0.4.0.2604001` carries the Phase 4 furniture and lighting from Forge 26.3 to 26.4. Use Forge jars throughout the installation; a matching Minecraft version does not make a NeoForge dependency usable on Forge.
 
 ## Furniture and stored items
 
 The upgrade bridge handles supported placed furniture, multiblock parts, upholstery, sconce metals and stored shields. It also visits player and Ender Chest storage, containers, nested inventories and dropped stacks before obsolete IDs and subtype data can be discarded.
 
-Missing old colour information defaults to red; missing metal information defaults to iron. Known Base Metals materials retain their identity when the provider is absent. Reopening an upgraded world must not repeat the conversion.
+Missing old colour information defaults to red; missing metal information defaults to iron. Known Base Metals materials retain their identity when the provider is absent. Furniture that has already been updated is left alone on later loads.
 
 Sconce frame materials now have separate placed-block IDs. Existing frame item IDs and the original iron block IDs are retained. Legacy subtype numbers, `Metal` data and shared-block `metal` properties are converted while preserving the installed light, facing and water state.
 
@@ -23,18 +23,12 @@ The old IAF candle recipes and creative entries are hidden. Standalone candles u
 
 ## Optional mods
 
-Install the matching Forge BOP add-on before opening a world containing its furniture. Its fourteen supported wood families and documented retired-wood substitutions remain separate from the core.
+For Biomes O' Plenty furniture, install the separate Forge 26.4 BOP add-on alongside the core, BOP, GlitchCore and TerraBlender. Use the Forge 26.4 files of every mod, even where an upstream version number still starts with 26.3.
 
 This target does not provide old BYG or Immersive Engineering furniture. Keep the original installation for worlds containing unsupported furniture or other missing third-party content. The supported legacy CFM chair conversion is not a whole-modpack converter and does not add Refurbished Furniture support. Forced conversion while CFM is installed remains off by default.
 
-## Tested upgrades
+## Upgrade scope
 
-The Forge port reads older worlds' registry records before Minecraft updates their level data. This preserves numeric furniture identities from 1.10 and 1.12. Known old furniture names in crafting and mining statistics are also converted, combining counts where necessary.
-
-A world first played with the core alone can later load with the BOP add-on. Its saved fallback names are reconciled with the newly installed furniture, including when you leave and reopen the world in the same client session.
-
-Packaged Forge clients and servers are tested separately from the NeoForge reference. The disposable upgrade fixtures include 1.10 and 1.12 Phase 2–4 furniture, later released worlds, the current 1.17 candidate, existing 26.3 furniture and the supported Sylvester furniture subset. First and second loads are compared, and original world fingerprints are checked. A separate NeoForge-to-Forge fixture covers 5,104 saved furniture states and stored contents. These are furniture checks, not a promise that an entire old modpack can be upgraded.
-
-This release was tested on Forge `66.0.2` and `66.0.13`, with stable BOP `26.3.0.0.7` and newer BOP `26.3.0.0.15`. The BOP tests used GlitchCore `26.3.0.0.5` and TerraBlender `26.3.0.0.9`. Base Metals and legacy CFM were checked as absent providers only; this is not a claim of live compatibility with an unpublished 26.3 version of either mod.
+The upgrade bridge reads supported furniture identities before Minecraft updates their level data. It cannot replace missing terrain or other mods from an old installation. Use a complete copy of the world and check its furniture, inventories and containers before accepting the upgrade.
 
 Always keep the backup and any existing migration sidecar until your own copied world passes the [manual checklist](../MANUAL_TESTING.md).
