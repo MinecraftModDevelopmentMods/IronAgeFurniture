@@ -1,6 +1,6 @@
 # Skys Furniture Core
 
-Iron Age Furniture 0.5.1.110021 uses Skys Furniture Core for shared furniture
+Iron Age Furniture 0.5.2.110021 uses Skys Furniture Core for shared furniture
 behaviour. Install both runtime JARs on the client and server. The build pins
 Core 0.1.0.110021 in `gradle.properties`, using the development coordinate
 `zone.moddev.mc:skys-furniture-core:0.1.0.110021:deobf` for compilation.

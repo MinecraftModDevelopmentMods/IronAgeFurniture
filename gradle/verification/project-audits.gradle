@@ -171,7 +171,7 @@ tasks.register('verifyVersionMetadata') {
     dependsOn tasks.named('processResources')
     doLast {
         Map<String, String> expected = [
-                mod_version            : '0.5.1.110021',
+                mod_version            : '0.5.2.110021',
                 minecraft_version      : '1.10.2',
                 forge_version          : '12.18.3.2511',
                 mapping_channel        : 'stable',

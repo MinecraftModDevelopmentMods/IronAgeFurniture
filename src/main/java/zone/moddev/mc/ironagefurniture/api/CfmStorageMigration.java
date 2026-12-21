@@ -7,6 +7,7 @@ import zone.moddev.mc.ironagefurniture.api.Blocks.BedsideCabinet;
 import zone.moddev.mc.ironagefurniture.api.Blocks.HalfCabinet;
 import zone.moddev.mc.ironagefurniture.api.Blocks.StorageCrate;
 import zone.moddev.mc.ironagefurniture.api.tile.TileEntityBedsideCabinet;
+import zone.moddev.mc.ironagefurniture.api.tile.TileEntityCrate;
 import zone.moddev.mc.skysfurniturecore.api.block.CabinetBlock;
 import zone.moddev.mc.skysfurniturecore.api.storage.CabinetTile;
 import zone.moddev.mc.skysfurniturecore.api.storage.CrateTile;
@@ -84,6 +85,10 @@ final class CfmStorageMigration {
 			}
 		}
 
+		if (crate) {
+			// A placed CFM crate has no front. Packed crates get a direction when placed as usual.
+			((TileEntityCrate)destination).awaitFirstUse();
+		}
 		return destination;
 	}
 

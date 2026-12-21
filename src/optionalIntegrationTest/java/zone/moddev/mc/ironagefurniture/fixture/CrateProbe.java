@@ -1,5 +1,6 @@
 package zone.moddev.mc.ironagefurniture.fixture;
 
+import zone.moddev.mc.ironagefurniture.api.tile.TileEntityCrate;
 import zone.moddev.mc.skysfurniturecore.api.block.CrateBlock;
 import zone.moddev.mc.skysfurniturecore.api.container.ContainerCrate;
 import zone.moddev.mc.skysfurniturecore.api.container.ContainerFurnitureLabel;
@@ -46,6 +47,12 @@ final class CrateProbe {
 			TileEntity tile = world.getTileEntity(pos);
 			CrateTile crate = (CrateTile)tile;
 			testCrate(world, player, pos, state, crate, tile, face);
+			BlockPos converted = pos.up(2);
+			world.setBlockState(converted, block.getDefaultState(), 3);
+			TileEntityCrate oldCrate = (TileEntityCrate)world.getTileEntity(converted);
+			oldCrate.awaitFirstUse();
+			new ConvertedCrateProbe(world).check(converted, face, true);
+			world.setBlockToAir(converted);
 		}
 		player.inventory.clear();
 		LogManager.getLogger().info("IAF CRATE PROBE PASSED: all facings, hoppers, menus, label, packing, placement and exact drops");
