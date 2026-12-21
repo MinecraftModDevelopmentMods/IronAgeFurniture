@@ -16,7 +16,9 @@ import zone.moddev.mc.ironagefurniture.api.Blocks.DiningTable;
 import zone.moddev.mc.ironagefurniture.api.Blocks.HalfCabinet;
 import zone.moddev.mc.ironagefurniture.api.Blocks.LightSourceCandleFloor;
 import zone.moddev.mc.ironagefurniture.api.Blocks.LowTable;
+import zone.moddev.mc.ironagefurniture.api.Blocks.StorageCrate;
 import zone.moddev.mc.ironagefurniture.api.tile.TileEntityBedsideCabinet;
+import zone.moddev.mc.ironagefurniture.api.tile.TileEntityCrate;
 import zone.moddev.mc.skysfurniturecore.api.block.CabinetBlock;
 import zone.moddev.mc.skysfurniturecore.api.seating.BenchType;
 import zone.moddev.mc.skysfurniturecore.api.storage.CabinetTile;
@@ -152,6 +154,27 @@ public class CfmChairMigrationTest {
 		assertTrue(ItemStack.areItemStacksEqual(recent, cabinet.getStackInSlot(0)));
 		assertTrue(ItemStack.areItemStacksEqual(restored, cabinet.getStackInSlot(1)));
 		assertTrue(cabinet.getUnresolvedItems().hasNoTags());
+	}
+
+	@Test
+	public void onlyPlacedCfmCratesWaitForAFront() {
+		StorageCrate block = new StorageCrate();
+		TileEntityCrate placed = (TileEntityCrate)block.createTileEntity(null, block.getDefaultState());
+		assertFalse(placed.needsFront());
+
+		NBTTagCompound legacy = new NBTTagCompound();
+		legacy.setString("id", "cfmCrate");
+		legacy.setBoolean("Sealed", true);
+		TileEntityCrate converted = (TileEntityCrate)CfmStorageMigration.prepareTile(
+				emptyChunk(), BlockPos.ORIGIN, block.getDefaultState(), legacy, Collections.emptyMap());
+		assertTrue(converted.needsFront());
+		assertTrue(converted.isSealed());
+		assertFalse(converted.writeDropData().hasKey("CfmNeedsFront"));
+
+		// A crate converted by a previous release looks just like any other placed crate.
+		converted.readFromNBT(legacy);
+		assertFalse(converted.needsFront());
+		assertTrue(converted.isSealed());
 	}
 
 	@Test

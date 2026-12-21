@@ -1,3 +1,13 @@
+# IronAgeFurniture 0.5.2.110021
+
+Crates converted from MrCrayfish's Furniture Mod used to face south, which
+could leave the latch against a wall or another crate. Right-click the side
+you want to use as the front. The crate remembers your choice. If it's
+sealed, you'll still need to undo the latch.
+
+This applies to crates converted with this version. If you've already run
+the conversion, start again from your backup to get the fix.
+
 # IronAgeFurniture 0.5.1.110021
 
 Crafting a dark oak Bench with any of the 16 carpet colours now gives you a

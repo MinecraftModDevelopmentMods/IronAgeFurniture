@@ -74,7 +74,7 @@ import net.minecraftforge.oredict.OreDictionary;
 		name = "Iron Age Furniture Optional Integration Probe",
 		version = "1",
 		acceptableRemoteVersions = "*",
-		dependencies = "required-after:ironagefurniture@[0.5.1.110021]")
+		dependencies = "required-after:ironagefurniture@[0.5.2.110021]")
 public final class OptionalIntegrationRecipeProbe {
 
 	public static final String MOD_ID = "ironagefurnitureintegrationprobe";

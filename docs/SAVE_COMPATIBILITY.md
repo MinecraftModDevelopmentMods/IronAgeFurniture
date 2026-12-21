@@ -85,6 +85,14 @@ IAF recognises these blocks and items from CFM 4.1.2.
 | Placed or packed crate | Dark oak shipping crate, preserving contents and seal |
 | Candle | One lit floor candle per placed block, or one candle per item |
 
+CFM crates have no front. From 0.5.2 onwards, the first normal right-click
+on a side of a converted crate sets its front, even after a restart. Choose
+the side facing the aisle. Sealed crates stay sealed until you open the latch.
+Packed crates face you when placed.
+
+Earlier conversions cannot be told apart from crates you placed yourself.
+If you are retrying an upgrade, use the backup you took before conversion.
+
 Where CFM offers wood variants, IAF matches oak, spruce, birch, jungle,
 acacia and dark oak. CFM's `dark_oak` maps to IAF's `big_oak` suffix.
 The bench, kitchen cabinet and wall cabinet have no wood variant in CFM,
