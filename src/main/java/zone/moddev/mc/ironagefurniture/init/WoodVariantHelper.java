@@ -3,6 +3,7 @@ package zone.moddev.mc.ironagefurniture.init;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Predicate;
 
 import zone.moddev.mc.ironagefurniture.IronAgeFurnitureConfiguration;
 
@@ -45,19 +46,32 @@ public final class WoodVariantHelper {
 	}
 
 	public static List<String> getEnabledWoodSuffixes() {
+		return woodSuffixes(false, Loader::isModLoaded);
+	}
+
+	// Older chairs, benches and beds can already be in the world when a pack adds storage.
+	static List<String> getStorageWoodSuffixes() {
+		return woodSuffixes(true, Loader::isModLoaded);
+	}
+
+	static List<String> woodSuffixes(boolean storage, Predicate<String> isLoaded) {
 		List<String> suffixes = new ArrayList<>();
 		addSuffixes(suffixes, VANILLA_SUFFIXES);
 
-		if (IronAgeFurnitureConfiguration.INTEGRATION_BIOMESOPLENTY && Loader.isModLoaded("BiomesOPlenty")) {
+		if (IronAgeFurnitureConfiguration.INTEGRATION_BIOMESOPLENTY
+				&& (!storage || IronAgeFurnitureConfiguration.STORAGE_BIOMESOPLENTY)
+				&& isLoaded.test("BiomesOPlenty")) {
 			addSuffixes(suffixes, BIOMESOPLENTY_SUFFIXES);
 		}
-		if (IronAgeFurnitureConfiguration.INTEGRATION_NATURA && Loader.isModLoaded("natura")) {
+		if (IronAgeFurnitureConfiguration.INTEGRATION_NATURA
+				&& (!storage || IronAgeFurnitureConfiguration.STORAGE_NATURA)
+				&& isLoaded.test("natura")) {
 			addSuffixes(suffixes, NATURA_SUFFIXES);
 		}
-		if (IronAgeFurnitureConfiguration.INTEGRATION_IMMERSIVEENGINEERING && Loader.isModLoaded("immersiveengineering")) {
+		if (IronAgeFurnitureConfiguration.INTEGRATION_IMMERSIVEENGINEERING && isLoaded.test("immersiveengineering")) {
 			suffixes.add("immersiveengineering_treatedWood");
 		}
-		if (IronAgeFurnitureConfiguration.INTEGRATION_FORESTRY && Loader.isModLoaded("forestry")) {
+		if (IronAgeFurnitureConfiguration.INTEGRATION_FORESTRY && isLoaded.test("forestry")) {
 			addSuffixes(suffixes, FORESTRY_SUFFIXES);
 		}
 

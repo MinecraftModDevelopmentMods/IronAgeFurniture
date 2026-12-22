@@ -44,6 +44,8 @@ public class IronAgeFurnitureConfiguration {
 	public static boolean INTEGRATION_MINERALOGY = true;
 	public static boolean INTEGRATION_BIOMESOPLENTY = true;
 	public static boolean INTEGRATION_NATURA = true;
+	public static boolean STORAGE_BIOMESOPLENTY = true;
+	public static boolean STORAGE_NATURA = true;
 	public static boolean INTEGRATION_FORESTRY = true;
 	public static boolean INTEGRATION_IMMERSIVEENGINEERING = true;
 
@@ -53,6 +55,10 @@ public class IronAgeFurnitureConfiguration {
 
 		INTEGRATION_BIOMESOPLENTY = config.getBoolean("INTEGRATION_BIOMESOPLENTY", "integration", INTEGRATION_BIOMESOPLENTY, "If true, then furniture for BiomesOPlenty will be generated");
 		INTEGRATION_NATURA = config.getBoolean("INTEGRATION_NATURA", "integration", INTEGRATION_NATURA, "If true, then furniture for Natura will be generated");
+		STORAGE_BIOMESOPLENTY = config.getBoolean("STORAGE_BIOMESOPLENTY", "integration", true,
+				"Add dining chairs, tables, shelves and storage in Biomes O' Plenty woods (up to 256 block IDs). Decide before upgrading a world.");
+		STORAGE_NATURA = config.getBoolean("STORAGE_NATURA", "integration", true,
+				"Add dining chairs, tables, shelves and storage in Natura woods (up to 208 block IDs). Decide before upgrading a world.");
 		INTEGRATION_FORESTRY = config.getBoolean("INTEGRATION_FORESTRY", "integration", INTEGRATION_FORESTRY, "If true, then furniture for Forestry will be generated");
 		INTEGRATION_IMMERSIVEENGINEERING = config.getBoolean("INTEGRATION_IMMERSIVEENGINEERING", "integration", INTEGRATION_IMMERSIVEENGINEERING, "If true, then furniture for Immersive Engineerig will be generated");
 		INTEGRATION_BASEMETALS = config.getBoolean("INTEGRATION_BASEMETALS", "integration", INTEGRATION_BASEMETALS, "Enable Base Metals sconce materials when available");

@@ -19,7 +19,7 @@ final class DiningChairInitialiser {
 			return;
 		}
 
-		for (String wood : WoodVariantHelper.getEnabledWoodSuffixes()) {
+		for (String wood : WoodVariantHelper.getStorageWoodSuffixes()) {
 			SeatingFactory.CreateWoodDiningChair(PREFIX + wood);
 		}
 	}

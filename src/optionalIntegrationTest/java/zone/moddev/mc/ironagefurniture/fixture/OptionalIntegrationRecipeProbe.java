@@ -17,6 +17,8 @@ import java.util.Map;
 import java.util.Set;
 
 import zone.moddev.mc.ironagefurniture.BlockObjectHolder;
+import zone.moddev.mc.ironagefurniture.IronAgeFurnitureConfiguration;
+import zone.moddev.mc.ironagefurniture.init.WoodVariantHelper;
 import zone.moddev.mc.ironagefurniture.api.Items.ItemBlockMetalVariant;
 import zone.moddev.mc.ironagefurniture.api.MetalVariantHelper;
 import zone.moddev.mc.ironagefurniture.api.MetalVariantHelper.MetalVariant;
@@ -74,7 +76,7 @@ import net.minecraftforge.oredict.OreDictionary;
 		name = "Iron Age Furniture Optional Integration Probe",
 		version = "1",
 		acceptableRemoteVersions = "*",
-		dependencies = "required-after:ironagefurniture@[0.5.2.110021]")
+		dependencies = "required-after:ironagefurniture@[0.5.3.110021]")
 public final class OptionalIntegrationRecipeProbe {
 
 	public static final String MOD_ID = "ironagefurnitureintegrationprobe";
@@ -145,8 +147,8 @@ public final class OptionalIntegrationRecipeProbe {
 		String requested = System.getProperty("iaf.probe.mods", "all");
 		boolean absenceProbe = "absent".equals(requested);
 		List<String> selected = absenceProbe ? new ArrayList<>()
-				: "all".equals(requested) ? PROFILES : Arrays.asList(requested);
-		require(absenceProbe || "all".equals(requested) || PROFILES.contains(requested),
+				: "all".equals(requested) ? PROFILES : Arrays.asList(requested.split(",", -1));
+		require(PROFILES.containsAll(selected),
 				"Unknown optional-integration profile " + requested);
 
 		Map<String, String> versions = verifyLoadedMods(selected);
@@ -219,6 +221,9 @@ public final class OptionalIntegrationRecipeProbe {
 		Map<String, Integer> counts = new LinkedHashMap<>();
 		List<String> missing = new ArrayList<>();
 		List<String> unexpected = new ArrayList<>();
+		if (Boolean.getBoolean("iaf.probe.storageWoods")) {
+			verifyStorageWoods(outputs);
+		}
 		for (ExpectedEntry expected : readExpectedEntries("expected-optional-recipes.txt")) {
 			boolean present = outputs.contains(expected.id);
 			if (selected.contains(expected.profile)) {
@@ -232,6 +237,26 @@ public final class OptionalIntegrationRecipeProbe {
 		require(unexpected.isEmpty(),
 				"Optional recipes registered without their mod: " + summarize(unexpected));
 		return counts;
+	}
+
+	// Check the recipes as well as the blocks. A disabled wood must not craft a different finish.
+	private static void verifyStorageWoods(Set<ResourceLocation> outputs) {
+		List<String> families = Arrays.asList(
+				"chair_wood_ironage_dining_", "table_dining_", "table_low_", "shelf_wall_",
+				"cabinet_wood_ironage_", "half_cabinet_wood_ironage_", "bedside_cabinet_wood_ironage_",
+				"drawer_unit_wood_ironage_", "half_drawer_unit_wood_ironage_", "storage_bench_wood_ironage_",
+				"barrel_wood_ironage_", "side_barrel_wood_ironage_", "crate_wood_ironage_",
+				"tool_rack_wood_ironage_", "bottle_rack_wood_ironage_", "shelving_unit_wood_ironage_");
+		for (String wood : WoodVariantHelper.getEnabledWoodSuffixes()) {
+			boolean enabled = (!wood.startsWith("biomesoplenty_") || IronAgeFurnitureConfiguration.STORAGE_BIOMESOPLENTY)
+					&& (!wood.startsWith("natura_") || IronAgeFurnitureConfiguration.STORAGE_NATURA);
+			for (String family : families) {
+				ResourceLocation id = new ResourceLocation("ironagefurniture", family + wood);
+				require(Block.REGISTRY.containsKey(id) == enabled, "Unexpected storage block registration for " + id);
+				require(Item.REGISTRY.containsKey(id) == enabled, "Unexpected storage item registration for " + id);
+				require(outputs.contains(id) == enabled, "Unexpected storage recipe for " + id);
+			}
+		}
 	}
 
 	private static int verifyHiddenLightingItems() {

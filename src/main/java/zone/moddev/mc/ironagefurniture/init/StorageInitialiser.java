@@ -110,7 +110,7 @@ final class StorageInitialiser {
 			return;
 		}
 
-		for (String wood : WoodVariantHelper.getEnabledWoodSuffixes()) {
+		for (String wood : WoodVariantHelper.getStorageWoodSuffixes()) {
 			SHELVING_UNITS.put(wood, StorageFactory.createShelvingUnit("shelving_unit_wood_ironage_" + wood));
 		}
 	}

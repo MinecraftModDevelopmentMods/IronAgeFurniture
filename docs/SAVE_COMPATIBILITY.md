@@ -5,6 +5,18 @@ NBT. A change to Java inheritance or package structure should not change those
 identities. Keep a backup before updating a world or changing its mod set, and
 use a copy when checking a conversion.
 
+## Adding furniture to a pack with limited block IDs
+
+The storage switches apply when Forge registers blocks at startup. Leave
+`INTEGRATION_BIOMESOPLENTY` and `INTEGRATION_NATURA` enabled for any woods
+you already use. Set the corresponding `STORAGE_BIOMESOPLENTY` or
+`STORAGE_NATURA` option before the first upgrade, then use the same settings
+on 1.12.2. The switches also cover dining chairs, tables and shelves.
+They leave the vanilla wood choices available for Crayfish conversions.
+
+If a world already contains those new pieces, keep their settings on.
+Disabling them won't move their contents or convert them to another wood.
+
 ## Existing Iron Age Furniture worlds
 
 The published 0.4.0.110021 release at commit
