@@ -16,9 +16,9 @@ For Minecraft 1.10.2 on Forge, the result is `110021`.
 
 ## Build identity
 
-The current development version is `0.5.2.110021`, declared in
+The current development version is `0.5.3.110021`, declared in
 [`gradle.properties`](../gradle.properties). Its Maven coordinate is
-`zone.moddev.mc:iron-age-furniture:0.5.2.110021`.
+`zone.moddev.mc:iron-age-furniture:0.5.3.110021`.
 
 The Java package is `zone.moddev.mc.ironagefurniture`. The persistent mod ID and
 resource namespace remain `ironagefurniture`; changing the Maven group or Java

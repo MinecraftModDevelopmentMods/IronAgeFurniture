@@ -1,3 +1,13 @@
+# IronAgeFurniture 0.5.3.110021
+
+If you're short of block IDs on 1.10.2, you can now keep your Biomes O' Plenty
+and Natura chairs, benches and beds without adding all the new tables, dining
+chairs and storage in those woods.
+
+Both options are on by default. To leave out the new pieces, set
+`STORAGE_BIOMESOPLENTY` or `STORAGE_NATURA` to `false` in `ironagefurniture.cfg`
+before you first load the world with the new furniture.
+
 # IronAgeFurniture 0.5.2.110021
 
 Crates converted from MrCrayfish's Furniture Mod used to face south, which

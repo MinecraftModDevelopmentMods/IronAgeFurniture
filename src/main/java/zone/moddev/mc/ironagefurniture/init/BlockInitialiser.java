@@ -78,7 +78,7 @@ public class BlockInitialiser {
 		SurfaceDisplayFactory.createSurfaceDisplayBlocker("surface_display_blocker");
 		SurfaceDisplayFactory.createVanillaFoodDisplay("vanilla_food_display");
 
-		for (String suffix : WoodVariantHelper.getEnabledWoodSuffixes()) {
+		for (String suffix : WoodVariantHelper.getStorageWoodSuffixes()) {
 			TableAndShelfInitialiser.registerBlocks(suffix);
 			StorageInitialiser.registerBlocks(suffix);
 		}

@@ -6,7 +6,7 @@
 
 IronAgeFurniture adds functional seating, beds, lighting and storage to
 Minecraft 1.10.2 with Forge 12.18.3.2511. Version
-`0.5.2.110021` includes tables, shelves, cabinets and other storage, with
+`0.5.3.110021` includes tables, shelves, cabinets and other storage, with
 shared item displays and support for the same enabled vanilla and optional
 wood variants as the chairs.
 
@@ -280,6 +280,23 @@ loaded:
 - Mineralogy (rock-salt lamps)
 - MrCrayfish's Furniture Mod (chair conversion recipes and saved-furniture migration)
 
+### Saving block IDs
+
+If you're updating a pack that already uses Biomes O' Plenty or Natura
+furniture, leave the main wood integrations on. You can turn off the new
+dining chairs, tables, shelves and storage for either mod separately in
+the `integration` section of `ironagefurniture.cfg`.
+
+- Set `STORAGE_BIOMESOPLENTY=false` to save up to 256 block IDs.
+- Set `STORAGE_NATURA=false` to save up to 208 block IDs.
+
+Both start out enabled. Set them the same way on the server and clients
+before loading a world with the new pieces. Turning them off later can
+remove furniture you've placed and leave the IDs reserved. The original
+chairs, benches and beds still use the main integration settings.
+
+### MrCrayfish's Furniture Mod
+
 IAF converts the six wooden variants of CFM chairs, cabinets, bedside
 cabinets, dining tables and coffee tables when CFM is absent. Benches and
 kitchen cabinets use oak, wall cabinets become half-depth oak cabinets,
@@ -320,7 +337,7 @@ default-off option. Back up a world before updating or changing its mod set.
 The supported Java namespace is `zone.moddev.mc.ironagefurniture`. Add-ons
 compiled against the former `com.mcmoddev.ironagefurniture` packages must
 update their imports. The Maven coordinate is
-`zone.moddev.mc:iron-age-furniture:0.5.2.110021`.
+`zone.moddev.mc:iron-age-furniture:0.5.3.110021`.
 
 See the [documentation index](docs/README.md) for developer and compatibility guides.
 See [CHANGELOG.md](CHANGELOG.md) for release notes and
